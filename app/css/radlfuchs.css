@@ -77,6 +77,7 @@ img,svg{display:block}
 .leiste h1{font-size:26px;color:var(--p)}
 .leiste p{font-size:17px;line-height:1.35;margin-top:4px;text-wrap:pretty}
 .leiste .knopf{font-size:21px;padding:16px 40px;min-height:58px;flex:none}
+.leiste .offen{display:none;font-weight:600;color:var(--p)}
 .laut{width:58px;height:58px;flex:none;display:grid;place-items:center;color:var(--p);border-radius:50%;transition:background .15s}
 .laut:active{background:var(--hh)}
 .laut .stumm{display:none}.laut[aria-pressed=false] .welle{display:none}.laut[aria-pressed=false] .stumm{display:block}
@@ -90,14 +91,14 @@ img,svg{display:block}
 @media(min-width:760px) and (max-aspect-ratio:1/1){
   .plan{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"liste" "karte" "leiste"}
   .liste{overflow:visible;padding:14px 20px 12px}.kopf{padding:0 8px 8px}.kopf i{width:48px}
-  .liste ul{display:grid;grid-template-columns:repeat(3,1fr);min-height:0}.liste li button{border-radius:0;padding:0 4px 0 8px;font-size:17px}.liste li b{width:32px}
+  .liste ul{display:grid;grid-template-columns:repeat(3,1fr);min-height:0}.liste li button{border-radius:0;padding:0 0 0 8px;font-size:clamp(16px,2.1vw,18px)}.liste li b{width:31px}
 }
 /* niedriges Fenster, zum Beispiel iPad quer mit Safari-Leiste */
 @media(min-width:760px) and (min-aspect-ratio:1/1) and (max-height:760px){.liste{padding-top:10px;padding-bottom:6px}.kopf{padding-bottom:6px}.kopf i{width:50px}.leiste{min-height:92px}}
 /* Handy: Liste statt Karte */
 @media(max-width:759px),(max-height:499px){
   .plan{height:auto;min-height:100dvh;overflow:visible;display:flex;flex-direction:column}
-  .plan .karte{display:none}
+  .plan .karte,.nurkarte{display:none}.leiste .nurkarte+.offen{display:block}
   .liste{flex:1;overflow:visible;padding-top:18px}.liste ul{min-height:0}.liste li{flex:0 0 52px}
   .leiste{position:sticky;bottom:0;flex-wrap:wrap;gap:10px 14px;padding:14px 20px max(14px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--l);z-index:5}
   .leiste .worte{flex:1 1 100%}.leiste h1{font-size:23px}.leiste .knopf{flex:1;padding:14px 20px}.leiste .laut{order:-1}.leiste .worte{order:-2}

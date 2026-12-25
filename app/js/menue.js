@@ -17,17 +17,16 @@
   let beruehrt = false;
 
   const karteDa = () => karte.el.clientWidth > 0; // auf dem Handy gibt es nur die Liste
-  function text() {
+  function vorlesen() {
     const st = STATIONEN[gewaehlt - 1];
-    if (!drin) return st.text;
-    return 'Diese Lektion wird noch gebaut.' + (karteDa() ? ' Schau dir die Stelle schon einmal genau an.' : '');
+    lesen.lies(`${st.name}. ${st.text}`, an => laut.classList.toggle('spricht', an));
   }
-  function vorlesen() { const name = STATIONEN[gewaehlt - 1].name; lesen.lies(`${name}${/[!?]$/.test(name) ? '' : '.'} ${text()}`, an => laut.classList.toggle('spricht', an)); }
 
   function leiste() {
     const st = STATIONEN[gewaehlt - 1];
-    titel.textContent = `${st.nr}\u2002${st.name}`; aufgabe.textContent = text();
-    los.textContent = !drin ? 'Losfahren' : karteDa() ? 'Zum Stadtplan' : 'Zurück';
+    titel.textContent = `${st.nr}\u2002${st.name}`; aufgabe.textContent = drin ? 'Wird noch gebaut' : st.text;
+    los.textContent = st.fertig ? 'Losfahren' : drin ? 'Zum Stadtplan' : 'Ansehen';
+    los.classList.toggle('nurkarte', !st.fertig); // ohne Karte gibt es dort noch nichts anzusehen
     los.href = st.fertig ? SIMULATOR : '#station-' + st.nr;
     worte.classList.remove('neu'); void worte.offsetWidth; worte.classList.add('neu');
     for (const b of liste.querySelectorAll('button')) {
@@ -60,7 +59,6 @@
       karte.hinein(gewaehlt);
     } else karte.heraus();
     leiste();
-    if (drin && lesen.an) vorlesen();
   });
 
   laut.hidden = !lesen.moeglich;
