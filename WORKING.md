@@ -29,6 +29,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`bibliothek/drei.js`:** three.js, Herstellung in `werkzeuge/drei.md`
 - **`app/rechts-vor-links.html`:** zweite Szene, gleicher Baukasten, Vorschau
   - **`js/rechts-vor-links.js`:** die drei Fälle und wohin der Fuchs schaut. **`js/rvl-seite.js`:** Auswahl der Fälle und Texte
+  - **`js/rvl-hinweise.js`:** Haltepunkte, Fragen und Hinweistexte. **`js/hinweise.js`:** hält das Bild an und zeigt das Feld, für jede Szene nutzbar
   - **`werkzeuge/rechts-vor-links-pruefen.js`:** vergleicht mit der Tabelle, nach jeder Änderung an `verkehr.js` mitlaufen lassen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
@@ -66,6 +67,15 @@ Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 
 | | 3 | ist vorbei | fährt dann |
 | Kein Auto | 1 | bremst, schaut nach links und rechts | |
 | | 2 | fährt ohne anzuhalten weiter | |
+
+**Haltepunkte (gebaut 25.12.2026, die vier Stellen hat Thomas freigegeben, die genauen Texte noch nicht):** An diesen Stellen hält das Bild an, bis jemand auf „Weiter“ tippt. Ein heller Fächer zeigt, wohin der Fuchs schaut. Das Prüfskript vergleicht jeden Text mit dem, was gerade passiert.
+
+| Haltepunkt | Auto von rechts | Auto von links | Kein Auto |
+|---|---|---|---|
+| Was gilt hier? | ja | ja | ja |
+| Langsam heran | ja | | |
+| Wer darf zuerst? (Frage) | das Auto | der Fuchs | muss nicht warten |
+| Noch ein Blick | nach dem Warten | wartet das Auto wirklich? | |
 
 ## Leitideen (besprochen 25.12.2026, noch nicht im Einzelnen entschieden)
 

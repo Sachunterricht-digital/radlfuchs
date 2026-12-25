@@ -1,10 +1,10 @@
 /* Seite mit einer bewegten Szene: Knöpfe, Kamerafahrt und Statuszeile. Verbindet Regeln und Bild (szene.js).
    k: die Situation mit schritt(dt), fuchs, auto und wenn nötig ampel und blick
    tut(wer): Text für die Statuszeile, pfeil(wer, u): ab wann der Richtungspfeil erscheint (pfeile.js),
-   szene: Angaben für szene.js, vorlauf: Sekunden, bis es nach dem Öffnen losgeht */
+   hinweise: Haltepunkte mit Hinweisfeld (hinweise.js), szene: Angaben für szene.js, vorlauf: Sekunden, bis es nach dem Öffnen losgeht */
 window.RadlSzenenseite = function (angaben) {
   'use strict';
-  const { k, tut, szene: opt } = angaben, pfeile = window.RadlPfeile(k, angaben.pfeil); let vorlauf = angaben.vorlauf || 0;
+  const { k, tut, szene: opt } = angaben, pfeile = window.RadlPfeile(k, angaben.pfeil), hinweise = angaben.hinweise; let vorlauf = angaben.vorlauf || 0;
   const $ = id => document.getElementById(id), buehne = $('buehne'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   const SCHRITT = 1 / 60, KIPPEN = 4.2; // Sekunden für die Kamerafahrt
   let szene, laeuft = true, ziel = 1, t = ruhig.matches ? 1 : 0, warten = 1.4, letzte = 0, rest = 0, zuletzt = '', dichte = Math.min(devicePixelRatio || 1, 2), bilder = 0, dauer = 0;
@@ -13,11 +13,12 @@ window.RadlSzenenseite = function (angaben) {
     const neu = ['fuchs', 'auto'].map(w => (k.ampel ? k.ampel[w] : '') + '|' + tut(w)).join(); if (neu === zuletzt) return; zuletzt = neu;
     for (const p of document.querySelectorAll('.stand p')) { const w = p.dataset.wer; if (k.ampel) p.className = k.ampel[w]; p.querySelector('.tut').textContent = tut(w); }
   }
+  const steht = () => !laeuft || !!hinweise && hinweise.offen;
   function knoepfe() { $('pause').textContent = laeuft ? 'Anhalten' : 'Weiter'; $('blick').textContent = ziel ? 'Von oben' : 'Landschaft'; }
   function weiter(dt) { // dt in Sekunden
-    if (vorlauf > 0) vorlauf -= dt; else if (laeuft) { rest += dt; while (rest >= SCHRITT) { k.schritt(SCHRITT); pfeile.schritt(SCHRITT); rest -= SCHRITT; } }
+    if (vorlauf > 0) vorlauf -= dt; else if (laeuft) { rest += dt; while (rest >= SCHRITT) { if (steht()) { rest = 0; break; } k.schritt(SCHRITT); pfeile.schritt(SCHRITT); rest -= SCHRITT; if (hinweise) hinweise.pruefen(); } }
     if (warten > 0) warten -= dt; else if (ruhig.matches) t = ziel; else t += Math.max(-dt / KIPPEN, Math.min(dt / KIPPEN, ziel - t));
-    szene.zeigen(k, laeuft ? dt : 0); for (const w of ['fuchs', 'auto']) szene.pfeilStand(szene.pfeile[w], pfeile.stand(w)); szene.blick(t); stand();
+    $('pause').disabled = !!hinweise && hinweise.offen; szene.zeigen(k, steht() ? 0 : dt); for (const w of ['fuchs', 'auto']) szene.pfeilStand(szene.pfeile[w], pfeile.stand(w)); szene.blick(t); stand();
   }
   function groesse() { szene.groesse(buehne.clientWidth, buehne.clientHeight, dichte); }
   function tempo(dt) { // ruckelt es auf älteren iPads, wird das Bild etwas gröber gezeichnet

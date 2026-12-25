@@ -7,10 +7,12 @@
   const TINTE = '#12303f', ASPHALT = '#5f6772', WEG = '#f3e3c3', GRAS = '#a5d95f', DACH = '#5b93c0', ZIEGEL = '#e8825f';
   const LAUB = ['#5fa83a', '#78c043', '#9ad655'], LAUBRAND = '#3f8a35', PFEIL = '#11b4c8', HAUSRAND = '#5b7d92';
   const R = 3.25, ECKE = 2.5, GEHWEG = 2.6, FURT = [6, 9], HALTLINIE = 10.5, LANG = 95; // halbe Fahrbahn 3,25 m
+  const BLICKBREITE = 0.42, BLICKWINKEL = 0.85; // Fächer 48 Grad breit, zur Seite schaut er schräg in die Querstraße
   const klemm = t => Math.max(0, Math.min(1, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); };
 
   class Szene {
     // opt.ampel === false: Wohnstraße ohne Ampeln und ohne Linien, hier gilt Rechts vor Links
+    // opt.blickfeld: heller Fächer auf dem Boden zeigt, wohin der Fuchs schaut
     constructor(ziel, bilder, opt = {}) {
       this.mitAmpel = opt.ampel !== false;
       this.szene = new T.Scene(); this.t = 0; this.wolken = []; this.lampen = {}; this.fussLampen = [];
@@ -19,7 +21,7 @@
       stufen.minFilter = stufen.magFilter = T.NearestFilter; stufen.needsUpdate = true; this.stufen = stufen;
       this.fest = new T.Group(); this.szene.add(this.fest);
       this.licht(); this.strasse(); if (this.mitAmpel) this.ampeln(); this.kulisse(); this.schmelzen();
-      this.autoBauen(); this.fuchsBauen(bilder); this.pfeile = { fuchs: this.pfeilBauen(), auto: this.pfeilBauen() };
+      this.autoBauen(); this.fuchsBauen(bilder); this.pfeile = { fuchs: this.pfeilBauen(), auto: this.pfeilBauen() }; if (opt.blickfeld) this.blickfeldBauen();
       this.kamera = new T.PerspectiveCamera(30, 1, 2, 700); this.kamera.rotation.order = 'YXZ';
       this.r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFShadowMap;
@@ -219,6 +221,19 @@
       c.translate(452, 180); c.rotate(this.fw.blick * 1.05); c.translate(-452, -180); c.drawImage(kopf, 0, 0, 880, 360); this.ot.needsUpdate = true;
     }
 
+    // ---------- Blickfeld: Fächer vor dem Fuchs, dreht sich mit dem Kopf
+    blickfeldBauen() {
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), v = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+      v.addColorStop(0, 'rgba(255,255,255,.85)'); v.addColorStop(0.5, 'rgba(255,255,255,.6)'); v.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = v; x.fillRect(0, 0, 256, 256);
+      const m = new T.Mesh(new T.CircleGeometry(12, 32, -BLICKBREITE, 2 * BLICKBREITE), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2;
+      const g = this.blickfeld = new T.Group(); g.add(m); g.visible = false; g.hell = 0; this.szene.add(g);
+    }
+    blickfeldStand(k, dt) {
+      const g = this.blickfeld, f = k.fuchs, an = f && (k.blick || k.sucht) ? 1 : 0; g.hell += Math.max(-dt * 4, Math.min(dt * 4, an - g.hell)); if (!f) g.hell = 0;
+      g.visible = g.hell > 0.01; if (!g.visible) return;
+      g.position.set(f.ort.x * METER + 0.3, 0.26, f.ort.y * METER); g.rotation.y = -this.fw.blick * BLICKWINKEL; g.children[0].material.opacity = g.hell;
+    }
+
     // ---------- Richtungspfeil: türkises Band mit weißem Rand, schwebt knapp über der Straße
     pfeilBauen() {
       const n = 25, ix = []; for (let i = 1; i < n; i++) { const a = 2 * i; ix.push(a - 2, a - 1, a, a, a - 1, a + 1); } ix.push(2 * n, 2 * n + 1, 2 * n + 2);
@@ -262,6 +277,7 @@
         const c = this.fx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 848, 792); c.scale(1.6, 1.6); F.zeichne(c, this.fuchsBild, w); this.ft.needsUpdate = true;
         const ziel = k.blick || 0, alt = w.blick; w.blick += Math.max(-dt * 5, Math.min(dt * 5, ziel - w.blick)); if (w.blick !== alt) this.obenMalen();
       }
+      if (this.blickfeld) this.blickfeldStand(k, dt);
       for (const [i, g] of this.wolken.entries()) g.rotation.y -= dt * (0.0016 + i % 3 * 0.0006);
     }
     // t = 0 Plan von oben, t = 1 Landschaft

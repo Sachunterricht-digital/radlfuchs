@@ -22,3 +22,14 @@
 @media(max-width:1100px){.faelle{left:20px}.faelle button{font-size:16px;padding:8px 13px}}
 @media(max-width:600px){.faelle{left:12px;right:12px}.faelle button{flex:1;padding:8px 6px;font-size:15px}}
 @media(max-height:480px){.faelle{top:10px}.faelle button{min-height:44px;font-size:15px;padding:6px 14px}}
+/* Hinweis an einem Haltepunkt. Liegt oben rechts über Himmel und Häusern, damit die Kreuzung frei bleibt */
+.hinweisfeld{position:absolute;z-index:1;top:18px;right:28px;width:min(470px,calc(100% - 56px));background:#fff;border-radius:16px;padding:18px 24px 20px;box-shadow:0 3px 0 rgba(18,48,63,.18)}
+.hinweisfeld h2{font-size:23px;line-height:1.25;color:var(--p);margin:0}
+.hinweisfeld p{font-size:19px;line-height:1.4;margin:8px 0 0}
+.hinweisfeld .antworten{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.hinweisfeld .knopf{min-height:52px;padding:10px 22px;font-size:18px}
+.leiste .knopf:disabled{opacity:.4}
+@media(max-width:1100px){.hinweisfeld{right:20px;width:min(450px,calc(100% - 40px))}}
+@media(max-width:940px){.hinweisfeld{top:88px;left:20px;right:20px;width:auto}}
+@media(max-width:600px){.hinweisfeld{top:80px;left:12px;right:12px;padding:14px 16px 16px}.hinweisfeld h2{font-size:20px}.hinweisfeld p{font-size:17px}.hinweisfeld .knopf{flex:1 1 40%;padding:10px 12px;font-size:17px}}
+@media(max-height:480px){.hinweisfeld{top:10px;left:auto;right:12px;width:min(400px,46%);padding:10px 16px 12px}.hinweisfeld h2{font-size:17px}.hinweisfeld p{font-size:15px;margin-top:4px}.hinweisfeld .antworten{margin-top:8px;gap:8px}.hinweisfeld .knopf{flex:none;min-height:44px;font-size:15px;padding:6px 14px}}
