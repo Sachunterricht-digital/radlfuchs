@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Radlfuchs</title>
+<meta name="claude:search" content="Radlfuchs, eine Lern-App zur Verkehrserziehung mit dem Fahrrad für die 4. Klasse. Startseite mit Fuchs und Fahrrad, eine kleine Übung zu rechts vor links und ein lebendiger Stadtplan mit 13 Stationen.">
+<meta name="description" content="Verkehrserziehung mit dem Fahrrad für die 4. Klasse">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="stylesheet" href="css/start.css">
+<link rel="icon" href="bilder/fuchs.webp">
+</head>
+<body class="start">
+<header class="oben">
+  <a class="marke" href="#anfang"><b>Radlfuchs</b><small>Verkehrserziehung mit dem Fahrrad</small></a>
+  <nav>
+    <a class="haupt" href="stadtplan.html"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg>Zum Stadtplan</a>
+    <a href="#eltern"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>Für Eltern</a>
+    <a href="#lehrkraefte"><svg class="zeichen" viewBox="0 0 24 24"><path d="M3 20V10l9-6 9 6v10zM10 20v-5h4v5M12 9v2"/></svg>Für Lehrkräfte</a>
+  </nav>
+</header>
+
+<main>
+<section class="banner" id="anfang">
+  <div class="bild">
+    <img src="bilder/banner.webp" alt="Der Radlfuchs steht mit Helm neben seinem blauen Fahrrad auf dem Übungsplatz" width="1927" height="816">
+    <div class="himmel" aria-hidden="true">
+      <svg class="wolke w1" viewBox="0 0 200 64"><path d="M14 63C2 63 0 47 14 45 15 32 32 28 41 36 45 12 66 0 88 6 104-3 128 6 132 24 148 18 163 27 163 41 180 38 194 45 195 55 196 60 193 63 188 63Z"/></svg>
+      <svg class="wolke w2" viewBox="0 0 200 64"><path d="M12 63C0 62 1 48 14 47 18 36 34 34 42 42 50 20 76 14 94 26 108 8 142 12 148 36 164 32 178 40 178 50 190 50 196 56 194 63Z"/></svg>
+      <svg class="wolke w3" viewBox="0 0 200 64"><path d="M14 63C2 63 0 47 14 45 15 32 32 28 41 36 45 12 66 0 88 6 104-3 128 6 132 24 148 18 163 27 163 41 180 38 194 45 195 55 196 60 193 63 188 63Z"/></svg>
+      <svg class="wolke w4" viewBox="0 0 200 64"><path d="M12 63C0 62 1 48 14 47 18 36 34 34 42 42 50 20 76 14 94 26 108 8 142 12 148 36 164 32 178 40 178 50 190 50 196 56 194 63Z"/></svg>
+    </div>
+    <button class="klingel" id="klingel" type="button" aria-label="Fahrradklingel läuten"><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M20 14Q8 28 20 42M9 6Q-7 28 9 50M60 14Q72 28 60 42M71 6Q87 28 71 50"/></svg></button>
+  </div>
+  <div class="text">
+    <h1>Erst üben,<br>dann losradeln</h1>
+    <p>Mit dem Radlfuchs übst du, wie du sicher mit dem Fahrrad durch den Verkehr kommst. Such dir auf dem Stadtplan eine Station aus und fahr los.</p>
+    <a class="knopf" href="stadtplan.html">Zum Stadtplan</a>
+  </div>
+</section>
+
+<div class="themen">
+  <article class="thema"><img src="bilder/thema-fahrrad.webp" alt="Der Radlfuchs pumpt in der Werkstatt einen Reifen auf" width="972" height="816"><div><h2>Das verkehrssichere Fahrrad</h2><p>Was muss an deinem Fahrrad dran sein?</p><p class="offen">Wird noch gebaut</p></div></article>
+  <article class="thema"><img src="bilder/thema-uebungen.webp" alt="Der Radlfuchs zeigt auf ein Stoppschild und das Schild Vorfahrt gewähren" width="1080" height="906"><div><h2>Kleine Übungen</h2><p>Kurze Aufgaben, zum Beispiel Schilder erkennen</p><p class="offen">Wird noch gebaut</p></div></article>
+</div>
+
+<section class="abschnitt" id="so">
+  <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 4h16L12 17zM12 17v4"/></svg></div>
+  <div class="inhalt probe">
+    <div class="schritte">
+      <h2>So geht’s</h2>
+      <ol id="schritte">
+        <li class="jetzt"><b>1</b><div><h3>Station antippen</h3><p>Der Fuchs fährt hin und liest dir die Aufgabe vor.</p></div></li>
+        <li><b>2</b><div><h3>Ansehen und entscheiden</h3><p>Wer darf zuerst? Schau genau, dann wählst du.</p></div></li>
+        <li><b>3</b><div><h3>Regel merken</h3><p>Die Szene läuft ab, und du siehst, warum das so ist.</p></div></li>
+      </ol>
+    </div>
+    <div class="szene">
+      <div id="szene"></div>
+      <div class="ansage"><p id="ansage" aria-live="polite">Probier es aus: Tippe auf die 4.</p><button id="nochmal" type="button" hidden>Noch einmal</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt" id="stadtplan">
+  <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg></div>
+  <div class="inhalt breit">
+    <h2>Der Stadtplan</h2>
+    <p>Zwölf Stationen vom ersten Losfahren bis zur Fahrt durch die ganze Stadt, dazu das Freie Feld zum Ausprobieren.</p>
+    <div class="vorschau"><div class="mini">
+      <div class="mliste"><a class="mkopf" href="stadtplan.html"><i></i><b>Radlfuchs</b></a><ul id="mliste"></ul></div>
+      <div id="minikarte"></div>
+      <div class="mleiste"><b id="mname"></b><a class="knopf" href="stadtplan.html#station-4">Losfahren</a></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="abschnitt" id="eltern">
+  <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg></div>
+  <div class="inhalt"><h2>Für Eltern</h2><p>Der Radlfuchs begleitet die Radfahrausbildung in der 4. Klasse. Ihr Kind kann jede Lektion zu Hause wiederholen. Das Üben auf dem echten Fahrrad ersetzt die App nicht: Fahren Sie bekannte Wege am besten gemeinsam ab.</p></div>
+</section>
+
+<section class="abschnitt" id="lehrkraefte">
+  <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M3 20V10l9-6 9 6v10zM10 20v-5h4v5M12 9v2"/></svg></div>
+  <div class="inhalt"><h2>Für Lehrkräfte</h2><p>Zwölf kurze Lektionen vom ersten Losfahren bis zur Fahrt durch die ganze Stadt, dazu das verkehrssichere Fahrrad und kleine Übungen, zum Beispiel zu Verkehrsschildern. Auf dem freien Feld stellen Sie eigene Verkehrssituationen nach, am iPad oder groß an der Tafel.</p></div>
+</section>
+</main>
+
+<script src="js/stationen.js"></script>
+<script src="js/verkehr.js"></script>
+<script src="js/karte.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Radlfuchs: Stadtplan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4f3f8">
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="icon" href="bilder/fuchs.webp">
+</head>
+<body class="plan">
+<nav class="liste" aria-label="Stationen">
+  <a class="kopf" href="index.html" aria-label="Zur Startseite"><i></i><b>Radlfuchs</b></a>
+  <ul id="stationen"></ul>
+</nav>
+<div id="karte"></div>
+<main class="leiste">
+  <div class="worte" id="worte" aria-live="polite"><h1 id="titel">Stadtplan</h1><p id="aufgabe"></p></div>
+  <button class="laut" id="laut" type="button" aria-pressed="true" aria-label="Vorlesen">
+    <svg width="46" height="40" viewBox="0 0 46 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 14h8L23 5v30L12 26H4z"/><path class="welle" d="M29 14q4 6 0 12"/><path class="welle zwei" d="M35 9q8 11 0 22"/><path class="stumm" d="M30 15l10 10M40 15L30 25"/></svg>
+  </button>
+  <a class="knopf" id="los" href="#">Losfahren</a>
+</main>
+<script src="js/stationen.js"></script>
+<script src="js/verkehr.js"></script>
+<script src="js/karte.js"></script>
+<script src="js/vorlesen.js"></script>
+<script src="js/menue.js"></script>
+</body>
+</html>
