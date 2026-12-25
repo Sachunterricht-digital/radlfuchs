@@ -238,9 +238,9 @@
     // t = 0 Plan von oben, t = 1 Landschaft
     blick(t) {
       const e = weich(t), schmal = klemm(1.4 - this.b / this.h), hoehe = (90 - (80.4 - 9 * schmal) * e) * Math.PI / 180, dreh = -47 * Math.PI / 180 * weich(t * 1.05), fov0 = 10 + 23 * weich((t - 0.1) / 0.9);
-      const seite = this.b / this.h, halb = Math.exp(Math.log(15) + (Math.log(8.7) - Math.log(15)) * e) * Math.max(1, (1.02 + 0.5 * e) / seite), 
+      const seite = this.b / this.h, halb = Math.exp(Math.log(15) + (Math.log(8.7) - Math.log(15)) * e) * Math.max(1, (1.02 + 0.82 * e) / seite), 
         weit = halb / Math.tan(fov0 * Math.PI / 360), d = weit + (Math.min(weit, 29.5) - weit) * e, fov = Math.atan(halb / d) * 360 / Math.PI; // hochkant lieber weitwinklig als durch ein Haus zurück
-      const k = this.kamera, zx = -0.6 * e, zy = 2.1 * e, zz = 0.4 + 1.6 * e;
+      const k = this.kamera, zx = -0.35 * e, zy = 2.1 * e, zz = 0.4 + 1.87 * e;
       k.fov = fov; k.aspect = seite; k.near = Math.max(2, d - 60); k.far = d + 420; k.updateProjectionMatrix();
       k.rotation.set(-hoehe, dreh, 0); k.position.set(zx + Math.sin(dreh) * Math.cos(hoehe) * d, zy + Math.sin(hoehe) * d, zz + Math.cos(dreh) * Math.cos(hoehe) * d);
       const oben = weich((hoehe * 180 / Math.PI - 60) / 16); this.fo.material.opacity = oben; this.fo.visible = oben > 0; this.fs.material.opacity = 1 - oben; this.fs.visible = oben < 0.7;
