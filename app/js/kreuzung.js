@@ -36,8 +36,8 @@
       this.zufall = opt.zufall || Math.random;
       this.verkehr = new V.Verkehr({ fuss: false, dauer: DAUER, phase: 4, zufall: this.zufall }); // West-Ost beginnt mit Grün
       this.plan = [
-        { name: 'fuchs', typ: 'rad', folge: ['west+', 'ost+'], start: 500 - 205, ziel: 210, ab: 0, pause: opt.pause || [2, 12] },
-        { name: 'auto', typ: 'auto', folge: ['sued-', 'nord+'], start: 500 - 230, ziel: 330, ab: 1, pause: opt.pause || [2, 12] }
+        { name: 'fuchs', typ: 'rad', folge: ['west+', 'ost+'], start: 500 - 205, ziel: 210, ab: 0, pause: opt.pause || [1, 7] },
+        { name: 'auto', typ: 'auto', folge: ['sued-', 'nord+'], start: 500 - 230, ziel: 330, ab: 1, pause: opt.pause || [1, 7] }
       ];
       this.fuchs = null; this.auto = null;
     }

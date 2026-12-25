@@ -19,11 +19,30 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/menue.js`:** Adresse des Simulators für das Freie Feld, für eine Offline-Fassung auf einen Pfad im Ordner umstellen
 - **`werkzeuge/karte.py`:** zeichnet `app/bilder/stadtplan.svg`. Nie die SVG von Hand ändern
 - **`werkzeuge/verkehr-pruefen.js`:** nach jeder Änderung an `verkehr.js` laufen lassen, `node werkzeuge/verkehr-pruefen.js 30 1` (Minuten, Startzahl), mehrere Startzahlen
+- **`app/ampelkreuzung.html`:** Prototyp der bewegten Szene, Branch `claude/project-thread-793csf`, noch nicht auf `main`. Auf einem echten iPad noch nicht getestet
+  - **`js/kreuzung.js`:** Regeln der Ampelkreuzung, baut auf `verkehr.js` auf. **`js/szene.js`** zeichnet Landschaft, Ampeln und Auto, **`js/fuchsrad.js`** den Fuchs auf dem Rad
+  - **`werkzeuge/kreuzung-pruefen.js`:** vergleicht den Ablauf mit der Tabelle unten, nach jeder Änderung an `kreuzung.js` oder `verkehr.js` laufen lassen
+  - **`bibliothek/drei.js`:** three.js, Herstellung in `werkzeuge/drei.md`
 - **Lektionen 2 bis 13:** noch leer, „Losfahren“ zeigt die Stelle nah und sagt das ehrlich
 
 ## Erstes Teilziel (entschieden 25.12.2026)
 
 Kleiner Prototyp: eine Kreuzung mit Ampel, ein Auto und der Fuchs. Erst wenn Verkehrslogik und Optik stimmen, wird aus Bausteinen mehr gebaut.
+
+### Ablauf der Ampelkreuzung (abgenommen 25.12.2026)
+
+| Nr. | Ampel Fuchs | Ampel Auto | Fuchs | Auto |
+|---|---|---|---|---|
+| 1 | Grün | Rot | fährt | wartet an der Haltlinie |
+| 2 | Gelb | Rot | hält an, wenn das noch sicher geht, sonst fährt er durch | wartet |
+| 3 | Rot | Rot | wartet | wartet |
+| 4 | Rot | Rot und Gelb | wartet | macht sich bereit, steht noch |
+| 5 | Rot | Grün | wartet | fährt |
+| 6 | Rot | Gelb | wartet | hält an, wenn das noch sicher geht, sonst fährt es durch |
+| 7 | Rot | Rot | wartet | wartet |
+| 8 | Rot und Gelb | Rot | macht sich bereit, steht noch | wartet |
+
+Nie haben beide zugleich Grün, Gelb dauert 3 Sekunden. Als Nächstes: Rechts vor Links, danach abbiegen mit querenden Fußgängern.
 
 ## Leitideen (besprochen 25.12.2026, noch nicht im Einzelnen entschieden)
 

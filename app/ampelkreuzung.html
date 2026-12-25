@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ampelkreuzung</title>
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="stylesheet" href="css/szene.css">
+</head>
+<body class="szenenseite">
+<main id="buehne" aria-label="Kreuzung mit Ampel. Der Fuchs fährt Fahrrad, ein Auto kommt von rechts."></main>
+<footer class="leiste">
+  <div class="stand" id="stand">
+    <p data-wer="fuchs"><span class="licht"><i></i><i></i><i></i></span><b>Fuchs</b> <span class="tut"></span></p>
+    <p data-wer="auto"><span class="licht"><i></i><i></i><i></i></span><b>Auto</b> <span class="tut"></span></p>
+  </div>
+  <button class="knopf hell" id="pause">Anhalten</button>
+  <button class="knopf" id="blick">Von oben</button>
+</footer>
+<img id="bild-rad" src="bilder/fuchs-rad.webp" alt="" hidden>
+<img id="bild-oben" src="bilder/fuchs-oben.svg" alt="" hidden>
+<script src="bibliothek/drei.js"></script>
+<script src="js/verkehr.js"></script>
+<script src="js/kreuzung.js"></script>
+<script src="js/fuchsrad.js"></script>
+<script src="js/szene.js"></script>
+<script src="js/ampelkreuzung.js"></script>
+</body>
+</html>
