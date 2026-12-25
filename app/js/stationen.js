@@ -1,5 +1,6 @@
 /* Die 13 Stationen: Name, Aufgabe, Platz der Nummer (x, y), Platz des Fuchses
-   (steht bei fx, fy; blick -1 = zeigt nach links) und Haltepunkt auf der Straße. */
+   (steht bei fx, fy; blick -1 = zeigt nach links) und Haltepunkt auf der Straße.
+   nah: eigener Ausschnitt [x, y, Breite, Höhe] für die Nahansicht, sonst wird er berechnet. */
 (function (global) {
   'use strict';
   global.RadlStationen = [
@@ -13,7 +14,7 @@
     { nr: 8, name: 'Links abbiegen', text: 'Links abbiegen ist schwierig. Was machst du alles der Reihe nach?', x: 110, y: 434, fx: 156, fy: 479, blick: -1, halt: [['west+', 62, 395], ['west-', 66, 395]] },
     { nr: 9, name: 'Fußgänger', text: 'Am Zebrastreifen möchte jemand über die Straße gehen. Was machst du?', x: 440, y: 434, fx: 486, fy: 484, blick: -1, halt: [['m3-', 482, 395], ['m3+', 480, 395]] },
     { nr: 10, name: 'Kreisverkehr', text: 'Du fährst auf den Kreisverkehr zu. Wer hat Vorfahrt?', x: 590, y: 122, fx: 694, fy: 88, blick: -1, halt: [['oben-', 690, 122], ['oben+', 684, 122]] },
-    { nr: 11, name: 'Radweg', text: 'Am Radweg steht ein blaues Schild mit einem Fahrrad. Wo fährst du jetzt?', x: 87, y: 99, fx: 42, fy: 146, blick: 1, halt: [['rad-', 122, 160]] },
+    { nr: 11, name: 'Radweg', text: 'Am Radweg steht ein blaues Schild mit einem Fahrrad. Wo fährst du jetzt?', x: 87, y: 99, fx: 42, fy: 146, blick: 1, halt: [['rad-', 122, 160]], nah: [0, 20, 540, 300] },
     { nr: 12, name: 'Toter Winkel', text: 'Der Lastwagen will rechts abbiegen. Kann dich der Mensch am Steuer sehen?', x: 716, y: 364, fx: 763, fy: 364, blick: -1, halt: [['ost1-', 716, 395], ['ost1+', 712, 395]] },
     { nr: 13, name: 'Übungsfahrt', text: 'Jetzt kommt alles zusammen. Fahr eine Runde durch die Stadt.', x: 222, y: 362, fx: 270, fy: 366, blick: -1, halt: [['m1-', 216, 395], ['m1+', 214, 395]] }
   ];

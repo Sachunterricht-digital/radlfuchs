@@ -39,8 +39,9 @@
     try { localStorage.setItem('radlfuchs-station', nr); } catch (e) { /* ohne Speicher */ }
     try { history.replaceState(null, '', '#station-' + nr); } catch (e) { /* im Rahmen gesperrt */ }
   }
-  function tippen(nr) {
-    beruehrt = true; lesen.entsperren(); lesen.still();
+  function tippen(nr, vonHand = true) {
+    if (vonHand) { beruehrt = true; lesen.entsperren(); }
+    lesen.still();
     if (drin) { drin = false; karte.heraus(); }
     const gleich = nr === gewaehlt;
     gewaehlt = nr; leiste();
@@ -65,14 +66,14 @@
   laut.hidden = !lesen.moeglich;
   const lautZeigen = () => { laut.setAttribute('aria-pressed', lesen.an); };
   laut.addEventListener('click', () => {
-    if (laut.classList.contains('spricht')) { lesen.schalten(false); laut.classList.remove('spricht'); }
-    else { lesen.schalten(true); vorlesen(); }
+    lesen.schalten(!lesen.an);
+    if (lesen.an) { beruehrt = true; vorlesen(); }
     lautZeigen();
   });
   lautZeigen();
 
   function ausAdresse() { const m = /^#station-(\d+)$/.exec(location.hash), n = m ? +m[1] : 0; return n >= 1 && n <= STATIONEN.length ? n : 0; }
-  addEventListener('hashchange', () => { const n = ausAdresse(); if (n && n !== gewaehlt) tippen(n); });
+  addEventListener('hashchange', () => { const n = ausAdresse(); if (n && n !== gewaehlt) tippen(n, false); });
 
   let start = ausAdresse();
   if (!start) try { start = +localStorage.getItem('radlfuchs-station') || 0; } catch (e) { /* ohne Speicher */ }

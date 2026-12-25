@@ -10,6 +10,7 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 img,svg{display:block}
 [hidden]{display:none!important}
+.nurvorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:3px solid var(--g);outline-offset:3px;border-radius:6px}
 .knopf{display:inline-flex;align-items:center;justify-content:center;background:var(--p);color:#fff;font:700 20px/1.2 Poppins,sans-serif;border-radius:10px;padding:15px 32px;transition:background .15s,transform .12s;touch-action:manipulation}
 .knopf:active{transform:scale(.97);background:var(--p2)}
@@ -48,9 +49,8 @@ img,svg{display:block}
 .ampel i.an{opacity:1}
 .ampel i:nth-child(1){top:calc(-9.1*var(--k));background:#f0352b}.ampel i:nth-child(2){top:calc(-2.5*var(--k));background:#ffc414}.ampel i:nth-child(3){top:calc(4.1*var(--k));background:#35c451}
 .wort{width:0;font:700 calc(15*var(--k))/1 Poppins,sans-serif;color:var(--p);white-space:nowrap;display:flex;justify-content:center}
-.nummer{width:0;height:0;pointer-events:none;transition:opacity .25s}
-.nummer::before{content:"";position:absolute;width:max(48px,calc(40*var(--k)));aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:auto;cursor:pointer}
-.nummer span{position:absolute;width:calc(34*var(--k));height:calc(34*var(--k));left:calc(-17*var(--k));top:calc(-17*var(--k));border-radius:50%;background:var(--p);border:calc(3*var(--k)) solid #fff;color:#fff;font:700 calc(15.5*var(--k))/1 Poppins,sans-serif;display:grid;place-items:center;transition:transform .24s cubic-bezier(.2,.8,.2,1),background .24s,color .24s;pointer-events:none}
+.nummer{--n:max(52px,calc(40*var(--k)));width:var(--n);height:var(--n);margin:calc(var(--n)/-2);border-radius:50%;pointer-events:auto;cursor:pointer;transition:opacity .25s}
+.nummer span{position:absolute;width:calc(34*var(--k));height:calc(34*var(--k));left:calc(50% - 17*var(--k));top:calc(50% - 17*var(--k));border-radius:50%;background:var(--p);border:calc(3*var(--k)) solid #fff;color:#fff;font:700 calc(15.5*var(--k))/1 Poppins,sans-serif;display:grid;place-items:center;transition:transform .24s cubic-bezier(.2,.8,.2,1),background .24s,color .24s;pointer-events:none}
 .nummer.ziel span{box-shadow:0 0 0 calc(3*var(--k)) var(--g)}
 .nummer.an{z-index:2}.nummer.an span{background:var(--g);color:var(--p);transform:scale(1.38)}
 .nummer:active span{transform:scale(.93)}.nummer.an:active span{transform:scale(1.32)}
@@ -64,7 +64,7 @@ img,svg{display:block}
 .kopf{display:flex;align-items:center;gap:14px;padding:0 28px clamp(8px,2.2vh,18px);flex:none}
 .kopf i{width:clamp(48px,8vh,66px);aspect-ratio:1;border-radius:50%;background:var(--h) url(../bilder/fuchs.webp) 43% -9.4%/145% auto no-repeat;flex:none}
 .kopf b{font:700 clamp(23px,2.45vw,29px)/1.1 Poppins,sans-serif;color:var(--p)}
-.liste ul{list-style:none;flex:1;display:flex;flex-direction:column;}
+.liste ul{list-style:none;flex:1;min-height:572px;display:flex;flex-direction:column}
 .liste li{flex:1 1 49px;min-height:44px;max-height:54px;display:flex}
 .liste li button{flex:1;display:flex;align-items:center;text-align:left;padding:0 12px 0 28px;border-left:6px solid transparent;font-size:18px;line-height:1.2;transition:background .15s,border-color .15s}
 .liste li b{width:42px;flex:none;font:700 18px Poppins,sans-serif;color:var(--p)}
@@ -89,7 +89,7 @@ img,svg{display:block}
 @media(min-width:760px) and (max-aspect-ratio:1/1){
   .plan{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"liste" "karte" "leiste"}
   .liste{overflow:visible;padding:14px 20px 12px}.kopf{padding:0 8px 8px}.kopf i{width:48px}
-  .liste ul{display:grid;grid-template-columns:repeat(3,1fr);max-height:none}.liste li button{border-radius:0}
+  .liste ul{display:grid;grid-template-columns:repeat(3,1fr);min-height:0}.liste li button{border-radius:0}
 }
 /* niedriges Fenster, zum Beispiel iPad quer mit Safari-Leiste */
 @media(min-width:760px) and (min-aspect-ratio:1/1) and (max-height:760px){.liste{padding-top:10px;padding-bottom:6px}.kopf{padding-bottom:6px}.kopf i{width:50px}.leiste{min-height:92px}}
@@ -97,9 +97,9 @@ img,svg{display:block}
 @media(max-width:759px),(max-height:499px){
   .plan{height:auto;min-height:100dvh;overflow:visible;display:flex;flex-direction:column}
   .plan .karte{display:none}
-  .liste{flex:1;overflow:visible;padding-top:18px}.liste ul{max-height:none}.liste li{flex:0 0 52px}
+  .liste{flex:1;overflow:visible;padding-top:18px}.liste ul{min-height:0}.liste li{flex:0 0 52px}
   .leiste{position:sticky;bottom:0;flex-wrap:wrap;gap:10px 14px;padding:14px 20px max(14px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--l);z-index:5}
   .leiste .worte{flex:1 1 100%}.leiste h1{font-size:23px}.leiste .knopf{flex:1;padding:14px 20px}.leiste .laut{order:-1}.leiste .worte{order:-2}
 }
-@media(min-width:600px) and (max-height:499px){.liste ul{display:grid;grid-template-columns:1fr 1fr}.leiste{flex-wrap:nowrap;padding-top:10px}.leiste .worte{flex:1;order:0}.leiste .laut{order:0}.leiste .knopf{flex:none;padding:14px 32px}.leiste h1{font-size:20px}.leiste p{font-size:15px}}
+@media(min-width:600px) and (max-height:499px){.liste ul{display:grid;grid-template-columns:1fr 1fr;min-height:0}.leiste{flex-wrap:nowrap;padding-top:10px}.leiste .worte{flex:1;order:0}.leiste .laut{order:0}.leiste .knopf{flex:none;padding:14px 32px}.leiste h1{font-size:20px}.leiste p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}@view-transition{navigation:none}}

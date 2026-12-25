@@ -139,13 +139,15 @@
       if (typ.rad && k.id === 'rad-') { // Radweg mit Zeichen 237 muss benutzt werden
         if (q.x > 300) o += 14 * weich((526 - q.x) / 24);
         else if (q.x > 105 && q.y < 200) o += 14;
-        else o += 14 * (1 - weich((q.y - 326) / 26));
+        else { // erst am Radwegende auf die Fahrbahn, beim Linksabbiegen gleich zur Mitte
+          const w = weich((q.y - 326) / 26); o += 14 * (1 - w) + (wende < 0 ? (7 - grund) * w : 0);
+        }
       }
       if (k.id === 'k2+' && !ohneBaustelle) { // an der Baustelle vorbei
         const vorbei = weich((q.x - 392) / 28) * (1 - weich((q.x - 502) / 28));
         o += (-8 - o) * vorbei;
       }
-      if (wende < 0) { // zur Mitte einordnen
+      if (wende < 0 && !(typ.rad && k.id === 'rad-')) { // zur Mitte einordnen
         const mitte = typ.rad ? 7 : grund - 1.5, weg = Math.min(34, ende * 0.45);
         o += (mitte - o) * weich((d - (ende - weg - 28)) / weg);
       }
@@ -343,7 +345,7 @@
         if (!st) return true;
         return u.s < st.s0 - 60 || u.ort.x < 408 || u.s > st.s1; // Gegenverkehr zuerst
       });
-      if (t.art === 'einfaedeln') return this.alle.every(u => u.typ.rad || u.ort.x > 115 || u.ort.dy < 0.5 || u.ort.y < 250 || u.ort.y > 372); // Radwegende: erst die Fahrbahn frei lassen
+      if (t.art === 'einfaedeln') return this.alle.every(u => u.typ.rad || u.ort.x > 125 || u.ort.dy < 0.5 || u.ort.y < 185 || u.ort.y > 372); // Radwegende: erst die Fahrbahn frei lassen
       const k = KNOTEN[t.knoten], von = RICHTUNG[t.von];
       if (t.art === 'ampel' && this.farbe(this.ampelGruppe(von.kante)) !== 'gruen') return false;
       const he = kurs(von, true);
@@ -458,7 +460,7 @@
           if (t.art !== 'zebra') return true;
           const d = t.s - (u.s + u.typ.laenge / 2);
           if (u.s - u.typ.laenge / 2 > t.ende - 4) return true;
-          if (u.durch.has(t)) return false;
+          if (u.durch.has(t) || d < 0) return false; // hat freie Fahrt oder steht schon auf dem Überweg
           return d > 60 || u.v < 4;
         }));
         if (sicher) f.quert = true; else v = 0;
@@ -521,7 +523,9 @@
     if (!b) return null;
     const s = starts.find(s => s.id === b.folge[0]);
     const w = weg(b.folge, 'fuchs', s.d, b.ziel.d);
-    w.zeichen.push({ s0: -1, s1: 9, seite: -1 }); // Anfahren mit Handzeichen
+    // Anfahren mit Handzeichen links, außer es geht gleich rechts um die Ecke
+    const t = w.tore.find(t => t.nach), rechts = t && t.wende > 0 && t.art !== 'kreis' && t.s < 75;
+    w.zeichen.unshift(rechts ? { s0: -1, s1: Math.max(9, t.s - 6), seite: 1 } : { s0: -1, s1: 9, seite: -1 });
     return w;
   }
   // Unterwegs umplanen: angefangene Kante und Kreuzung zu Ende fahren, dann neu
@@ -536,15 +540,16 @@
     const b = suche([{ id: basis.kante, d: d + 14, kosten: 0 }], haltepunkte(nach));
     if (!b) return false;
     const w = weg(fest.concat(b.folge), 'fuchs', u.s >= st[0].s0 && !fest.length && i === 0 ? st[0].d0 : null, b.ziel.d);
-    const alt = u.ort; let s = 0, best = Infinity;
+    const alt = u.ort, altS = u.s; let s = 0, best = Infinity;
     for (let q = 0; q < w.laenge; q += 1) {
       const p = punktBei(w, q), e = Math.hypot(p.x - alt.x, p.y - alt.y) + (p.dx * alt.dx + p.dy * alt.dy < 0.3 ? 30 : 0);
       if (e < best) { best = e; s = q; }
       if (q > 900) break;
     }
-    const p = punktBei(w, s), durch = new Set();
-    const alteTore = [...u.durch].map(t => t.knoten + t.von);
-    for (const t of w.tore) if (t.s < s + u.typ.laenge / 2 && (t.s < s - 40 || alteTore.includes(t.knoten + t.von) || t.s < s)) durch.add(t);
+    const p = punktBei(w, s), durch = new Set(), bremsweg = u.v * u.v / (2 * u.typ.b * 0.62) + 8;
+    const alteTore = [...u.durch].filter(t => t.ende > altS).map(t => t.knoten + t.von);
+    // Schon freigegebene Tore bleiben frei, sonst bremst der Fuchs mitten auf dem Überweg
+    for (const t of w.tore) if (t.s < s || t.s < s + u.typ.laenge / 2 + bremsweg && alteTore.includes(t.knoten + t.von)) durch.add(t);
     u.weg = w; u.s = s; u.durch = durch; u.versatz = [alt.x - p.x, alt.y - p.y];
     return true;
   }
