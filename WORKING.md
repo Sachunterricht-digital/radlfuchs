@@ -32,9 +32,10 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/rvl-hinweise.js`:** Haltepunkte, Fragen und Hinweistexte. **`js/hinweise.js`:** hält das Bild an und zeigt das Feld, für jede Szene nutzbar
   - **`werkzeuge/rechts-vor-links-pruefen.js`:** vergleicht mit der Tabelle, nach jeder Änderung an `verkehr.js` mitlaufen lassen
 - **`app/freies-feld.html`:** Station 1 in neuer Fassung, Branch `uebungsplatz-freies-feld`, Vorschau. Der Simulator auf `main` bleibt, bis Thomas freigibt
-  - **`js/platz.js`:** Schilder, Ampel, Fußgänger und Fahrzeuge auf der freien Kreuzung, die Fahrregeln kommen aus `verkehr.js`. **`js/freies-feld.js`:** Zeichnen und Bedienen, **`js/figuren.js`:** Figuren von oben
-  - **`werkzeuge/platz.py`:** zeichnet `app/bilder/platz.svg`
-  - **`werkzeuge/platz-pruefen.js`:** feste Fälle nach der Tabelle unten, dann zufällige Kreuzungen mit Umbauten während der Fahrt. Nach jeder Änderung an `platz.js` oder `verkehr.js`: `node werkzeuge/platz-pruefen.js 700 1` (Anzahl, Startzahl), mehrere Startzahlen
+  - **Vier Straßen:** Kreuzung, Einmündung, Kreisverkehr, gerade Straße, von Thomas ausgewählt am 25.12.2026. `SZENEN` in `js/platz.js` legt fest, was es wo gibt, `STRASSEN` in `js/freies-feld.js` Bodenbild und Name
+  - **`js/platz.js`:** Schilder, Ampel, Fußgänger und Fahrzeuge, die Fahrregeln kommen aus `verkehr.js`. **`js/freies-feld.js`:** Zeichnen und Bedienen, **`js/figuren.js`:** Figuren von oben
+  - **`werkzeuge/platz.py`:** zeichnet die Kreuzung `app/bilder/platz.svg`, **`werkzeuge/platz-szenen.py`** die drei anderen Straßen
+  - **`werkzeuge/platz-pruefen.js`:** feste Fälle nach der Tabelle unten, dann alle vier Straßen zufällig besetzt, mit Umbauten während der Fahrt. Nach jeder Änderung an `platz.js` oder `verkehr.js`: `node werkzeuge/platz-pruefen.js 600 1` (Anzahl, Startzahl, dahinter wahlweise eine Straße), mehrere Startzahlen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
@@ -92,6 +93,9 @@ Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 
 | Vorfahrtstraße, Vorfahrt | fährt zuerst |
 | Zebrastreifen | Fußgänger zuerst, niemand bleibt darauf stehen |
 | Abbiegen | Fußgänger auf der Straße, in die man abbiegt, gehen zuerst |
+| Kreisverkehr | wer im Kreis fährt, hat Vorfahrt, Fußgänger gehen in zwei Abschnitten über die Insel |
+| Parkendes Auto | Gegenverkehr zuerst, dann mit Abstand vorbei (StVO § 6) |
+| Alle warten bei rechts vor links | nach 6 Sekunden fährt eines zuerst, dazu ein Hinweis auf die Verständigung (StVO § 11 Absatz 3) |
 | Regeln aus | alle fahren einfach los |
 
 - **Ampel:** Eine hinstellen, die anderen drei stellen sich passend dazu auf. Nie haben beide Richtungen zugleich Grün
@@ -99,7 +103,10 @@ Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 
 - **Nie zusammen:** Ampel und Zebrastreifen schließen sich aus (VwV-StVO zu § 26, Randnummer 5)
 - **Mittellinie:** auf allen Straßen (Zeichen 340). In Tempo-30-Zonen ist sie nicht erlaubt (StVO § 45 Absatz 1c), dort müsste sie weg
 - **An der Ampel:** nur die Haltlinie, keine Fußgängerfurten (Thomas, 25.12.2026)
-- **Übrige Schilder:** stehen nur da, sie ändern das Fahren nicht
+- **Schilder:** nur die vier Vorfahrtszeichen, sie wirken alle. Sie gehören zusammen, die anderen Straßen bekommen das passende Schild dazu (VwV-StVO zu den Zeichen 205, 206, 301, 306). Schilder ohne Wirkung sind aus der Auswahl
+- **Vor dem Zebrastreifen:** Mittellinie 30 m durchgezogen (R-FGÜ 2001, Abschnitt 3.1). Deshalb nie zusammen mit dem parkenden Auto
+- **Kreisverkehr:** 26 m Durchmesser, Zebrastreifen 5 m abgesetzt. Keine Wartelinien (Thomas, 25.12.2026), sie sind freiwillig
+- **Fahrzeuge** rasten immer auf ihrer Fahrspur ein, umgedreht stehen sie auf der anderen Seite
 
 ## Leitideen (besprochen 25.12.2026, noch nicht im Einzelnen entschieden)
 
@@ -115,4 +122,3 @@ Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 
 ## Offene Fäden
 
 - Fortschritt bis zur Prüfung und Prüfungsfragen am Ende jeder Lektion: ja oder nein
-- Weitere Hintergründe für den Übungsplatz, Bewegung der Fahrzeuge

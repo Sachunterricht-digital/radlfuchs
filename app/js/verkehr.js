@@ -69,7 +69,7 @@
   const weich = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 
   // ---------- Straßennetz (Mittellinien wie in werkzeuge/karte.py)
-  const RUND = { x: 590, y: 122 };
+  const RUND = Object.assign({ x: 590, y: 122, rad: 43, kfz: 40.5, winkel: 24, ein: [6, 12, 18, 24], sicht: 0.7 }, netz.RUND); // Kreisverkehr: Mitte, Spur im Kreis, Winkel vom Einfahren bis auf die Spur, Stellen der Einfahrt, die frei sein müssen, und wie viele Sekunden weit in den Kreis geschaut wird
   const ostGanz = kette(linie(590, 395, 700, 395), kubik([700, 395], [770, 395], [800, 392], [884, 376]),
     kubik([884, 376], [1000, 354], [1080, 350], [1290, 350]));
   const schnitt = ostGanz.findIndex(q => q[0] >= 760), J3 = ostGanz[schnitt];
@@ -164,7 +164,7 @@
         const mitte = typ.rad ? 7 : grund - 1.5, weg = Math.min(34, ende * 0.45);
         o += (mitte - o) * weich((d - (ende - weg - 28)) / weg);
       }
-      return o;
+      return netz.RAND ? o + netz.RAND(q, typ, k.id) : o; // RAND: hier weicht die Spur aus, zum Beispiel an einer Insel oder einem parkenden Auto
     };
   }
   function versetzt(k, d, o) {
@@ -182,8 +182,8 @@
     return kubik([a.x, a.y], [a.x + a.dx * la, a.y + a.dy * la], [b.x - b.dx * lb, b.y - b.dy * lb], [b.x, b.y]);
   }
   function kreisweg(a, b, typ) {
-    const r = typ.rad ? 43 : 40.5, wa = Math.atan2(a.y - RUND.y, a.x - RUND.x) / GRAD, wb = Math.atan2(b.y - RUND.y, b.x - RUND.x) / GRAD;
-    let von = wa - 24, bis = wb + 24;            // gegen den Uhrzeigersinn
+    const r = typ.rad ? RUND.rad : RUND.kfz, wa = Math.atan2(a.y - RUND.y, a.x - RUND.x) / GRAD, wb = Math.atan2(b.y - RUND.y, b.x - RUND.x) / GRAD;
+    let von = wa - RUND.winkel, bis = wb + RUND.winkel;            // gegen den Uhrzeigersinn
     while (bis > von) bis -= 360;
     const pt = w => ({ x: RUND.x + r * Math.cos(w * GRAD), y: RUND.y + r * Math.sin(w * GRAD), dx: Math.sin(w * GRAD), dy: -Math.cos(w * GRAD) });
     return [verbinden(a, pt(von), typ), bogen(RUND.x, RUND.y, r, von, bis), verbinden(pt(bis), b, typ)];
@@ -202,7 +202,7 @@
     };
     folge.forEach((id, i) => {
       const k = RICHTUNG[id], nach = folge[i + 1], wende = nach ? abbiegen(id, nach) : 0;
-      const o = spur(k, typ, k.nach === 'R' ? 0 : wende, ohneBaustelle);
+      const o = spur(k, typ, KNOTEN[k.nach] && KNOTEN[k.nach].art === 'kreis' ? 0 : wende, ohneBaustelle);
       const d0 = i === 0 ? (start == null ? 0 : start) : k.trimA, d1 = nach ? k.laenge - k.trimB : (ziel == null ? k.laenge : ziel);
       const s0 = laenge, q = [];
       const n = Math.max(1, Math.round((d1 - d0) / 3));
@@ -294,7 +294,7 @@
       if (ENDEN.has(k.nach)) continue;
       for (const n of AB[k.nach]) {
         if (n === k.gegen) continue;
-        const w = k.nach === 'R' ? 0 : abbiegen(u.id, n);
+        const w = KNOTEN[k.nach].art === 'kreis' ? 0 : abbiegen(u.id, n);
         const zuschlag = w < 0 ? (k.nach === 'S' ? 260 : 45) : w > 0 ? 10 : 0;
         const f = u.folge.concat(n);
         pruefe(n, 0, u.kosten + zuschlag, f);
@@ -311,7 +311,7 @@
       this.zufall = opt.zufall || Math.random; this.mitFuss = opt.fuss !== false;
       this.phase = opt.phase || 0; this.phaseZeit = 0; this.dauer = opt.dauer || [7.5, 1.4, 1, 0.9];
       this.regeln = true;      // false: alle fahren ohne Rücksicht auf Verkehr, Schilder und Ampel
-      this.hindernisse = [];   // was sonst im Weg sein kann, zum Beispiel Fußgänger auf der Fahrbahn: { ort, typ: { laenge, breite } }
+      this.hindernisse = [];   // was sonst im Weg sein kann, zum Beispiel Fußgänger auf der Fahrbahn: { ort, typ: { laenge, breite }, nur(u) }, nur: gilt nicht für alle
     }
     // Ampel: Gruppe 0 = Nord-Süd, Gruppe 1 = West-Ost
     farbe(gruppe) {
@@ -377,10 +377,10 @@
         const drin = u.durch.has(ut);
         if (t.art === 'kreis') {
           if (!drin) continue;
-          if (u.s < ut.s + 34 && konflikt(t, ut)) return false; // fährt gerade ein
+          if (u.s < ut.s + RUND.ein[RUND.ein.length - 1] + 10 && konflikt(t, ut)) return false; // fährt gerade ein
           // Kommt sich der Weg im Ring mit der eigenen Einfahrt zu nahe?
-          const eng = (v.typ.breite + u.typ.breite) / 2 + 5, ein = [6, 12, 18, 24].map(d => punktBei(v.weg, t.s + d));
-          for (let s = u.s - u.typ.laenge / 2; s < Math.min(ut.ende + 2, u.s + 60 + u.typ.v * 0.7); s += 5) {
+          const eng = (v.typ.breite + u.typ.breite) / 2 + 5, ein = RUND.ein.map(d => punktBei(v.weg, t.s + d));
+          for (let s = u.s - u.typ.laenge / 2; s < Math.min(ut.ende + 2, u.s + 60 + u.typ.v * RUND.sicht); s += 5) {
             const q = punktBei(u.weg, s);
             if (ein.some((e, i) => Math.hypot(q.x - e.x, q.y - e.y) < (i > 1 ? Math.max(eng, 17) : eng))) return false;
           }
@@ -401,12 +401,12 @@
         if (t.art === 'schild') {
           const rang = k.rang || (kante => k.haupt.includes(kante) ? 1 : 0), ru = rang(RICHTUNG[ut.von].kante), rv = rang(von.kante);
           vorrang = ru > rv || ru === rv && (linksGegen || !!k.rang && kreuz < -0.5); // gleicher Rang: rechts vor links
-          if (vorrang && k.rang && ru === rv && v.wartet > 6 && u.wartet > 3) vorrang = false; // alle warten: verständigen
+          if (vorrang && k.rang && ru === rv && v.wartet > 6 && u.wartet > 3) { vorrang = false; this.verstaendigt = this.zeit; } // alle warten: verständigen (StVO § 11 Absatz 3)
         } else if (t.art === 'ampel') {
           vorrang = linksGegen && this.farbe(this.ampelGruppe(RICHTUNG[ut.von].kante)) === 'gruen';
         } else if (t.art === 'rvl') {
           vorrang = kreuz < -0.5 || linksGegen;
-          if (vorrang && v.wartet > 6 && u.wartet > 3) vorrang = false; // alle warten: verständigen
+          if (vorrang && v.wartet > 6 && u.wartet > 3) { vorrang = false; this.verstaendigt = this.zeit; } // alle warten: verständigen (StVO § 11 Absatz 3)
         }
         if (vorrang) return false;
       }
@@ -454,24 +454,26 @@
         }
         // Abstand zum Vordermann
         if (this.regeln) for (const w of this.alle) {
-          if (w === u || w.steht || w.quer || u.quer) continue;
+          if (w === u || w.steht) continue;
           const vx = w.ort.x - u.ort.x, vy = w.ort.y - u.ort.y;
           if (vx * vx + vy * vy > 130 * 130) continue;
           for (let d = 6; d < 100; d += 6) {
             const q = punktBei(u.weg, u.s + d), rest = u.s + d - u.weg.laenge;
             if (rest > 0) { q.x += q.dx * rest; q.y += q.dy * rest; } // auch hinter dem eigenen Ziel kann jemand stehen
-            if (q.dx * w.ort.dx + q.dy * w.ort.dy < 0.35) continue;
-            if (Math.hypot(q.x - w.ort.x, q.y - w.ort.y) < 12) {
-              const luft = d - typ.laenge / 2 - w.typ.laenge / 2 - 9;
+            const gleich = q.dx * w.ort.dx + q.dy * w.ort.dy; if (gleich < (netz.HECK ? -0.5 : 0.35)) continue;
+            const heck = netz.HECK ? Math.max(0, w.typ.laenge / 2 - 5) : 0; // beim Abbiegen zählt auch das Heck: Es ragt noch auf die Spur, wenn vorn schon abgebogen ist
+            const amHeck = heck && Math.hypot(q.x - w.ort.x + w.ort.dx * heck, q.y - w.ort.y + w.ort.dy * heck) < 13;
+            if (amHeck || gleich > 0.35 && Math.hypot(q.x - w.ort.x, q.y - w.ort.y) < 12) {
+              const luft = d - typ.laenge / 2 - (amHeck ? 7 : w.typ.laenge / 2) - 9;
               ziel = Math.min(ziel, Math.max(0, brems(luft) + (luft > 0 ? w.v * 0.9 : 0)));
               break;
             }
           }
         }
-        // Was quer steht oder ohne Fahrbahn fährt, dazu Fußgänger: zählt mit seiner ganzen Fläche
+        // Was abgestellt ist, dazu Fußgänger: zählt mit seiner ganzen Fläche
         if (this.regeln) {
-          for (const w of this.alle) if (w !== u && (w.steht || w.quer || u.quer) && !this.ineinander(u, w)) ziel = Math.min(ziel, brems(this.luftBis(u, w)));
-          for (const w of this.hindernisse) ziel = Math.min(ziel, brems(this.luftBis(u, w)));
+          for (const w of this.alle) if (w !== u && w.steht && !this.ineinander(u, w)) ziel = Math.min(ziel, brems(this.luftBis(u, w)));
+          for (const w of this.hindernisse) if (!w.nur || w.nur(u)) ziel = Math.min(ziel, brems(this.luftBis(u, w)));
         }
         if (u.s > u.weg.laenge - 40 && u.anhalten) ziel = Math.min(ziel, brems(u.weg.laenge - u.s) + 4);
         u.v += Math.max(-typ.b * 1.4 * dt, Math.min(typ.a * dt, ziel - u.v));
