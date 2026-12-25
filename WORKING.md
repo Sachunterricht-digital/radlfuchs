@@ -38,6 +38,5 @@ Kleiner Prototyp: eine Kreuzung mit Ampel, ein Auto und der Fuchs. Erst wenn Ver
 
 ## Offene Fäden
 
-- Eigene Namen für die Stationen: Vorschlag liegt vor, noch nicht bestätigt
 - Fortschritt bis zur Prüfung und Prüfungsfragen am Ende jeder Lektion: ja oder nein
 - Weitere Hintergründe für den Übungsplatz, Bewegung der Fahrzeuge

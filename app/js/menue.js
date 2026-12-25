@@ -22,7 +22,7 @@
     if (!drin) return st.text;
     return 'Diese Lektion wird noch gebaut.' + (karteDa() ? ' Schau dir die Stelle schon einmal genau an.' : '');
   }
-  function vorlesen() { lesen.lies(`${STATIONEN[gewaehlt - 1].name}. ${text()}`, an => laut.classList.toggle('spricht', an)); }
+  function vorlesen() { const name = STATIONEN[gewaehlt - 1].name; lesen.lies(`${name}${/[!?]$/.test(name) ? '' : '.'} ${text()}`, an => laut.classList.toggle('spricht', an)); }
 
   function leiste() {
     const st = STATIONEN[gewaehlt - 1];
