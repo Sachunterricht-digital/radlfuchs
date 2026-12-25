@@ -107,7 +107,7 @@
       else if (!drin && zug.d) { platz.weg(zug.d); zug.d = null; }
       zug.geist.style.transform = `translate(${x}px,${y}px)`; zug.geist.style.visibility = zug.d ? 'hidden' : 'visible';
     }
-    if (zug.d) { zug.d.zieht = [x, y]; platz.bewegen(zug.d, ...zuWelt(x, y)); if (!zug.neu) papierkorb.classList.toggle('drueber', ueberKorb(e.clientX, e.clientY) || !imFeld(e.clientX, e.clientY)); }
+    if (zug.d) { zug.d.zieht = [x, y]; platz.bewegen(zug.d, ...zuWelt(x, y)); if (zug.neu && zug.typ === 'ampel' && !zug.vorhanden) platz.ampelRot(zug.d); if (!zug.neu) papierkorb.classList.toggle('drueber', ueberKorb(e.clientX, e.clientY) || !imFeld(e.clientX, e.clientY)); }
   });
   function zugEnde(e, abbruch) {
     if (!zug || e.pointerId !== zug.id) return;
@@ -205,6 +205,8 @@
       if (!best || wert < best[0]) best = [wert, l, t];
     }
     b.style.transform = `translate(${best[1].toFixed(0)}px,${best[2].toFixed(0)}px)`;
+    const seite = x < best[1] - 14 ? 'links' : x > best[1] + w + 14 ? 'rechts' : '', auf = y - best[2]; // Spitze zeigt zum Ding, wenn es daneben liegt
+    if (seite && auf > 26 && auf < h - 26) { b.dataset.spitze = seite; b.style.setProperty('--spitze', auf.toFixed(0) + 'px'); } else delete b.dataset.spitze;
   }
 
   // ---------- Zeichnen
@@ -245,7 +247,7 @@
       // Während der Fahrt bleibt am Start ein blasses Bild stehen
       const weg = d.stand !== 'steht' && d.start;
       if (weg && !b.schatten) { b.schatten = koerper(d.typ, `ding ${d.art} schatten`, null); feld.insertBefore(b.schatten, linien.nextSibling); }
-      if (b.schatten) { if (weg) setze(b.schatten, d.start[0], d.start[1], d.start[2]); else { b.schatten.remove(); b.schatten = null; } }
+      if (b.schatten) { if (weg) { setze(b.schatten, d.start[0], d.start[1], d.start[2]); b.schatten.classList.toggle('verdeckt', platz.dinge.some(e => e.art !== 'schild' && e.stand !== 'weg' && Math.hypot(e.x - d.start[0], e.y - d.start[1]) < 32)); } else { b.schatten.remove(); b.schatten = null; } }
       if (d.stand === 'steht') d.start = [d.x, d.y, w];
     }
   }

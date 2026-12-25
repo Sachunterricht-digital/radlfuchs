@@ -17,8 +17,9 @@ function schild(p, nr, arm, r = 50) { const o = p.ort(arm, r, 35), d = p.neu(nr,
 function lauf(p, name, sekunden = 150, jeSchritt) {
   const ein = [], tor = new Map(), stand = new Set(); p.lauf = { ein, laengste: 0 };
   for (let i = 0; i < sekunden * 60; i++) {
-    const vorher = new Map(p.dinge.filter(d => d.u).map(d => [d, d.u.s]));
+    const vorher = new Map(p.dinge.filter(d => d.u).map(d => [d, [d.u.ort.x, d.u.ort.y]]));
     if (jeSchritt) jeSchritt(p, i * dt);
+    if (p.umgebaut) { p.umgebaut = false; for (const d of p.dinge) if (d.u && [...d.u.durch].some(t => t.knoten === 'S')) tor.has(d) || (tor.set(d, i * dt), ein.push(d)); } // durfte schon vorher einfahren
     p.schritt(dt);
     for (const d of p.dinge) {
       const u = d.u; if (!u || d.stand !== 'faehrt') continue;
@@ -30,7 +31,7 @@ function lauf(p, name, sekunden = 150, jeSchritt) {
         if (p.regeln && p.ampel && p.farbe(d.arm) === 'rot') melden(name, 'bei Rot gefahren', d.typ, ARME[d.arm]);
         if (p.regeln && !p.ampel && p.schildAn(d.arm) === '206' && !stand.has(d)) melden(name, 'am Stoppschild nicht gehalten', d.typ, ARME[d.arm]);
       }
-      if (vorher.has(d) && Math.abs(u.s - vorher.get(d)) > 3) melden(name, 'Sprung', d.typ);
+      if (vorher.has(d) && Math.hypot(u.ort.x - vorher.get(d)[0], u.ort.y - vorher.get(d)[1]) > 3.5) melden(name, 'Sprung', d.typ);
     }
     if (p.regeln && i % 3 === 0) {
       const da = p.dinge.filter(d => (d.art === 'fahrzeug' && d.u || d.art === 'fuss') && d.stand !== 'weg');
@@ -90,6 +91,13 @@ for (const [name, bau, soll] of FAELLE) {
 console.log(`${FAELLE.length + 4} feste Fälle, Fehler bisher ${fehler}`);
 
 // ---------- zufällige Kreuzungen
+function umbauen(p) {
+  const was = zufall(), ampel = p.dinge.find(d => d.art === 'ampel'), schilder = p.dinge.filter(d => d.art === 'schild');
+  if (ampel && was < 0.4) p.weg(ampel); else if (ampel) p.ampelAuto(true);
+  else if (was < 0.4) { p.neu('ampel', wahl([-45, 45]), wahl([-45, 45])); p.ampelAuto(true); }
+  else if (was < 0.7 && schilder.length) p.weg(wahl(schilder));
+  else { const o = p.ort(wahl([0, 1, 2, 3]), 60, 46); p.neu(wahl(['205', '206', '306']), o.x, o.y); }
+}
 let laengste = 0, summe = 0;
 for (let n = 0; n < anzahl; n++) {
   const p = new Platz({ zufall }), art = n % 4, start = saat;
@@ -103,7 +111,9 @@ for (let n = 0; n < anzahl; n++) {
   const da = p.dinge.filter(d => d.art === 'fahrzeug' || d.art === 'fuss'); let eng = false;
   for (const A of da) for (const B of da) if (A.nr < B.nr && !getrennt(ecken(flaeche(A)), ecken(flaeche(B)))) eng = true;
   if (eng) continue;
-  p.alleLos(); const vorher = fehler, l = lauf(p, 'Zufall ' + n, 240); summe++;
+  // In jedem dritten Lauf wird unterwegs umgebaut: Ampel hin oder weg, von Hand geschaltet, Schilder dazu oder weg
+  const umbau = n % 12 > 7 ? [4 + zufall() * 6, 12 + zufall() * 8] : [];
+  p.alleLos(); const vorher = fehler, l = lauf(p, (umbau.length ? 'Umbau ' : 'Zufall ') + n, 240, umbau.length && ((p, t) => { if (umbau.length && t > umbau[0]) { umbau.shift(); umbauen(p); p.umgebaut = true; } })); summe++;
   if (fehler > vorher && fehler < 25) console.log('   ', 'Startzahl', start, 'Schilder', [0, 1, 2, 3].map(a => p.schildAn(a)), 'Ampel', !!p.ampel, 'Zebra', [0, 1, 2, 3].map(a => p.zebraAn(a)));
   if (l.dauer > laengste) laengste = l.dauer;
 }

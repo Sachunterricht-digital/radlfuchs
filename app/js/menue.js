@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { Karte, neu } = window.RadlKarte, STATIONEN = window.RadlStationen, lesen = window.RadlVorlesen;
-  const SIMULATOR = 'https://sachunterricht-digital.github.io/radlfuchs/'; // das Freie Feld, unverändert online
+  const SIMULATOR = 'freies-feld.html'; // das Freie Feld in der neuen Fassung
   const $ = id => document.getElementById(id);
   const liste = $('stationen'), titel = $('titel'), aufgabe = $('aufgabe'), worte = $('worte'), laut = $('laut'), los = $('los');
   let gewaehlt = 0, drin = false;

@@ -51,6 +51,7 @@
       if (!this.ampel) return;
       this.ampel.auto = false; this.ampel.ziel = ({ gruen: 0, gelb: 1, rot: 4 }[farbe] + (arm % 2) * 4) % 8;
     }
+    ampelRot(d) { this.ampelStellen(d.arm, 'rot'); this.verkehr.phase = this.ampel.ziel; } // frisch aufgestellt: Rot dort, wo sie steht
     ampelAuto(an) { if (this.ampel) { this.ampel.auto = an; this.ampel.ziel = an ? null : this.verkehr.phase - this.verkehr.phase % 4; } }
     ampelSchritt() {
       const a = this.ampel, vk = this.verkehr; if (!a) return;
@@ -67,7 +68,7 @@
       this.dinge.push(d);
       if (art === 'ampel') { this.ampel = { auto: false, ziel: 0 }; this.umbauen(); this.verkehr.phase = 0; this.verkehr.phaseZeit = 0; }
       this.bewegen(d, x, y);
-      if (art === 'ampel') { this.ampelStellen(d.arm, 'rot'); this.verkehr.phase = this.ampel.ziel; }
+      if (art === 'ampel') this.ampelRot(d);
       return d;
     }
     weg(d) {
@@ -192,7 +193,11 @@
       const neu = this.fahrweg(d); d.r = r;
       const s = this.V.naechste(neu, u.ort.x, u.ort.y), p = this.V.punktBei(neu, s), bremsweg = u.v * u.v / (2 * u.typ.b * 0.62) + 5;
       const kreuzDurch = [...u.durch].some(t => t.knoten === 'S'); u.durch = new Set();
-      for (const t of neu.tore) if (t.knoten === 'S' ? kreuzDurch || t.s < s + u.typ.laenge / 2 : t.s < s + u.typ.laenge / 2 + bremsweg) u.durch.add(t);
+      const haelt = s + u.typ.laenge / 2 + bremsweg; // weiter vorn kann er nicht mehr stehen bleiben
+      for (const t of neu.tore) {
+        const vorKreuzung = (t.knoten === 'S' || t.fuer !== undefined) && !kreuzDurch; // Wer noch nicht einfahren durfte, wartet, wo er steht, auch wenn die neue Haltlinie schon hinter ihm liegt
+        if (vorKreuzung) t.s = Math.max(t.s, haelt + (t.knoten === 'S' ? 1 : 0.9)); else if (t.s < haelt || t.knoten === 'S') u.durch.add(t);
+      }
       u.weg = neu; u.s = s; u.versatz = [u.ort.x - p.x, u.ort.y - p.y]; u.gestoppt = null;
     }
 

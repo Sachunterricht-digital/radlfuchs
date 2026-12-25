@@ -16,7 +16,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **`app/`:** Vorschau der neuen Startseite (`index.html`) und des Menüs mit Stadtplan (`stadtplan.html`), Branch `vorschau-startseite-stadtplan`, noch nicht auf `main`
   - **`js/stationen.js`:** Namen, Zeilen und Plätze der Stationen, einzige Stelle zum Ändern
   - **`js/verkehr.js`:** Verkehrsregeln ohne Zeichencode. **`js/karte.js`** zeichnet
-  - **`js/menue.js`:** Adresse des Simulators für das Freie Feld, für eine Offline-Fassung auf einen Pfad im Ordner umstellen
+  - **`js/menue.js`:** Station 1 öffnet `freies-feld.html`
 - **Richtungspfeile (25.12.2026):** türkis, höchstens 2,3 Sekunden, in `js/karte.js` (`PFEIL`). Nur beim Abbiegen und in der Nahansicht, wenn sich Wege kreuzen. Sie zeigen die Richtung, nie die Vorfahrt, und bei Rot erscheint keiner
   - **Stationen 7 und 8:** In der Nahansicht kommt regelmäßig ein Auto und biegt ab, `abbieger` in `js/stationen.js`
 - **`werkzeuge/karte.py`:** zeichnet `app/bilder/stadtplan.svg`. Nie die SVG von Hand ändern
@@ -31,6 +31,10 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/rechts-vor-links.js`:** die drei Fälle und wohin der Fuchs schaut. **`js/rvl-seite.js`:** Auswahl der Fälle und Texte
   - **`js/rvl-hinweise.js`:** Haltepunkte, Fragen und Hinweistexte. **`js/hinweise.js`:** hält das Bild an und zeigt das Feld, für jede Szene nutzbar
   - **`werkzeuge/rechts-vor-links-pruefen.js`:** vergleicht mit der Tabelle, nach jeder Änderung an `verkehr.js` mitlaufen lassen
+- **`app/freies-feld.html`:** Station 1 in neuer Fassung, Branch `uebungsplatz-freies-feld`, Vorschau. Der Simulator auf `main` bleibt, bis Thomas freigibt
+  - **`js/platz.js`:** Schilder, Ampel, Fußgänger und Fahrzeuge auf der freien Kreuzung, die Fahrregeln kommen aus `verkehr.js`. **`js/freies-feld.js`:** Zeichnen und Bedienen, **`js/figuren.js`:** Figuren von oben
+  - **`werkzeuge/platz.py`:** zeichnet `app/bilder/platz.svg`
+  - **`werkzeuge/platz-pruefen.js`:** feste Fälle nach der Tabelle unten, dann zufällige Kreuzungen mit Umbauten während der Fahrt. Nach jeder Änderung an `platz.js` oder `verkehr.js`: `node werkzeuge/platz-pruefen.js 700 1` (Anzahl, Startzahl), mehrere Startzahlen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
@@ -76,6 +80,22 @@ Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 
 | Langsam heran | ja | | |
 | Wer darf zuerst? (Frage) | das Auto | der Fuchs | muss nicht warten |
 | Noch ein Blick | nach dem Warten | wartet das Auto wirklich? | |
+
+### Regeln im Freien Feld (gebaut 25.12.2026, Vorschau)
+
+| Was steht da | Was passiert |
+|---|---|
+| nichts | rechts vor links, wer links abbiegt, wartet auf den Gegenverkehr |
+| Ampel | gilt vor den Schildern, Halten an der Haltlinie, bei Gelb halten, wenn es noch sicher geht |
+| Stoppschild | ganz anhalten, dann Vorfahrt gewähren |
+| Vorfahrt gewähren | warten, halten nur, wenn jemand kommt |
+| Vorfahrtstraße, Vorfahrt | fährt zuerst |
+| Fußgängerüberweg | Fußgänger zuerst, niemand bleibt darauf stehen |
+| Abbiegen | Fußgänger auf der Straße, in die man abbiegt, gehen zuerst |
+| Regeln aus | alle fahren einfach los |
+
+- **Ampel:** Eine hinstellen, die anderen drei stellen sich passend dazu auf. Nie haben beide Richtungen zugleich Grün
+- **Übrige Schilder:** stehen nur da, sie ändern das Fahren nicht
 
 ## Leitideen (besprochen 25.12.2026, noch nicht im Einzelnen entschieden)
 

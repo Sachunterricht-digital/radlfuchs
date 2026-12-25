@@ -424,6 +424,15 @@
       }
       return Infinity;
     }
+    // Übereinander aufgestellt: Einer nach dem anderen fährt heraus, sonst stünden beide für immer
+    ineinander(u, w) {
+      if (!w.steht && this.alle.indexOf(w) < this.alle.indexOf(u)) return false;
+      const x = w.ort.x - u.ort.x, y = w.ort.y - u.ort.y;
+      if (Math.hypot(x, y) > (u.typ.laenge + w.typ.laenge) / 2) return false;
+      const c = Math.abs(u.ort.dx * w.ort.dx + u.ort.dy * w.ort.dy), q = Math.abs(u.ort.dx * w.ort.dy - u.ort.dy * w.ort.dx);
+      const halb = (A, B) => A.typ.laenge / 2 + B.typ.laenge / 2 * c + B.typ.breite / 2 * q - 1, breit = (A, B) => A.typ.breite / 2 + B.typ.laenge / 2 * q + B.typ.breite / 2 * c - 1;
+      return [[u, w], [w, u]].every(([A, B]) => Math.abs(x * A.ort.dx + y * A.ort.dy) < halb(A, B) && Math.abs(-x * A.ort.dy + y * A.ort.dx) < breit(A, B));
+    }
     schritt(dt) {
       this.zeit += dt; this.ampelSchritt(dt); this.fussSchritt(dt);
       for (const u of this.alle) {
@@ -461,7 +470,7 @@
         }
         // Was quer steht oder ohne Fahrbahn fährt, dazu Fußgänger: zählt mit seiner ganzen Fläche
         if (this.regeln) {
-          for (const w of this.alle) if (w !== u && (w.steht || w.quer || u.quer)) ziel = Math.min(ziel, brems(this.luftBis(u, w)));
+          for (const w of this.alle) if (w !== u && (w.steht || w.quer || u.quer) && !this.ineinander(u, w)) ziel = Math.min(ziel, brems(this.luftBis(u, w)));
           for (const w of this.hindernisse) ziel = Math.min(ziel, brems(this.luftBis(u, w)));
         }
         if (u.s > u.weg.laenge - 40 && u.anhalten) ziel = Math.min(ziel, brems(u.weg.laenge - u.s) + 4);

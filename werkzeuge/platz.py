@@ -26,21 +26,21 @@ def haus(x,y,w,h,zu=None):
     if zu: drive(*zu)
     house(x,y,w,h); schornstein(x+w*.68,y+h*.36)
 # ---------- Wege, die unter dem Gehweg beginnen
-drive(-126,-96,14,66); drive(-250,-66,14,40); drive(-330,-66,14,40)
+drive(-126,-96,14,66); drive(-251,-96,14,70); drive(-335,-96,14,70)
 drive(-66,104,40,14); drive(-66,230,40,14)
 drive(118,30,20,44)                                  # Schule
-drive(260,30,14,50); drive(350,30,14,50); drive(26,-262,44,14); drive(-70,-262,44,14); drive(26,230,44,14)
 # ---------- Parkplatz oben rechts, Zufahrt von der rechten Strasse
-rect(66,-154,140,84,ASPH,6,f"stroke='{INK}' stroke-width='1.5'")
+PARK='#8b959f' # heller als die Fahrbahn, damit die Kreuzung vorne bleibt
+rect(66,-154,140,84,PARK,6,f"stroke='{INK}' stroke-width='1.5'")
 # ---------- Gehweg, Bordstein, Fahrbahn
 def kreuz(halb,f,ecke): # Strassenkreuz mit ausgerundeten Ecken; ecke = Radius der Rundung
     h,e=halb,ecke; p=f"M{-h},{-R} V{-h-e} A{e},{e} 0 0 1 {-h-e},{-h} H{-R} V{h} H{-h-e} A{e},{e} 0 0 1 {-h},{h+e} V{R} H{h} V{h+e} A{e},{e} 0 0 1 {h+e},{h} H{R} V{-h} H{h+e} A{e},{e} 0 0 1 {h},{-h-e} V{-R} Z"
     A(f"<path d='{p}' fill='{f}'/>")
 kreuz(GEH,KERB,5)
-rect(176,-72,28,50,ASPH)
-for x in(176,204): line(x,-72,x,-24,INK,1.5)
+rect(176,-72,28,50,PARK)
+for x in(176,204): line(x,-69.5,x,-38.5,INK,1.5)
 kreuz(RAND+1.5,INK,BOGEN-1.5); kreuz(RAND,ASPH,BOGEN)
-rect(176.75,-38.5,26.5,13,KERB)                        # abgesenkter Bordstein: der Gehweg geht vor der Ausfahrt durch
+rect(175,-38.5,30,13,KERB)                        # abgesenkter Bordstein: der Gehweg geht vor der Ausfahrt durch
 line(176,-24.75,204,-24.75,'#c9b793',1.5)
 for i in range(9): line(74+i*15.5,-146,74+i*15.5,-120,'#fff',1.8)
 # ---------- Oben links: Wohnhaeuser
@@ -57,15 +57,15 @@ for dx,dy in((0,0),(13,0),(26,-6.5),(26,6.5),(39,0)): rect(92+dx,136+dy,13,13,'n
 g(178,142,''.join(f"<path d='M{-12+i*8},-6 V6' stroke='#6d7f8c' stroke-width='2.2' stroke-linecap='round'/>" for i in range(4))+"<path d='M-15,-7.5 H15' stroke='#6d7f8c' stroke-width='1.6'/>")
 # ---------- weiter draussen
 for x,y in((282,90),(372,90)): haus(x,y,56,38,(x+18,40,14,54))
-for x,y in((76,-284),(-134,-284),(76,-380),(-134,-380),(76,214),(76,320),(-140,320),(-134,420),(76,420)): haus(x,y,56,38)
+for x,y in((76,-284),(-134,-284),(76,-380),(-134,-380),(76,214),(76,320),(-140,320),(-134,420),(76,420)): haus(x,y,56,38,(30,y+14,50,14) if x>0 else (-88,y+14,58,14))
 for x,y in((270,-130),(370,-130)): haus(x,y,56,38,(x+18,-94,14,60))
 hedge("M232,-156 V-72"); hedge("M66,192 H250")
-fix=[(-76,-172,12),(-200,-96,17),(-196,-140,13),(-160,-172,15),(-104,-176,12),
+fix=[(-76,-172,12),(-194,-102,14),(-196,-140,13),(-160,-172,15),(-104,-176,12),
  (-74,150,15),(-172,152,16),(-206,96,18),(-206,142,13),(-92,186,14),(-170,190,13),
  (86,-174,17),(150,-176,14),(196,-178,17),(222,-100,13),(250,-160,15),
- (190,126,12),(82,158,9),(276,68,14),(276,160,17),(240,196,15),(120,206,13),(180,204,16)]
+ (190,126,12),(82,158,9),(276,68,14),(276,160,17),(240,196,15),(180,204,16)]
 for x,y,r in fix: tree(x,y,r)
-for x,y in((-104,-74),(-62,-70),(-190,-68),(-128,-156),(-76,72),(-104,146),(-190,72),(-62,190),(64,-62),(120,-62),(160,-58),(222,-74),(60,188),(238,54),(270,120),(-222,-120),(-216,170)): blumen(x,y)
+for x,y in((-104,-74),(-62,-70),(-190,-68),(-128,-156),(-76,72),(-104,146),(-190,72),(-62,190),(64,-62),(120,-62),(160,-58),(222,-74),(60,188),(238,54),(270,120),(-216,-62),(-216,170)): blumen(x,y)
 zufall=random.Random(5); belegt=[(-122,-364,60),(104,-364,60),(-108,-264,60),(104,-264,60),(104,234,60),(104,340,60),(-110,340,60),(104,440,60),(-106,440,60),(-120,236,60),(-244,-114,55),(-328,-114,55),(310,110,55),(400,110,55),(298,-110,55),(398,-110,55)]
 for _ in range(900):
     x,y=zufall.uniform(-R+15,R-15),zufall.uniform(-R+15,R-15); r=zufall.uniform(13,20)
