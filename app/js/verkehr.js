@@ -5,6 +5,10 @@
 (function (global) {
   'use strict';
 
+  /* bauen(netz) liefert die Regeln für ein Straßennetz. Ohne Angabe ist es der Stadtplan,
+     andere Szenen geben KANTEN, KNOTEN, ENDEN, NEBEN, NORDSUED und TYP mit (siehe kreuzung.js). */
+  function bauen(netz = {}) {
+
   // ---------- Punktlisten
   const GRAD = Math.PI / 180;
   function linie(x0, y0, x1, y1) {
@@ -63,7 +67,7 @@
   const ostGanz = kette(linie(590, 395, 700, 395), kubik([700, 395], [770, 395], [800, 392], [884, 376]),
     kubik([884, 376], [1000, 354], [1080, 350], [1290, 350]));
   const schnitt = ostGanz.findIndex(q => q[0] >= 760), J3 = ostGanz[schnitt];
-  const KANTEN = {
+  const KANTEN = netz.KANTEN || {
     west: ['W', 'J1', linie(-420, 395, 110, 395)],
     m1: ['J1', 'J4', linie(110, 395, 250, 395)],
     m2: ['J4', 'J2', linie(250, 395, 320, 395)],
@@ -84,9 +88,10 @@
     feld: ['J4', 'F', kette(linie(250, 395, 250, 300), kubik([250, 300], [250, 282], [300, 296], [300, 276]),
       kubik([300, 276], [300, 254], [200, 268], [200, 249]))]
   };
-  const NEBEN = new Set(['k1', 'k2', 'ks', 'kw', 'hof']);
+  const NEBEN = new Set(netz.NEBEN || ['k1', 'k2', 'ks', 'kw', 'hof']);
+  const NORDSUED = new Set(netz.NORDSUED || ['sr', 'sl']); // Kanten der Ampelgruppe 0
   // Abstand Knotenmitte bis zur Stelle, an der die Fahrzeugspitze wartet
-  const KNOTEN = {
+  const KNOTEN = netz.KNOTEN || {
     J1: { art: 'schild', haupt: ['west', 'm1'], halt: { rad: 28 }, sonst: 27 },
     J4: { art: 'schild', haupt: ['m1', 'm2'], halt: { feld: 34 }, sonst: 24 },
     J2: { art: 'schild', haupt: ['m2', 'm3'], halt: { k1: 28 }, sonst: 26 },
@@ -96,7 +101,7 @@
     S: { art: 'ampel', sonst: 47 },
     R: { art: 'kreis', sonst: 60 }
   };
-  const ENDEN = new Set(['W', 'E', 'N', 'O', 'SS', 'KS', 'KW', 'Y', 'F']);
+  const ENDEN = new Set(netz.ENDEN || ['W', 'E', 'N', 'O', 'SS', 'KS', 'KW', 'Y', 'F']);
 
   const RICHTUNG = {}, AB = {};
   for (const id in KANTEN) {
@@ -128,6 +133,7 @@
     transporter: { laenge: 30, breite: 15, v: 66, a: 50, b: 105, quer: 56 },
     lkw: { laenge: 45, breite: 18, v: 54, a: 32, b: 85, quer: 40 }
   };
+  for (const t in netz.TYP) TYP[t] = Object.assign({}, TYP[t], netz.TYP[t]);
   function spur(k, typ, wende, ohneBaustelle) {
     const neben = NEBEN.has(k.kante), ende = k.laenge - k.trimB;
     const grund = k.kante === 'feld' ? 0 : typ.rad ? (neben ? 9 : 13) : (neben ? 7.6 : 10);
@@ -293,19 +299,18 @@
     constructor(opt = {}) {
       this.zeit = 0; this.alle = []; this.fuss = null; this.fussPause = opt.fussPause || 5;
       this.zufall = opt.zufall || Math.random; this.mitFuss = opt.fuss !== false;
-      this.phase = 0; this.phaseZeit = 0;
+      this.phase = opt.phase || 0; this.phaseZeit = 0; this.dauer = opt.dauer || [7.5, 1.4, 1, 0.9];
     }
     // Ampel: Gruppe 0 = Nord-Süd, Gruppe 1 = West-Ost
     farbe(gruppe) {
       const n = this.phase, eigen = gruppe === 0 ? n : (n + 4) % 8;
       return eigen === 0 ? 'gruen' : eigen === 1 ? 'gelb' : eigen === 7 ? 'rotgelb' : 'rot';
     }
-    ampelGruppe(kante) { return kante === 'sr' || kante === 'sl' ? 0 : 1; }
+    ampelGruppe(kante) { return NORDSUED.has(kante) ? 0 : 1; }
     ampelSchritt(dt) {
       this.phaseZeit += dt;
       //            grün NS gelb rot  rotgelb WO, grün WO gelb rot rotgelb NS
-      const dauer = [7.5, 1.4, 1, 0.9];
-      let d = dauer[this.phase % 4];
+      let d = this.dauer[this.phase % 4];
       if (this.phase % 4 === 0) { // Der Fuchs meldet sich an, dann schaltet die Ampel früher um
         const f = this.alle.find(u => u.typName === 'fuchs' && u.weg);
         if (f) {
@@ -556,5 +561,8 @@
     });
   }
 
-  global.RadlVerkehr = { Stadt, START, fahrplan, umplanen, startFrei, Verkehr, weg, suche, RICHTUNG, KANTEN, KNOTEN, TYP, punktBei, naechste, index, mitLaenge };
+  return { bauen, Stadt, START, fahrplan, umplanen, startFrei, Verkehr, weg, suche, RICHTUNG, KANTEN, KNOTEN, TYP, punktBei, naechste, index, mitLaenge };
+  }
+
+  global.RadlVerkehr = bauen();
 })(typeof window !== 'undefined' ? window : globalThis);
