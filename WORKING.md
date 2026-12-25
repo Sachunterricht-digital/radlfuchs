@@ -22,7 +22,11 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **`app/ampelkreuzung.html`:** Prototyp der bewegten Szene, Branch `claude/project-thread-793csf`, noch nicht auf `main`. Auf einem echten iPad noch nicht getestet
   - **`js/kreuzung.js`:** Regeln der Ampelkreuzung, baut auf `verkehr.js` auf. **`js/szene.js`** zeichnet Landschaft, Ampeln und Auto, **`js/fuchsrad.js`** den Fuchs auf dem Rad
   - **`werkzeuge/kreuzung-pruefen.js`:** vergleicht den Ablauf mit der Tabelle unten, nach jeder Änderung an `kreuzung.js` oder `verkehr.js` laufen lassen
+  - **`js/szenenseite.js`:** Knöpfe, Kamerafahrt und Statuszeile für alle bewegten Szenen
   - **`bibliothek/drei.js`:** three.js, Herstellung in `werkzeuge/drei.md`
+- **`app/rechts-vor-links.html`:** zweite Szene, gleicher Baukasten, Vorschau. Tabelle unten noch nicht von Thomas bestätigt
+  - **`js/rechts-vor-links.js`:** die drei Fälle und wohin der Fuchs schaut. **`js/rvl-seite.js`:** Auswahl der Fälle und Texte
+  - **`werkzeuge/rechts-vor-links-pruefen.js`:** vergleicht mit der Tabelle, nach jeder Änderung an `verkehr.js` mitlaufen lassen
 - **Lektionen 2 bis 13:** noch leer, „Losfahren“ zeigt die Stelle nah und sagt das ehrlich
 
 ## Erstes Teilziel (entschieden 25.12.2026)
@@ -42,7 +46,22 @@ Kleiner Prototyp: eine Kreuzung mit Ampel, ein Auto und der Fuchs. Erst wenn Ver
 | 7 | Rot | Rot | wartet | wartet |
 | 8 | Rot und Gelb | Rot | macht sich bereit, steht noch | wartet |
 
-Nie haben beide zugleich Grün, Gelb dauert 3 Sekunden. Als Nächstes: Rechts vor Links, danach abbiegen mit querenden Fußgängern.
+Nie haben beide zugleich Grün, Gelb dauert 3 Sekunden. Danach: abbiegen mit querenden Fußgängern.
+
+### Ablauf Rechts vor Links (Vorschlag 25.12.2026, noch nicht bestätigt)
+
+Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 Absatz 1, § 45 Absatz 1c).
+
+| Fall | Schritt | Fuchs | Auto |
+|---|---|---|---|
+| Auto von rechts | 1 | bremst, schaut nach links und rechts | kommt, wird langsamer |
+| | 2 | hält vor der Kreuzung | fährt zuerst |
+| | 3 | schaut noch einmal, fährt dann | ist vorbei |
+| Auto von links | 1 | bremst, schaut nach links und rechts | bremst |
+| | 2 | sieht, dass das Auto wartet, und fährt zuerst | steht vor der Kreuzung |
+| | 3 | ist vorbei | fährt dann |
+| Kein Auto | 1 | bremst, schaut nach links und rechts | |
+| | 2 | fährt ohne anzuhalten weiter | |
 
 ## Leitideen (besprochen 25.12.2026, noch nicht im Einzelnen entschieden)
 

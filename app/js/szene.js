@@ -3,7 +3,7 @@
    Häuser, Bäume und Hügel sind Schmuck. */
 (function (global) {
   'use strict';
-  const T = global.THREE, F = global.RadlFuchsRad, { METER } = global.RadlKreuzung;
+  const T = global.THREE, F = global.RadlFuchsRad, METER = 0.15; // Meter je Einheit in verkehr.js
   const TINTE = '#12303f', ASPHALT = '#5f6772', WEG = '#f3e3c3', GRAS = '#a5d95f', DACH = '#5b93c0', ZIEGEL = '#e8825f';
   const LAUB = ['#5fa83a', '#78c043', '#9ad655'], LAUBRAND = '#3f8a35', HAUSRAND = '#5b7d92';
   const R = 3.25, ECKE = 2.5, GEHWEG = 2.6, FURT = [6, 9], HALTLINIE = 10.5, LANG = 95; // halbe Fahrbahn 3,25 m
@@ -209,9 +209,14 @@
       const c = this.fc = document.createElement('canvas'); c.width = 848; c.height = 792; this.fx = c.getContext('2d'); this.fuchsBild = bilder.rad;
       const t = this.ft = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
       this.fs = new T.Mesh(new T.PlaneGeometry(b, h), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: T.DoubleSide })); this.fs.position.y = h / 2 - 0.09; this.fs.castShadow = true; g.add(this.fs);
-      const o = new T.CanvasTexture(bilder.oben); o.colorSpace = T.SRGBColorSpace; o.anisotropy = 8;
+      const oc = document.createElement('canvas'); oc.width = 880; oc.height = 360; this.ox = oc.getContext('2d'); this.obenBilder = [bilder.oben, bilder.obenKopf];
+      const o = this.ot = new T.CanvasTexture(oc); o.colorSpace = T.SRGBColorSpace; o.anisotropy = 8;
       this.fo = new T.Mesh(new T.PlaneGeometry(2.45, 2.45 * 90 / 220), new T.MeshBasicMaterial({ map: o, transparent: true, depthWrite: false })); this.fo.rotation.x = -Math.PI / 2; this.fo.position.y = 0.9; g.add(this.fo);
-      this.fw = { rad: 0, kurbel: 0.6, fuss: 0, v: 0 };
+      this.fw = { rad: 0, kurbel: 0.6, fuss: 0, v: 0, blick: 0, koepfe: bilder.koepfe }; this.obenMalen();
+    }
+    obenMalen() { // Draufsicht, der Kopf dreht sich um den Hals
+      const c = this.ox, [leib, kopf] = this.obenBilder; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 880, 360); c.drawImage(leib, 0, 0, 880, 360);
+      c.translate(452, 180); c.rotate(this.fw.blick * 1.05); c.translate(-452, -180); c.drawImage(kopf, 0, 0, 880, 360); this.ot.needsUpdate = true;
     }
 
     // ---------- Ein Bild weiter. k ist die Kreuzung aus kreuzung.js
@@ -235,15 +240,16 @@
         }
         this.fuchs.position.set(f.ort.x * METER, 0.03, f.ort.y * METER);
         const c = this.fx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 848, 792); c.scale(1.6, 1.6); F.zeichne(c, this.fuchsBild, w); this.ft.needsUpdate = true;
+        const ziel = k.blick || 0, alt = w.blick; w.blick += Math.max(-dt * 5, Math.min(dt * 5, ziel - w.blick)); if (w.blick !== alt) this.obenMalen();
       }
       for (const [i, g] of this.wolken.entries()) g.rotation.y -= dt * (0.0016 + i % 3 * 0.0006);
     }
     // t = 0 Plan von oben, t = 1 Landschaft
     blick(t) {
       const e = weich(t), schmal = klemm(1.4 - this.b / this.h), hoehe = (90 - (80.4 - 9 * schmal) * e) * Math.PI / 180, dreh = -47 * Math.PI / 180 * weich(t * 1.05), fov0 = 10 + 23 * weich((t - 0.1) / 0.9);
-      const seite = this.b / this.h, halb = Math.exp(Math.log(15) + (Math.log(8.7) - Math.log(15)) * e) * Math.max(1, (1.02 + 0.82 * e) / seite), 
+      const seite = this.b / this.h, halb = Math.exp(Math.log(15) + (Math.log(this.mitAmpel ? 8.7 : 7.4) - Math.log(15)) * e) * Math.max(1, (1.02 + (this.mitAmpel ? 0.82 : 0.6) * e) / seite), 
         weit = halb / Math.tan(fov0 * Math.PI / 360), d = weit + (Math.min(weit, 29.5) - weit) * e, fov = Math.atan(halb / d) * 360 / Math.PI; // hochkant lieber weitwinklig als durch ein Haus zurück
-      const k = this.kamera, zx = -0.35 * e, zy = 2.1 * e, zz = 0.4 + 1.87 * e;
+      const k = this.kamera, zx = (this.mitAmpel ? -0.35 : -1.95) * e, zy = 2.1 * e, zz = 0.4 + (this.mitAmpel ? 1.87 : 0.15) * e;
       k.fov = fov; k.aspect = seite; k.near = Math.max(2, d - 60); k.far = d + 420; k.updateProjectionMatrix();
       k.rotation.set(-hoehe, dreh, 0); k.position.set(zx + Math.sin(dreh) * Math.cos(hoehe) * d, zy + Math.sin(hoehe) * d, zz + Math.cos(dreh) * Math.cos(hoehe) * d);
       const oben = weich((hoehe * 180 / Math.PI - 60) / 16); this.fo.material.opacity = oben; this.fo.visible = oben > 0; this.fs.material.opacity = 1 - oben; this.fs.visible = oben < 0.7;

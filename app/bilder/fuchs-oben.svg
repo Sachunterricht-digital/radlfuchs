@@ -10,7 +10,4 @@
 <path d="M92 26L122 17L149 20" fill="none" stroke-width="13"/><path d="M92 26L122 17L149 20" fill="none" stroke="#f7861f" stroke-width="8.500"/>
 <path d="M92 64L122 73L149 70" fill="none" stroke-width="13"/><path d="M92 64L122 73L149 70" fill="none" stroke="#f7861f" stroke-width="8.500"/>
 <ellipse cx="86" cy="45" rx="28" ry="23" fill="#f7861f"/>
-<path d="M136 37Q154 41 156 45Q154 49 136 53Z" fill="#fff"/><circle cx="154" cy="45" r="3" fill="#12303f"/>
-<path d="M104 27L97 13L118 22Z" fill="#f7861f"/><path d="M104 63L97 77L118 68Z" fill="#f7861f"/>
-<ellipse cx="118" cy="45" rx="25" ry="21" fill="#f9d51e"/><path d="M100 38H134M100 45H138M100 52H134" stroke-width="3.500" fill="none"/>
 </g></svg>

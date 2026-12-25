@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rechts vor Links</title>
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="stylesheet" href="css/szene.css">
+</head>
+<body class="szenenseite">
+<main id="buehne" aria-label="Kreuzung ohne Schilder und Ampeln. Der Fuchs fährt Fahrrad, ein Auto kommt von rechts, von links oder gar nicht."></main>
+<div class="faelle" role="group" aria-label="Fall auswählen">
+  <button>Auto von rechts</button><button>Auto von links</button><button>Kein Auto</button>
+</div>
+<footer class="leiste">
+  <div class="stand" id="stand">
+    <p data-wer="fuchs"><b>Fuchs</b> <span class="tut"></span></p>
+    <p data-wer="auto"><b>Auto</b> <span class="tut"></span></p>
+  </div>
+  <button class="knopf hell" id="pause">Anhalten</button>
+  <button class="knopf" id="blick">Von oben</button>
+</footer>
+<img data-bild="rad" src="bilder/fuchs-rad.webp" alt="" hidden>
+<img data-bild="oben" src="bilder/fuchs-oben.svg" alt="" hidden>
+<img data-bild="obenKopf" src="bilder/fuchs-oben-kopf.svg" alt="" hidden>
+<img data-bild="kopfLinks" src="bilder/fuchs-kopf-links.svg" alt="" hidden>
+<img data-bild="kopfRechts" src="bilder/fuchs-kopf-rechts.svg" alt="" hidden>
+<script src="bibliothek/drei.js"></script>
+<script src="js/verkehr.js"></script>
+<script src="js/rechts-vor-links.js"></script>
+<script src="js/fuchsrad.js"></script>
+<script src="js/szene.js"></script>
+<script src="js/szenenseite.js"></script>
+<script src="js/rvl-seite.js"></script>
+</body>
+</html>

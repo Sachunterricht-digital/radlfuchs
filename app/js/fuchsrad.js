@@ -40,8 +40,21 @@
     return knie;
   }
 
-  /* rad: Drehwinkel der Räder, kurbel: Winkel der Kurbel, fuss: 0 auf dem Pedal bis 1 auf dem Boden */
-  function zeichne(c, bild, { rad = 0, kurbel = -1.1, fuss = 0 }) {
+  const HALS = 151, MITTE = 236; // darunter bleibt das Bild, wenn der Kopf sich dreht
+  function koerper(c, bild, koepfe, blick) {
+    if (!koepfe || Math.abs(blick) < 0.02) { c.drawImage(bild, 0, 0, B, H); return; }
+    const k = bild.naturalWidth / B; c.drawImage(bild, 0, HALS * k, B * k, (H - HALS) * k, 0, HALS, B, H - HALS);
+    // Drehen wie eine Karte: der alte Kopf wird schmaler, der neue wieder breit
+    const b = Math.abs(blick), neu = b > 0.5, breite = 0.8 + 0.2 * Math.abs(Math.cos(b * Math.PI));
+    c.save(); c.translate(MITTE, 0); c.scale(breite, 1); c.translate(-MITTE, 0);
+    if (neu) c.drawImage(blick < 0 ? koepfe.links : koepfe.rechts, 130, 10, 220, 165);
+    else c.drawImage(bild, 0, 0, B * k, (HALS + 1) * k, 0, 0, B, HALS + 1);
+    c.restore();
+  }
+
+  /* rad: Drehwinkel der Räder, kurbel: Winkel der Kurbel, fuss: 0 auf dem Pedal bis 1 auf dem Boden,
+     blick: -1 schaut nach links (von uns weg), 0 nach vorn, 1 nach rechts (zu uns), dazwischen dreht er den Kopf */
+  function zeichne(c, bild, { rad = 0, kurbel = -1.1, fuss = 0, blick = 0, koepfe = null }) {
     c.lineCap = c.lineJoin = 'round';
     speichen(c, HINTEN, rad); speichen(c, VORN, rad + 0.6);
     const nah = [TRETLAGER[0] + KURBEL * Math.cos(kurbel), TRETLAGER[1] + KURBEL * Math.sin(kurbel)];
@@ -54,7 +67,7 @@
     // Rumpf unter dem Oberschenkel
     c.beginPath(); c.moveTo(196, 222); c.lineTo(250, 236); c.quadraticCurveTo(254, 256, 236, 268); c.quadraticCurveTo(222, 276, 205, 270); c.closePath();
     c.lineWidth = 5; c.strokeStyle = TINTE; c.stroke(); c.fillStyle = FELL; c.fill();
-    c.drawImage(bild, 0, 0, B, H);
+    koerper(c, bild, koepfe, blick);
     // Kettenblatt und nahe Kurbel
     c.beginPath(); c.arc(...TRETLAGER, 22.5, 0, 7); c.lineWidth = 10; c.strokeStyle = TINTE; c.stroke(); c.lineWidth = 6.5; c.strokeStyle = GRAU; c.stroke();
     for (let i = 0; i < 5; i++) { const t = kurbel + i * Math.PI * 0.4; strich(c, [TRETLAGER, [TRETLAGER[0] + 19 * Math.cos(t), TRETLAGER[1] + 19 * Math.sin(t)]], 3.5, '#8b979f'); }
