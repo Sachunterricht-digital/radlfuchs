@@ -29,15 +29,15 @@
   { const st = STATIONEN[3]; $('mname').textContent = st.nr + '\u2002' + st.name; }
 
   // ---------- Probeszene. Die Fahrzeuge folgen den Regeln aus verkehr.js, hier wird nur angehalten und gewartet.
-  const ansage = $('ansage'), schritte = [...$('schritte').children], nochmal = $('nochmal');
+  const ansage = $('ansage'), nochmal = $('nochmal');
   const karte = new Karte($('szene'), { ausschnitt: [214, 499, 214, 176], verkehr: false, stationen: [4], beiWahl: los });
   let stand = 'bereit', fuchs, auto, knoepfe = [], perTaste = false;
   const nummer = karte.nummern.get(4);
-  function schritt(n, text) { schritte.forEach((li, i) => li.classList.toggle('jetzt', i === n - 1)); ansage.textContent = text; }
+  function sage(text) { ansage.textContent = text; }
   function bereit() {
     stand = 'bereit'; for (const u of karte.verkehr.alle.slice()) karte.verkehr.weg(u);
     knoepfe.forEach(b => b.remove()); knoepfe = []; nochmal.hidden = true;
-    karte.markieren(0, 4); nummer.disabled = false; schritt(1, 'Probier es aus: Tippe auf die 4.'); karte.zeichnen();
+    karte.markieren(0, 4); nummer.disabled = false; sage('Tippe auf die 4 und probiere es aus.'); karte.zeichnen();
   }
   function halt(w) { // Haltepunkt vor der Kreuzung, bis entschieden ist
     const k = w.tore.find(t => t.knoten === 'K'), t = { art: 'halt', s: k.s, ende: k.s + 1, knoten: 'H', offen: false, linie: [] };
@@ -45,7 +45,7 @@
   }
   function los() {
     if (stand !== 'bereit') return;
-    perTaste = nummer.matches(':focus-visible'); stand = 'kommt'; karte.markieren(4, 0); nummer.disabled = true; ansage.textContent = 'Schau genau hin!';
+    perTaste = nummer.matches(':focus-visible'); stand = 'kommt'; karte.markieren(4, 0); nummer.disabled = true; sage('Schau genau hin!');
     const R = V.RICHTUNG, kw = R['kw-'], ks = R['ks-'];
     const wf = V.weg(['kw-', 'k2+'], 'rad', V.naechste(kw, 198, 590), V.naechste(R['k2+'], 446, 590), true);
     const wa = V.weg(['ks-', 'k1-'], 'auto', V.naechste(ks, 320, 716), V.naechste(R['k1-'], 320, 470));
@@ -60,7 +60,7 @@
     karte.zeichnen(); fragen();
   }
   function fragen() {
-    stand = 'frage'; schritt(2, 'Wer darf zuerst? Tippe auf den Fuchs oder auf das Auto.');
+    stand = 'frage'; sage('Tippe auf den Fuchs oder auf das Auto.');
     neu('span', 'nurvorlesen', ansage).textContent = ' Der Fuchs fährt von links nach rechts. Das Auto kommt von unten und fährt nach oben.';
     for (const [u, name] of [[fuchs, 'Der Fuchs darf zuerst'], [auto, 'Das Auto darf zuerst']]) {
       const b = neu('button', 'wahl', karte.oben); b.type = 'button'; b.setAttribute('aria-label', name);
@@ -70,8 +70,8 @@
   }
   function antwort(u, b) {
     if (stand !== 'frage') return;
-    if (u === fuchs) { b.classList.add('falsch'); ansage.textContent = 'Schau noch einmal hin: Wer kommt für den Fuchs von rechts?'; return; }
-    stand = 'laeuft'; b.classList.add('richtig'); schritt(3, 'Stimmt! Das Auto kommt für den Fuchs von rechts. Es darf zuerst fahren.');
+    if (u === fuchs) { b.classList.add('falsch'); sage('Schau noch einmal hin: Wer kommt für den Fuchs von rechts?'); return; }
+    stand = 'laeuft'; b.classList.add('richtig'); sage('Stimmt! Das Auto kommt für den Fuchs von rechts. Es darf zuerst fahren.');
     setTimeout(() => { knoepfe.forEach(k => k.remove()); knoepfe = []; auto.tor.offen = fuchs.tor.offen = true; if (ruhig.matches) fertig(); }, ruhig.matches ? 0 : 650);
   }
   function fertig() { stand = 'fertig'; nochmal.hidden = false; if (perTaste) nochmal.focus({ preventScroll: true }); }

@@ -19,7 +19,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/menue.js`:** Adresse des Simulators für das Freie Feld, für eine Offline-Fassung auf einen Pfad im Ordner umstellen
 - **`werkzeuge/karte.py`:** zeichnet `app/bilder/stadtplan.svg`. Nie die SVG von Hand ändern
 - **`werkzeuge/verkehr-pruefen.js`:** nach jeder Änderung an `verkehr.js` laufen lassen, `node werkzeuge/verkehr-pruefen.js 30 1` (Minuten, Startzahl), mehrere Startzahlen
-- **`app/ampelkreuzung.html`:** Prototyp der bewegten Szene, Branch `claude/project-thread-793csf`, noch nicht auf `main`. Auf einem echten iPad noch nicht getestet
+- **`app/ampelkreuzung.html`:** Prototyp der bewegten Szene, Branch `claude/project-thread-793csf`, noch nicht auf `main`, von Thomas abgenommen am 25.12.2026. Auf einem echten iPad noch nicht getestet
   - **`js/kreuzung.js`:** Regeln der Ampelkreuzung, baut auf `verkehr.js` auf. **`js/szene.js`** zeichnet Landschaft, Ampeln und Auto, **`js/fuchsrad.js`** den Fuchs auf dem Rad
   - **`werkzeuge/kreuzung-pruefen.js`:** vergleicht den Ablauf mit der Tabelle unten, nach jeder Änderung an `kreuzung.js` oder `verkehr.js` laufen lassen
   - **`js/szenenseite.js`:** Knöpfe, Kamerafahrt und Statuszeile für alle bewegten Szenen
@@ -27,6 +27,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **`app/rechts-vor-links.html`:** zweite Szene, gleicher Baukasten, Vorschau. Tabelle unten noch nicht von Thomas bestätigt
   - **`js/rechts-vor-links.js`:** die drei Fälle und wohin der Fuchs schaut. **`js/rvl-seite.js`:** Auswahl der Fälle und Texte
   - **`werkzeuge/rechts-vor-links-pruefen.js`:** vergleicht mit der Tabelle, nach jeder Änderung an `verkehr.js` mitlaufen lassen
+- **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Lektionen 2 bis 13:** noch leer, „Losfahren“ zeigt die Stelle nah und sagt das ehrlich
 
 ## Erstes Teilziel (entschieden 25.12.2026)
