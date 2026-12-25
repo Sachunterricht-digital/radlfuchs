@@ -86,10 +86,11 @@ img,svg{display:block}
 @keyframes einblenden{from{opacity:0;transform:translateY(6px)}}
 
 /* iPad hochkant: Karte oben, Liste in Spalten darunter */
+@media(min-width:760px) and (max-width:1120px) and (min-aspect-ratio:1/1){.liste li button{padding:0 4px 0 20px}.liste li b{width:36px}}
 @media(min-width:760px) and (max-aspect-ratio:1/1){
   .plan{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"liste" "karte" "leiste"}
   .liste{overflow:visible;padding:14px 20px 12px}.kopf{padding:0 8px 8px}.kopf i{width:48px}
-  .liste ul{display:grid;grid-template-columns:repeat(3,1fr);min-height:0}.liste li button{border-radius:0}
+  .liste ul{display:grid;grid-template-columns:repeat(3,1fr);min-height:0}.liste li button{border-radius:0;padding:0 4px 0 8px;font-size:17px}.liste li b{width:32px}
 }
 /* niedriges Fenster, zum Beispiel iPad quer mit Safari-Leiste */
 @media(min-width:760px) and (min-aspect-ratio:1/1) and (max-height:760px){.liste{padding-top:10px;padding-bottom:6px}.kopf{padding-bottom:6px}.kopf i{width:50px}.leiste{min-height:92px}}

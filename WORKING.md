@@ -57,6 +57,5 @@ Nie haben beide zugleich Grün, Gelb dauert 3 Sekunden. Als Nächstes: Rechts vo
 
 ## Offene Fäden
 
-- Eigene Namen für die Stationen: Vorschlag liegt vor, noch nicht bestätigt
 - Fortschritt bis zur Prüfung und Prüfungsfragen am Ende jeder Lektion: ja oder nein
 - Weitere Hintergründe für den Übungsplatz, Bewegung der Fahrzeuge
