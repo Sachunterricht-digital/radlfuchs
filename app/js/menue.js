@@ -16,16 +16,18 @@
   const karte = new Karte($('karte'), { beiWahl: tippen, beiAnkunft: () => { if (lesen.an && beruehrt && !drin) vorlesen(); } });
   let beruehrt = false;
 
+  const karteDa = () => karte.el.clientWidth > 0; // auf dem Handy gibt es nur die Liste
   function text() {
     const st = STATIONEN[gewaehlt - 1];
-    return drin ? 'Diese Lektion wird noch gebaut. Schau dir die Stelle schon einmal genau an.' : st.text;
+    if (!drin) return st.text;
+    return 'Diese Lektion wird noch gebaut.' + (karteDa() ? ' Schau dir die Stelle schon einmal genau an.' : '');
   }
   function vorlesen() { lesen.lies(`${STATIONEN[gewaehlt - 1].name}. ${text()}`, an => laut.classList.toggle('spricht', an)); }
 
   function leiste() {
     const st = STATIONEN[gewaehlt - 1];
     titel.textContent = `${st.nr}\u2002${st.name}`; aufgabe.textContent = text();
-    los.textContent = drin ? 'Zum Stadtplan' : 'Losfahren';
+    los.textContent = !drin ? 'Losfahren' : karteDa() ? 'Zum Stadtplan' : 'Zurück';
     los.href = st.fertig ? SIMULATOR : '#station-' + st.nr;
     worte.classList.remove('neu'); void worte.offsetWidth; worte.classList.add('neu');
     for (const b of liste.querySelectorAll('button')) {
@@ -37,12 +39,13 @@
     try { localStorage.setItem('radlfuchs-station', nr); } catch (e) { /* ohne Speicher */ }
     try { history.replaceState(null, '', '#station-' + nr); } catch (e) { /* im Rahmen gesperrt */ }
   }
-  function tippen(nr) {
-    beruehrt = true; lesen.entsperren(); lesen.still();
+  function tippen(nr, vonHand = true) {
+    if (vonHand) { beruehrt = true; lesen.entsperren(); }
+    lesen.still();
     if (drin) { drin = false; karte.heraus(); }
-    const gleich = nr === gewaehlt, karteDa = karte.el.clientWidth > 0;
+    const gleich = nr === gewaehlt;
     gewaehlt = nr; leiste();
-    if (!karteDa) { karte.hinstellen(nr); if (lesen.an) vorlesen(); return; }
+    if (!karteDa()) { karte.hinstellen(nr); if (lesen.an) vorlesen(); return; }
     if (gleich && karte.fuchs.stand === 'steht') { if (lesen.an) vorlesen(); return; }
     karte.fahreZu(nr);
   }
@@ -63,18 +66,19 @@
   laut.hidden = !lesen.moeglich;
   const lautZeigen = () => { laut.setAttribute('aria-pressed', lesen.an); };
   laut.addEventListener('click', () => {
-    if (laut.classList.contains('spricht')) { lesen.schalten(false); laut.classList.remove('spricht'); }
-    else { lesen.schalten(true); vorlesen(); }
+    lesen.schalten(!lesen.an);
+    if (lesen.an) { beruehrt = true; vorlesen(); }
     lautZeigen();
   });
   lautZeigen();
 
   function ausAdresse() { const m = /^#station-(\d+)$/.exec(location.hash), n = m ? +m[1] : 0; return n >= 1 && n <= STATIONEN.length ? n : 0; }
-  addEventListener('hashchange', () => { const n = ausAdresse(); if (n && n !== gewaehlt) tippen(n); });
+  addEventListener('hashchange', () => { const n = ausAdresse(); if (n && n !== gewaehlt) tippen(n, false); });
 
   let start = ausAdresse();
   if (!start) try { start = +localStorage.getItem('radlfuchs-station') || 0; } catch (e) { /* ohne Speicher */ }
   gewaehlt = start >= 1 && start <= STATIONEN.length ? start : 1;
   karte.hinstellen(gewaehlt); leiste(); worte.classList.remove('neu');
+  if (gewaehlt > 1 && !karteDa()) liste.children[gewaehlt - 1].scrollIntoView({ block: 'center' });
   window.radlfuchs = { karte, tippen }; // für die Prüfung
 })();

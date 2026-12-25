@@ -70,7 +70,12 @@
       new ResizeObserver(this.masse).observe(el);
       new IntersectionObserver(e => { this.sichtbar = e[e.length - 1].isIntersecting; this.takten(); }).observe(el);
       document.addEventListener('visibilitychange', () => this.takten());
-      if (ruhig.addEventListener) ruhig.addEventListener('change', () => this.takten());
+      if (ruhig.addEventListener) ruhig.addEventListener('change', () => {
+        this.takten();
+        if (!ruhig.matches) return; // angefangene Fahrten zu Ende bringen
+        if (this.fuchs.fahrer || this.fuchs.stand === 'wartet') { this.hinstellen(this.fuchs.danach || this.fuchs.ziel); this.angekommen(); }
+        if (this.beiRuhe) this.beiRuhe();
+      });
       this.anordnen(); this.zeichnen(); this.takten();
     }
 
@@ -84,7 +89,8 @@
     }
     rahmen() {
       if (!this.zoomStation) return this.kern;
-      const st = STATIONEN[this.zoomStation - 1], [, hx, hy] = st.halt[0], x = (st.x + st.fx + hx) / 3, y = (st.y + st.fy - 30 + hy) / 3;
+      const st = STATIONEN[this.zoomStation - 1]; if (st.nah) return st.nah;
+      const [, hx, hy] = st.halt[0], x = (st.x + st.fx + hx) / 3, y = (st.y + st.fy - 30 + hy) / 3;
       return [x - 150, y - 118, 300, 236];
     }
     anordnen() {
@@ -96,6 +102,7 @@
       for (const a of this.ampeln) this.setze(a.el, a.x, a.y);
       for (const [nr, b] of this.nummern) this.setze(b, STATIONEN[nr - 1].x, STATIONEN[nr - 1].y);
       this.steherSetzen(); this.zeichnen();
+      if (this.beiAnordnen) this.beiAnordnen();
     }
     setze(el, x, y, mehr = '') { el.style.transform = `translate(${(x * this.sicht.k + this.sicht.ox).toFixed(2)}px,${(y * this.sicht.k + this.sicht.oy).toFixed(2)}px)${mehr}`; }
     hinein(nr) { return this.kamerafahrt(nr); }
@@ -190,7 +197,7 @@
       const f = this.fuchs;
       f.lauf = (f.lauf || 0) + 1;
       if (f.fahrer) { this.verkehr.weg(f.fahrer); f.fahrer = null; }
-      f.stand = 'steht'; f.station = f.ziel = nr; f.plan = null;
+      f.stand = 'steht'; f.station = f.ziel = nr; f.plan = null; f.danach = 0;
       this.steher.getAnimations && this.steher.getAnimations().forEach(a => a.cancel());
       this.markieren(nr, 0); this.steherSetzen(); this.zeichnen();
     }
@@ -199,7 +206,7 @@
       if (ruhig.matches || f.stand === 'weg') { this.hinstellen(nr); this.angekommen(); return; }
       if (f.stand === 'steht') {
         if (f.station === nr) return;
-        f.ziel = nr; f.plan = V.fahrplan(f.station, nr); f.seit = performance.now(); f.stand = 'wartet';
+        f.ziel = nr; f.plan = V.fahrplan(f.station, nr); f.stand = 'wartet';
         this.markieren(0, nr);
       } else if (f.stand === 'wartet') {
         if (nr === f.ziel) { this.hinstellen(nr); this.angekommen(); return; }
@@ -209,14 +216,18 @@
         if (nr === f.ziel || !V.umplanen(f.fahrer, nr)) { this.hinstellen(nr); this.angekommen(); return; }
         f.ziel = nr; this.markieren(0, nr);
       } else { // steigt gerade auf oder ab: danach weiter
-        if (nr === f.ziel) { if (f.stand === 'auf') { this.hinstellen(nr); this.angekommen(); } return; }
+        if (nr === f.ziel) {
+          const umgewaehlt = f.danach; f.danach = 0; this.markieren(0, nr);
+          if (f.stand === 'auf' && !umgewaehlt) { this.hinstellen(nr); this.angekommen(); }
+          return;
+        }
         f.danach = nr; this.markieren(0, nr);
       }
     }
     warteAufLuecke() { // erst losfahren, wenn die Straße frei ist
       const f = this.fuchs;
-      if (f.stand !== 'wartet' || !(V.startFrei(this.verkehr, f.plan) || performance.now() - f.seit > 6000 && this.verkehr.platzFrei(f.plan.p[0][0], f.plan.p[0][1], 14))) return;
-      const u = this.verkehr.dazu('fuchs', f.plan, 0); u.haelt = true; u.anhalten = true; u.zeichen = -1; f.fahrer = u; f.stand = 'auf';
+      if (f.stand !== 'wartet' || !V.startFrei(this.verkehr, f.plan)) return;
+      const u = this.verkehr.dazu('fuchs', f.plan, 0); u.haelt = true; u.anhalten = true; u.zeichen = f.plan.zeichen[0].seite; f.fahrer = u; f.stand = 'auf';
       u.amZiel = () => this.absteigen();
       const e = this.figur(u), st = STATIONEN[f.station - 1], lauf = f.lauf = (f.lauf || 0) + 1;
       e.style.opacity = 0;

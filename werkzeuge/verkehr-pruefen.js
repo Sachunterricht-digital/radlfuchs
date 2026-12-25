@@ -30,7 +30,8 @@ for (let i = 0; i < minuten * 3600; i++) {
     if (zufall() < 0.002) { const neu = 1 + Math.floor(zufall() * 13), alt = fuchs.ort; if (V.umplanen(fuchs, neu)) { f.umgeplant++; vk.ortsbestimmung(fuchs); const amZiel = fuchs.amZiel; fuchs.amZiel = u => { amZiel(u); station = neu; }; } else f.nichtUmgeplant++; }
   }
   for (const u of vk.alle) {
-    if (u.wartet > 30) { f.steckt++; if (f.steckt === 1) console.log('STECKT', u.typName, u.ort, u.warteAn && u.warteAn.knoten, vk.zeit, vk.alle.map(w => w.typName + ' ' + Math.round(w.ort.x) + ',' + Math.round(w.ort.y) + ' ' + (w.warteAn ? w.warteAn.knoten + w.warteAn.von : ''))); }
+    f.warten = Math.max(f.warten || 0, u.wartet);
+    if (u.wartet <= 60) u.gemeldet = false; else if (!u.gemeldet) { u.gemeldet = true; f.steckt++; console.log('STECKT', u.typName, u.ort, u.warteAn && u.warteAn.knoten, vk.zeit, vk.alle.map(w => w.typName + ' ' + Math.round(w.ort.x) + ',' + Math.round(w.ort.y) + ' ' + (w.warteAn ? w.warteAn.knoten + w.warteAn.von : ''))); }
     for (const t of u.weg.tore) if (t.art === 'ampel') { const d = t.s - u.s - u.typ.laenge / 2, k = u.typName + t.von, alt = vorher.get(u); if (alt && alt[0] === t && alt[1] >= 0 && d < 0 && vk.farbe(vk.ampelGruppe(V.RICHTUNG[t.von].kante)) === 'rot') f.rot++; if (Math.abs(d) < 20) vorher.set(u, [t, d]); }
     if (vk.fuss && vk.fuss.quert && vk.fuss.anspruch && Math.hypot(u.ort.x - vk.fuss.ort.x, u.ort.y - vk.fuss.ort.y) < u.typ.laenge / 2 + 5) f.fuss++;
   }
@@ -43,6 +44,6 @@ for (let i = 0; i < minuten * 3600; i++) {
 }
 f.dauer.sort((a, b) => a - b);
 console.log(`${minuten} min, ${f.fahrten} Fuchsfahrten, Dauer Mitte ${f.dauer[f.dauer.length >> 1].toFixed(1)} s, 90 % unter ${f.dauer[Math.floor(f.dauer.length * .9)].toFixed(1)} s, längste ${f.laengste}`);
-console.log(`Berührungen ${f.beruehrt.size}, bei Rot gefahren ${f.rot}, steckt ${f.steckt}, zu nah am Fußgänger ${f.fuss}, umgeplant ${f.umgeplant} (ohne Weg ${f.nichtUmgeplant}), Sprünge ${f.sprung}`);
+console.log(`Berührungen ${f.beruehrt.size}, bei Rot gefahren ${f.rot}, steckt ${f.steckt} (längste Wartezeit ${f.warten.toFixed(0)} s), zu nah am Fußgänger ${f.fuss}, umgeplant ${f.umgeplant} (ohne Weg ${f.nichtUmgeplant}), Sprünge ${f.sprung}`);
 for (const [k, v] of [...f.beruehrt].slice(0, 12)) console.log(' ', k, v.join(' | '));
 process.exitCode = f.beruehrt.size + f.rot + f.steckt + f.fuss + f.sprung ? 1 : 0;

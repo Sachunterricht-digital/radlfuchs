@@ -13,6 +13,14 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **`landing.html`:** alte Startseite, Bild und Startknopf zeigen jetzt auf dieses Repo
 - **`images/`:** Fahrzeuge und Verkehrszeichen als SVG
 
+- **`app/`:** Vorschau der neuen Startseite (`index.html`) und des Menüs mit Stadtplan (`stadtplan.html`), Branch `vorschau-startseite-stadtplan`, noch nicht auf `main`
+  - **`js/stationen.js`:** Namen, Aufgabentexte und Plätze der Stationen, einzige Stelle zum Ändern
+  - **`js/verkehr.js`:** Verkehrsregeln ohne Zeichencode. **`js/karte.js`** zeichnet
+  - **`js/menue.js`:** Adresse des Simulators für das Freie Feld, für eine Offline-Fassung auf einen Pfad im Ordner umstellen
+- **`werkzeuge/karte.py`:** zeichnet `app/bilder/stadtplan.svg`. Nie die SVG von Hand ändern
+- **`werkzeuge/verkehr-pruefen.js`:** nach jeder Änderung an `verkehr.js` laufen lassen, `node werkzeuge/verkehr-pruefen.js 30 1` (Minuten, Startzahl), mehrere Startzahlen
+- **Lektionen 2 bis 13:** noch leer, „Losfahren“ zeigt die Stelle nah und sagt das ehrlich
+
 ## Erstes Teilziel (entschieden 25.12.2026)
 
 Kleiner Prototyp: eine Kreuzung mit Ampel, ein Auto und der Fuchs. Erst wenn Verkehrslogik und Optik stimmen, wird aus Bausteinen mehr gebaut.

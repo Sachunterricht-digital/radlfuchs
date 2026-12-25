@@ -31,7 +31,7 @@
   // ---------- Probeszene. Die Fahrzeuge folgen den Regeln aus verkehr.js, hier wird nur angehalten und gewartet.
   const ansage = $('ansage'), schritte = [...$('schritte').children], nochmal = $('nochmal');
   const karte = new Karte($('szene'), { ausschnitt: [214, 499, 214, 176], verkehr: false, stationen: [4], beiWahl: los });
-  let stand = 'bereit', fuchs, auto, knoepfe = [];
+  let stand = 'bereit', fuchs, auto, knoepfe = [], perTaste = false;
   const nummer = karte.nummern.get(4);
   function schritt(n, text) { schritte.forEach((li, i) => li.classList.toggle('jetzt', i === n - 1)); ansage.textContent = text; }
   function bereit() {
@@ -45,34 +45,45 @@
   }
   function los() {
     if (stand !== 'bereit') return;
-    stand = 'kommt'; karte.markieren(4, 0); nummer.disabled = true;
+    perTaste = nummer.matches(':focus-visible'); stand = 'kommt'; karte.markieren(4, 0); nummer.disabled = true; ansage.textContent = 'Schau genau hin!';
     const R = V.RICHTUNG, kw = R['kw-'], ks = R['ks-'];
     const wf = V.weg(['kw-', 'k2+'], 'rad', V.naechste(kw, 198, 590), V.naechste(R['k2+'], 446, 590), true);
     const wa = V.weg(['ks-', 'k1-'], 'auto', V.naechste(ks, 320, 716), V.naechste(R['k1-'], 320, 470));
     const tf = halt(wf), ta = halt(wa);
-    fuchs = karte.verkehr.dazu('rad', wf, ruhig.matches ? tf.s - 12 : 0); fuchs.bild = 'fuchs'; fuchs.tor = tf;
-    auto = karte.verkehr.dazu('auto', wa, ruhig.matches ? ta.s - 16 : 0); auto.tor = ta;
+    fuchs = karte.verkehr.dazu('rad', wf, 0); fuchs.bild = 'fuchs'; fuchs.tor = tf;
+    auto = karte.verkehr.dazu('auto', wa, 0); auto.tor = ta;
     for (const u of [fuchs, auto]) u.amZiel = () => karte.verkehr.weg(u);
-    if (ruhig.matches) { karte.zeichnen(); fragen(); }
+    if (ruhig.matches) hinstellen();
+  }
+  function hinstellen() { // ohne Bewegung: beide stehen gleich an der Kreuzung
+    for (const u of [fuchs, auto]) { u.s = u.tor.s - u.typ.laenge / 2 - 1; u.v = 0; karte.verkehr.ortsbestimmung(u); }
+    karte.zeichnen(); fragen();
   }
   function fragen() {
     stand = 'frage'; schritt(2, 'Wer darf zuerst? Tippe auf den Fuchs oder auf das Auto.');
+    neu('span', 'nurvorlesen', ansage).textContent = ' Der Fuchs fährt von links nach rechts. Das Auto kommt von unten und fährt nach oben.';
     for (const [u, name] of [[fuchs, 'Der Fuchs darf zuerst'], [auto, 'Das Auto darf zuerst']]) {
       const b = neu('button', 'wahl', karte.oben); b.type = 'button'; b.setAttribute('aria-label', name);
-      b.addEventListener('click', () => antwort(u, b)); knoepfe.push(b); b.ort = u.ort; karte.setze(b, u.ort.x, u.ort.y);
+      b.addEventListener('click', () => antwort(u, b)); knoepfe.push(b); b.ort = u.ort;
     }
+    knoepfeSetzen(); if (perTaste) knoepfe[0].focus({ preventScroll: true });
   }
   function antwort(u, b) {
     if (stand !== 'frage') return;
     if (u === fuchs) { b.classList.add('falsch'); ansage.textContent = 'Schau noch einmal hin: Wer kommt für den Fuchs von rechts?'; return; }
-    stand = 'laeuft'; b.classList.add('richtig'); schritt(3, 'Stimmt! Das Auto kommt von rechts, es darf zuerst fahren.');
+    stand = 'laeuft'; b.classList.add('richtig'); schritt(3, 'Stimmt! Das Auto kommt für den Fuchs von rechts. Es darf zuerst fahren.');
     setTimeout(() => { knoepfe.forEach(k => k.remove()); knoepfe = []; auto.tor.offen = fuchs.tor.offen = true; if (ruhig.matches) fertig(); }, ruhig.matches ? 0 : 650);
   }
-  function fertig() { stand = 'fertig'; nochmal.hidden = false; }
+  function fertig() { stand = 'fertig'; nochmal.hidden = false; if (perTaste) nochmal.focus({ preventScroll: true }); }
+  function knoepfeSetzen() { for (const b of knoepfe) karte.setze(b, b.ort.x, b.ort.y); }
+  karte.beiAnordnen = knoepfeSetzen;
+  karte.beiRuhe = () => {
+    if (stand === 'kommt') hinstellen();
+    if (stand === 'laeuft') { for (const u of [fuchs, auto]) karte.verkehr.weg(u); karte.zeichnen(); fertig(); }
+  };
   karte.jedesBild = () => {
     if (stand === 'kommt' && fuchs.v === 0 && auto.v === 0 && fuchs.warteAn && auto.warteAn) fragen();
     if (stand === 'laeuft' && !knoepfe.length && !karte.verkehr.alle.length) fertig();
-    for (const b of knoepfe) karte.setze(b, b.ort.x, b.ort.y);
   };
   nochmal.addEventListener('click', bereit);
   bereit();
