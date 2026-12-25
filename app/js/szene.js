@@ -5,7 +5,7 @@
   'use strict';
   const T = global.THREE, F = global.RadlFuchsRad, METER = 0.15; // Meter je Einheit in verkehr.js
   const TINTE = '#12303f', ASPHALT = '#5f6772', WEG = '#f3e3c3', GRAS = '#a5d95f', DACH = '#5b93c0', ZIEGEL = '#e8825f';
-  const LAUB = ['#5fa83a', '#78c043', '#9ad655'], LAUBRAND = '#3f8a35', HAUSRAND = '#5b7d92';
+  const LAUB = ['#5fa83a', '#78c043', '#9ad655'], LAUBRAND = '#3f8a35', PFEIL = '#11b4c8', HAUSRAND = '#5b7d92';
   const R = 3.25, ECKE = 2.5, GEHWEG = 2.6, FURT = [6, 9], HALTLINIE = 10.5, LANG = 95; // halbe Fahrbahn 3,25 m
   const klemm = t => Math.max(0, Math.min(1, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); };
 
@@ -19,7 +19,7 @@
       stufen.minFilter = stufen.magFilter = T.NearestFilter; stufen.needsUpdate = true; this.stufen = stufen;
       this.fest = new T.Group(); this.szene.add(this.fest);
       this.licht(); this.strasse(); if (this.mitAmpel) this.ampeln(); this.kulisse(); this.schmelzen();
-      this.autoBauen(); this.fuchsBauen(bilder);
+      this.autoBauen(); this.fuchsBauen(bilder); this.pfeile = { fuchs: this.pfeilBauen(), auto: this.pfeilBauen() };
       this.kamera = new T.PerspectiveCamera(30, 1, 2, 700); this.kamera.rotation.order = 'YXZ';
       this.r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFShadowMap;
@@ -219,6 +219,26 @@
       c.translate(452, 180); c.rotate(this.fw.blick * 1.05); c.translate(-452, -180); c.drawImage(kopf, 0, 0, 880, 360); this.ot.needsUpdate = true;
     }
 
+    // ---------- Richtungspfeil: türkises Band mit weißem Rand, schwebt knapp über der Straße
+    pfeilBauen() {
+      const n = 25, ix = []; for (let i = 1; i < n; i++) { const a = 2 * i; ix.push(a - 2, a - 1, a, a, a - 1, a + 1); } ix.push(2 * n, 2 * n + 1, 2 * n + 2);
+      const lagen = ['#ffffff', PFEIL].map((farbe, i) => {
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array((2 * n + 3) * 3), 3)); g.setIndex(ix);
+        const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: farbe, side: T.DoubleSide, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 1 + i; m.visible = false; this.szene.add(m); return m;
+      });
+      return lagen;
+    }
+    pfeilStand(lagen, p) {
+      lagen.forEach((m, lage) => {
+        m.visible = !!p; if (!p) return;
+        const rand = lage ? 0 : 0.17, b = 0.4 + rand, kopf = 1.08 + rand * 2.35, lang = 1.6, y = 0.3 + lage * 0.02, a = m.geometry.attributes.position, q = p.punkte, n = q.length;
+        const setze = (i, o, laengs, quer) => a.setXYZ(i, o.x * METER + o.dx * laengs - o.dy * quer, y, o.y * METER + o.dy * laengs + o.dx * quer);
+        q.forEach((o, i) => { const v = i ? (i === n - 1 ? -lang : 0) : -rand; setze(2 * i, o, v, -b); setze(2 * i + 1, o, v, b); });
+        const o = q[n - 1]; setze(2 * n, o, -lang - rand, -kopf); setze(2 * n + 1, o, rand * 2, 0); setze(2 * n + 2, o, -lang - rand, kopf);
+        a.needsUpdate = true; m.material.opacity = p.deckung;
+      });
+    }
+
     // ---------- Ein Bild weiter. k ist die Kreuzung aus kreuzung.js
     zeigen(k, dt) {
       if (this.mitAmpel) this.ampelStand(k.ampel, k.fussgaenger);
@@ -247,7 +267,7 @@
     // t = 0 Plan von oben, t = 1 Landschaft
     blick(t) {
       const e = weich(t), schmal = klemm(1.4 - this.b / this.h), hoehe = (90 - (80.4 - 9 * schmal) * e) * Math.PI / 180, dreh = -47 * Math.PI / 180 * weich(t * 1.05), fov0 = 10 + 23 * weich((t - 0.1) / 0.9);
-      const seite = this.b / this.h, halb = Math.exp(Math.log(15) + (Math.log(this.mitAmpel ? 8.7 : 7.4) - Math.log(15)) * e) * Math.max(1, (1.02 + (this.mitAmpel ? 0.82 : 0.6) * e) / seite), 
+      const seite = this.b / this.h, halb = Math.exp(Math.log(15) + (Math.log(this.mitAmpel ? 8.7 : 7.9) - Math.log(15)) * e) * Math.max(1, (1.02 + (this.mitAmpel ? 0.82 : 0.74) * e) / seite), 
         weit = halb / Math.tan(fov0 * Math.PI / 360), d = weit + (Math.min(weit, 29.5) - weit) * e, fov = Math.atan(halb / d) * 360 / Math.PI; // hochkant lieber weitwinklig als durch ein Haus zurück
       const k = this.kamera, zx = (this.mitAmpel ? -0.35 : -1.95) * e, zy = 2.1 * e, zz = 0.4 + (this.mitAmpel ? 1.87 : 0.15) * e;
       k.fov = fov; k.aspect = seite; k.near = Math.max(2, d - 60); k.far = d + 420; k.updateProjectionMatrix();

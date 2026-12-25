@@ -23,8 +23,9 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/kreuzung.js`:** Regeln der Ampelkreuzung, baut auf `verkehr.js` auf. **`js/szene.js`** zeichnet Landschaft, Ampeln und Auto, **`js/fuchsrad.js`** den Fuchs auf dem Rad
   - **`werkzeuge/kreuzung-pruefen.js`:** vergleicht den Ablauf mit der Tabelle unten, nach jeder Änderung an `kreuzung.js` oder `verkehr.js` laufen lassen
   - **`js/szenenseite.js`:** Knöpfe, Kamerafahrt und Statuszeile für alle bewegten Szenen
+  - **`js/pfeile.js`:** türkise Richtungspfeile, gut 2 Sekunden vor dem Einfahren in die Kreuzung. Sie zeigen nur, wohin jemand fährt, nicht die Vorfahrt (von Thomas freigegeben am 25.12.2026)
   - **`bibliothek/drei.js`:** three.js, Herstellung in `werkzeuge/drei.md`
-- **`app/rechts-vor-links.html`:** zweite Szene, gleicher Baukasten, Vorschau. Tabelle unten noch nicht von Thomas bestätigt
+- **`app/rechts-vor-links.html`:** zweite Szene, gleicher Baukasten, Vorschau
   - **`js/rechts-vor-links.js`:** die drei Fälle und wohin der Fuchs schaut. **`js/rvl-seite.js`:** Auswahl der Fälle und Texte
   - **`werkzeuge/rechts-vor-links-pruefen.js`:** vergleicht mit der Tabelle, nach jeder Änderung an `verkehr.js` mitlaufen lassen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
@@ -49,7 +50,7 @@ Kleiner Prototyp: eine Kreuzung mit Ampel, ein Auto und der Fuchs. Erst wenn Ver
 
 Nie haben beide zugleich Grün, Gelb dauert 3 Sekunden. Danach: abbiegen mit querenden Fußgängern.
 
-### Ablauf Rechts vor Links (Vorschlag 25.12.2026, noch nicht bestätigt)
+### Ablauf Rechts vor Links (gebaut 25.12.2026)
 
 Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 Absatz 1, § 45 Absatz 1c).
 

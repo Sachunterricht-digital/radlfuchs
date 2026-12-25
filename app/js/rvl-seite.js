@@ -22,5 +22,6 @@
 
   const schritt = k.schritt;
   k.schritt = dt => { schritt.call(k, dt); if (k.fertig > PAUSE) { k.starten(gewaehlt ? k.fall : (k.fall + 1) % FAELLE.length); zeigen(); } };
-  zeigen(); RadlSzenenseite({ k, tut, szene: { ampel: false }, vorlauf: 2.4 });
+  zeigen(); const pfeil = (wer, u) => u.tor.s - u.s - u.typ.laenge / 2 < 62; // 9,3 m vor der Haltestelle
+  RadlSzenenseite({ k, tut, pfeil, szene: { ampel: false }, vorlauf: 2.4 });
 })();
