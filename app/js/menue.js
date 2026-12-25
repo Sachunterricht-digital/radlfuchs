@@ -16,16 +16,18 @@
   const karte = new Karte($('karte'), { beiWahl: tippen, beiAnkunft: () => { if (lesen.an && beruehrt && !drin) vorlesen(); } });
   let beruehrt = false;
 
+  const karteDa = () => karte.el.clientWidth > 0; // auf dem Handy gibt es nur die Liste
   function text() {
     const st = STATIONEN[gewaehlt - 1];
-    return drin ? 'Diese Lektion wird noch gebaut. Schau dir die Stelle schon einmal genau an.' : st.text;
+    if (!drin) return st.text;
+    return 'Diese Lektion wird noch gebaut.' + (karteDa() ? ' Schau dir die Stelle schon einmal genau an.' : '');
   }
   function vorlesen() { lesen.lies(`${STATIONEN[gewaehlt - 1].name}. ${text()}`, an => laut.classList.toggle('spricht', an)); }
 
   function leiste() {
     const st = STATIONEN[gewaehlt - 1];
     titel.textContent = `${st.nr}\u2002${st.name}`; aufgabe.textContent = text();
-    los.textContent = drin ? 'Zum Stadtplan' : 'Losfahren';
+    los.textContent = !drin ? 'Losfahren' : karteDa() ? 'Zum Stadtplan' : 'Zurück';
     los.href = st.fertig ? SIMULATOR : '#station-' + st.nr;
     worte.classList.remove('neu'); void worte.offsetWidth; worte.classList.add('neu');
     for (const b of liste.querySelectorAll('button')) {
@@ -40,9 +42,9 @@
   function tippen(nr) {
     beruehrt = true; lesen.entsperren(); lesen.still();
     if (drin) { drin = false; karte.heraus(); }
-    const gleich = nr === gewaehlt, karteDa = karte.el.clientWidth > 0;
+    const gleich = nr === gewaehlt;
     gewaehlt = nr; leiste();
-    if (!karteDa) { karte.hinstellen(nr); if (lesen.an) vorlesen(); return; }
+    if (!karteDa()) { karte.hinstellen(nr); if (lesen.an) vorlesen(); return; }
     if (gleich && karte.fuchs.stand === 'steht') { if (lesen.an) vorlesen(); return; }
     karte.fahreZu(nr);
   }
@@ -76,5 +78,6 @@
   if (!start) try { start = +localStorage.getItem('radlfuchs-station') || 0; } catch (e) { /* ohne Speicher */ }
   gewaehlt = start >= 1 && start <= STATIONEN.length ? start : 1;
   karte.hinstellen(gewaehlt); leiste(); worte.classList.remove('neu');
+  if (gewaehlt > 1 && !karteDa()) liste.children[gewaehlt - 1].scrollIntoView({ block: 'center' });
   window.radlfuchs = { karte, tippen }; // für die Prüfung
 })();

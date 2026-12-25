@@ -2,11 +2,11 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .start{--rand:max(56px,calc((100vw - 1068px)/2))}
 .zeichen{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .oben{position:sticky;top:0;z-index:10;min-height:64px;padding:0 var(--rand);display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff;border-bottom:1px solid var(--l)}
-.marke b{display:block;font:700 20px/1.2 Poppins,sans-serif;color:var(--p)}.marke small{display:block;font-size:13.5px;line-height:1.4;color:var(--m)}
+.marke{min-height:48px;display:flex;flex-direction:column;justify-content:center}.marke b{display:block;font:700 20px/1.2 Poppins,sans-serif;color:var(--p)}.marke small{display:block;font-size:13.5px;line-height:1.4;color:var(--m)}
 .oben nav{display:flex;gap:28px}.oben nav a{display:flex;gap:8px;align-items:center;min-height:48px;font-size:16px;color:var(--m)}.oben nav .haupt{color:var(--p);font-weight:700}
 
-.banner{position:relative;height:clamp(430px,39.8vw,720px);overflow:hidden;background:var(--hh)}
-.bild{position:absolute;right:0;top:62%;transform:translateY(-62%);width:max(100%,calc(430px*1927/816));aspect-ratio:1927/816}
+.banner{--bh:430px;position:relative;height:clamp(var(--bh),39.8vw,720px);overflow:hidden;background:var(--hh)}
+.bild{position:absolute;right:0;top:62%;transform:translateY(-62%);width:max(100%,calc(var(--bh)*1927/816));aspect-ratio:1927/816}
 .bild>img{width:100%;height:100%;animation:auftauchen .45s ease-out}
 @keyframes auftauchen{from{opacity:0}}
 .himmel{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(../bilder/banner-himmel.webp) 0 0/100% 100% no-repeat;mask:url(../bilder/banner-himmel.webp) 0 0/100% 100% no-repeat}
@@ -25,6 +25,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .themen{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:32px var(--rand) 0}
 .thema{display:grid;grid-template-columns:44.5% 1fr;min-height:198px;border-radius:14px;overflow:hidden;background:var(--hh)}
 .thema>img{width:100%;height:100%;object-fit:cover}
+@media(max-width:1130px){.thema{grid-template:auto 1fr/1fr}.thema>img{height:auto;aspect-ratio:1.42;object-position:50% 78%}.thema>div{padding:18px 22px 22px;align-self:start}}
 .thema>div{padding:14px 14px 14px 20px;align-self:center}
 .thema h2{font-size:23px;line-height:1.25;color:var(--p)}.thema p{font-size:17px;line-height:1.45;margin-top:8px}.thema .offen{font-size:15.5px;color:var(--m)}
 
@@ -60,15 +61,18 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 
 @media(max-width:1000px){
   .start{--rand:32px}
-  .banner{height:auto;background:#fff}.bild{position:relative;top:auto;transform:none;width:max(172%,760px);left:auto;right:auto;margin-left:calc(100% - max(172%,760px))}
-  .banner .text{width:auto;height:auto;margin:0;padding:28px var(--rand) 8px;display:block}
   .abschnitt{grid-template-columns:52px minmax(0,1fr);padding-top:64px}.rand{padding-right:14px}.inhalt{padding-left:26px}
 }
+@media(max-width:1000px) and (orientation:portrait){
+  .banner{height:auto;background:#fff}.bild{position:relative;top:auto;right:auto;transform:none;width:172%;margin-left:-72%}
+  .banner .text{width:auto;height:auto;margin:0;padding:28px var(--rand) 8px;display:block}
+}
+@media(max-height:499px) and (orientation:landscape){.banner{--bh:320px;height:320px}.banner h1{font-size:32px}.banner p{font-size:16px;margin:10px 0 16px}.banner .text{width:44vw}}
 @media(max-width:759px){
   .start{--rand:20px}body{font-size:18px}
-  .marke small{display:none}.oben nav{gap:4px}.oben nav a{padding:0 8px;font-size:15px}.oben nav a:not(.haupt) svg{display:none}
+  .marke small,.oben nav span{display:none}.oben nav{gap:4px}.oben nav a{padding:0 8px;font-size:15px}.oben nav a:not(.haupt) svg{display:none}
   .themen,.probe{grid-template-columns:1fr}
   .abschnitt{display:block}.rand{border:0;padding:0 0 8px}.rand .zeichen{margin:0}.inhalt{padding:0}.inhalt h2{font-size:28px}
   .mini{aspect-ratio:864/800;grid-template:minmax(0,1fr) auto/1fr;font-size:3cqw}.mliste{display:none}.mleiste{padding:.9em 1.2em}.mleiste .knopf{font-size:1.2em}
 }
-@media(max-width:419px){.oben nav a:not(.haupt){font-size:14px;padding:0 5px}.oben{gap:8px}.oben nav .haupt svg{display:none}}
+@media(max-width:419px){.oben nav a{padding:0 7px}.oben{gap:8px}.oben nav .haupt svg{display:none}}

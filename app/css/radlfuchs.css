@@ -91,6 +91,8 @@ img,svg{display:block}
   .liste{overflow:visible;padding:14px 20px 12px}.kopf{padding:0 8px 8px}.kopf i{width:48px}
   .liste ul{display:grid;grid-template-columns:repeat(3,1fr);max-height:none}.liste li button{border-radius:0}
 }
+/* niedriges Fenster, zum Beispiel iPad quer mit Safari-Leiste */
+@media(min-width:760px) and (min-aspect-ratio:1/1) and (max-height:760px){.liste{padding-top:10px;padding-bottom:6px}.kopf{padding-bottom:6px}.kopf i{width:50px}.leiste{min-height:92px}}
 /* Handy: Liste statt Karte */
 @media(max-width:759px),(max-height:499px){
   .plan{height:auto;min-height:100dvh;overflow:visible;display:flex;flex-direction:column}
@@ -99,4 +101,5 @@ img,svg{display:block}
   .leiste{position:sticky;bottom:0;flex-wrap:wrap;gap:10px 14px;padding:14px 20px max(14px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--l);z-index:5}
   .leiste .worte{flex:1 1 100%}.leiste h1{font-size:23px}.leiste .knopf{flex:1;padding:14px 20px}.leiste .laut{order:-1}.leiste .worte{order:-2}
 }
+@media(min-width:600px) and (max-height:499px){.liste ul{display:grid;grid-template-columns:1fr 1fr}.leiste{flex-wrap:nowrap;padding-top:10px}.leiste .worte{flex:1;order:0}.leiste .laut{order:0}.leiste .knopf{flex:none;padding:14px 32px}.leiste h1{font-size:20px}.leiste p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}@view-transition{navigation:none}}
