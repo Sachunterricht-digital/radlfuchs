@@ -12,6 +12,7 @@ let fuchs = null, station = 1, pause = 1, abfahrt = 0;
 const dt = 1 / 60, vorher = new Map();
 for (let i = 0; i < minuten * 3600; i++) {
   vk.schritt(dt); stadt.schritt();
+  if (i % 7200 >= 3600) stadt.vorfuehren(i % 14400 < 7200 ? 7 : 8); // jede zweite Minute eine Nahansicht
   if (!fuchs) {
     pause -= dt;
     if (pause <= 0) {

@@ -39,6 +39,7 @@ img,svg{display:block}
 .blink.l{left:calc(var(--b)*var(--k)/-2 - 1px)}.blink.r{left:calc(var(--b)*var(--k)/2 - 3.6*var(--k) + 1px)}
 .links>.blink.l,.rechts>.blink.r{animation:blinken .8s steps(1) infinite}
 @keyframes blinken{0%{opacity:1}50%{opacity:0}}
+.pfeile{width:1px;height:1px;overflow:visible}.pfeile path{fill:#11b4c8;stroke:#fff;stroke-width:calc(3.2*var(--k));stroke-linejoin:miter;paint-order:stroke}
 .spur{width:calc(3*var(--k));height:calc(3*var(--k));margin:calc(-1.5*var(--k));border-radius:50%;background:var(--h);opacity:0}
 .ente svg{position:absolute;width:calc(var(--g)*var(--k));height:calc(var(--g)*.75*var(--k));left:calc(var(--g)*var(--k)/-2);top:calc(var(--g)*.75*var(--k)/-2)}
 .mensch{z-index:1}.mensch img{position:absolute;width:calc(13*var(--k));height:calc(13*var(--k));left:calc(-6.5*var(--k));top:calc(-6.5*var(--k))}

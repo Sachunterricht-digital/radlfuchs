@@ -17,6 +17,8 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/stationen.js`:** Namen, Zeilen und Plätze der Stationen, einzige Stelle zum Ändern
   - **`js/verkehr.js`:** Verkehrsregeln ohne Zeichencode. **`js/karte.js`** zeichnet
   - **`js/menue.js`:** Adresse des Simulators für das Freie Feld, für eine Offline-Fassung auf einen Pfad im Ordner umstellen
+- **Richtungspfeile (25.12.2026):** türkis, höchstens 2,3 Sekunden, in `js/karte.js` (`PFEIL`). Nur beim Abbiegen und in der Nahansicht, wenn sich Wege kreuzen. Sie zeigen die Richtung, nie die Vorfahrt, und bei Rot erscheint keiner
+  - **Stationen 7 und 8:** In der Nahansicht kommt regelmäßig ein Auto und biegt ab, `abbieger` in `js/stationen.js`
 - **`werkzeuge/karte.py`:** zeichnet `app/bilder/stadtplan.svg`. Nie die SVG von Hand ändern
 - **`werkzeuge/verkehr-pruefen.js`:** nach jeder Änderung an `verkehr.js` laufen lassen, `node werkzeuge/verkehr-pruefen.js 30 1` (Minuten, Startzahl), mehrere Startzahlen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen

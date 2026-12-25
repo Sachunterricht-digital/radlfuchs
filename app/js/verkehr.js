@@ -56,6 +56,10 @@
     z.p.forEach((q, i) => { const e = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (e < d) { d = e; best = i; } });
     return z.s[best];
   }
+  function tempoBei(w, s) { // zwischen den Punkten gleitend, sonst bremst jeder in Stufen und es ruckelt
+    const i = index(w.s, s), t = Math.max(0, Math.min(1, (s - w.s[i]) / (w.s[i + 1] - w.s[i] || 1)));
+    return w.v[i] + (w.v[i + 1] - w.v[i]) * t;
+  }
   const weich = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 
   // ---------- Straßennetz (Mittellinien wie in werkzeuge/karte.py)
@@ -237,7 +241,7 @@
       const w = Math.abs(Math.atan2(a.dx * b.dy - a.dy * b.dx, a.dx * b.dx + a.dy * b.dy)) / 14;
       if (w > 0.004) v[i] = Math.min(typ.v, Math.sqrt(typ.quer / w) * (typName === 'fuchs' ? 1.15 : 1));
     }
-    for (let i = v.length - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * typ.b * 0.6 * (z.s[i + 1] - z.s[i])));
+    for (let i = v.length - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * typ.b * 0.45 * (z.s[i + 1] - z.s[i])));
     tore.sort((a, b) => a.s - b.s);
     for (const t of tore) t.linie = ausschnitt(z, t.s - 2, t.ende + 2);
     return Object.assign(z, { tore, zeichen, stuecke, v, typ });
@@ -321,14 +325,14 @@
     dazu(typName, wegObj, s = 0) {
       const typ = TYP[typName];
       const u = { typName, typ, weg: wegObj, s, v: 0, durch: new Set(), wartet: 0, versatz: [0, 0], ort: null, warteAn: null };
-      for (const t of wegObj.tore) if (t.s < s + typ.laenge / 2) u.durch.add(t);
+      for (const t of wegObj.tore) if (t.s < s + (t.art === 'engstelle' ? 0 : typ.laenge / 2)) u.durch.add(t); // Station 3 liegt direkt vor der Engstelle
       u.v = s > 0 ? Math.min(typ.v * 0.6, wegObj.v[index(wegObj.s, s)]) : 0;
       this.ortsbestimmung(u); this.alle.push(u);
       return u;
     }
     weg(u) { this.alle = this.alle.filter(x => x !== u); }
     ortsbestimmung(u) {
-      const h = Math.min(5, u.typ.laenge * 0.28), a = punktBei(u.weg, u.s + h), b = punktBei(u.weg, u.s - h), m = punktBei(u.weg, u.s);
+      const h = Math.min(7.5, u.typ.laenge * 0.32), a = punktBei(u.weg, u.s + h), b = punktBei(u.weg, u.s - h), m = punktBei(u.weg, u.s);
       let dx = a.x - b.x, dy = a.y - b.y; const l = Math.hypot(dx, dy);
       if (l < 0.5) { dx = m.dx; dy = m.dy; } else { dx /= l; dy /= l; }
       u.ort = { x: m.x + u.versatz[0], y: m.y + u.versatz[1], dx, dy };
@@ -343,7 +347,7 @@
         if (u === v) return true;
         const st = u.weg.stuecke.find(k => k.kante === 'k2-');
         if (!st) return true;
-        return u.s < st.s0 - 60 || u.ort.x < 408 || u.s > st.s1; // Gegenverkehr zuerst
+        return u.s < st.s0 - 60 - u.typ.v * 1.2 || u.ort.x < 376 || u.s > st.s1; // Gegenverkehr zuerst
       });
       if (t.art === 'einfaedeln') return this.alle.every(u => u.typ.rad || u.ort.x > 125 || u.ort.dy < 0.5 || u.ort.y < 185 || u.ort.y > 372); // Radwegende: erst die Fahrbahn frei lassen
       const k = KNOTEN[t.knoten], von = RICHTUNG[t.von];
@@ -398,7 +402,7 @@
       for (const u of this.alle) {
         if (u.haelt) { u.v = 0; continue; }
         const typ = u.typ, spitze = u.s + typ.laenge / 2;
-        let ziel = u.weg.v[index(u.weg.s, u.s)];
+        let ziel = tempoBei(u.weg, u.s);
         const brems = d => Math.sqrt(Math.max(0, 2 * typ.b * 0.62 * d));
         // Tore: Kreuzung, Zebrastreifen, Engstelle
         u.warteAn = null;
@@ -418,7 +422,8 @@
           const vx = w.ort.x - u.ort.x, vy = w.ort.y - u.ort.y;
           if (vx * vx + vy * vy > 130 * 130) continue;
           for (let d = 6; d < 100; d += 6) {
-            const q = punktBei(u.weg, u.s + d);
+            const q = punktBei(u.weg, u.s + d), rest = u.s + d - u.weg.laenge;
+            if (rest > 0) { q.x += q.dx * rest; q.y += q.dy * rest; } // auch hinter dem eigenen Ziel kann jemand stehen
             if (q.dx * w.ort.dx + q.dy * w.ort.dy < 0.35) continue;
             if (Math.hypot(q.x - w.ort.x, q.y - w.ort.y) < 12) {
               const luft = d - typ.laenge / 2 - w.typ.laenge / 2 - 9;
@@ -502,6 +507,22 @@
         if (!this.verkehr.platzFrei(q.x, q.y, 45)) return true;
         this.los(e.typ, e.tour); return false;
       });
+    }
+    // Nahansicht einer Abbiege-Station: Es kommt regelmäßig jemand vorbei und biegt dort ab
+    vorfuehren(nr) {
+      const a = global.RadlStationen[nr - 1].abbieger, vk = this.verkehr; let z = this.vorfuehrung;
+      if (!a) return;
+      if (!z || z.nr !== nr) z = this.vorfuehrung = { nr, ab: vk.zeit, u: null };
+      if (z.u) { // erst wenn der Letzte abgebogen und weg ist, kommt nach einer Pause der Nächste
+        if (vk.alle.includes(z.u) && z.u.s < z.u.weg.tore[0].ende + 90) return;
+        z.u = null; z.ab = vk.zeit + 2.5;
+      }
+      if (vk.zeit < z.ab || !vk.platzFrei(a[2], a[3], 45)) return;
+      const w = weg(a[1], a[0], naechste(RICHTUNG[a[1][0]], a[2], a[3])), ort = w.tore[0].knoten;
+      // Niemanden überraschen, der dort gerade einfährt
+      const belegt = u => u.weg.tore.some(t => (t.knoten === ort || t.art === 'engstelle' && ort === 'L') && u.s < t.ende + 20 && t.s - u.s < 200);
+      if (vk.alle.some(belegt)) return;
+      z.u = vk.dazu(a[0], w, 1); z.u.amZiel = u => vk.weg(u);
     }
   }
 
