@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Radlfuchs: Freies Feld</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4f3f8">
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="stylesheet" href="css/freies-feld.css">
+<link rel="icon" href="bilder/fuchs.webp">
+</head>
+<body class="feld">
+<aside class="auswahl" id="auswahl">
+  <a class="kopf" href="stadtplan.html#station-1" aria-label="Zum Stadtplan"><i></i><b>Radlfuchs</b></a>
+  <h1>Freies Feld</h1>
+  <div class="figurenwahl" id="figurenwahl"></div>
+  <section class="zeichenwahl" aria-label="Verkehrszeichen">
+    <button class="gruppenkopf" id="zurgruppe" type="button"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg><span id="gruppenname">Verkehrszeichen</span></button>
+    <div id="zeichenliste"></div>
+  </section>
+</aside>
+<main class="platz" id="platz" aria-label="Kreuzung"></main>
+<footer class="leiste feldleiste">
+  <button class="schalter" id="regeln" type="button" role="switch" aria-checked="true"><i></i><span>Verkehrsregeln <b id="regelwort">an</b></span></button>
+  <button class="knopf" id="alle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spielen" d="M6 3.5v17L20.5 12z"/><path class="halten" d="M5.5 4h4.6v16H5.5zM13.9 4h4.6v16h-4.6z"/></svg><span id="allewort">Alle losfahren</span></button>
+  <button class="still" id="zurueck" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4.5 10H15a5 5 0 0 1 0 10h-3"/></svg><span>Zurück zum Start</span></button>
+  <button class="still" id="leeren" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.2h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg><span id="leerenwort">Alles wegräumen</span></button>
+</footer>
+<script src="js/verkehr.js"></script>
+<script src="js/karte.js"></script>
+<script src="js/figuren.js"></script>
+<script src="js/platz.js"></script>
+<script src="js/freies-feld.js"></script>
+</body>
+</html>

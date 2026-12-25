@@ -38,6 +38,15 @@
     return e;
   }
 
+  // Umriss eines Richtungspfeils entlang eines Weges, von und bis in Karteneinheiten
+  function pfeilForm(weg, von, bis, k = 1, ox = 0, oy = 0) {
+    const hals = bis - Math.min(PFEIL.spitze, (bis - von) * 0.6), l = [], r = [];
+    const bei = (s, quer) => { const p = V.punktBei(weg, s), a = V.punktBei(weg, s - 3), b = V.punktBei(weg, s + 3), dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1; return `${((p.x - dy / n * quer) * k + ox).toFixed(1)} ${((p.y + dx / n * quer) * k + oy).toFixed(1)}`; };
+    const n = Math.max(2, Math.ceil((hals - von) / 2.5));
+    for (let i = 0; i <= n; i++) { const s = von + (hals - von) * i / n; l.push(bei(s, -PFEIL.schaft)); r.unshift(bei(s, PFEIL.schaft)); }
+    return `M${l.join('L')}L${bei(hals, -PFEIL.kopf)}L${bei(bis, 0)}L${bei(hals, PFEIL.kopf)}L${r.join('L')}Z`;
+  }
+
   class Karte {
     /* opt: ausschnitt [x,y,b,h], verkehr (true/false), stationen (Nummern oder false),
        verweis (nr => Adresse, dann sind die Nummern Links), beiWahl(nr), beiAnkunft(nr), pfad */
@@ -208,13 +217,10 @@
       const { k, ox, oy } = this.sicht, da = new Set();
       for (const u of this.verkehr.alle) {
         const st = this.pfeilStand(u); if (!st) continue;
-        const [deckung, von, bis] = st, hals = bis - Math.min(PFEIL.spitze, (bis - von) * 0.6), l = [], r = [];
-        const bei = (s, quer) => { const p = V.punktBei(u.weg, s), a = V.punktBei(u.weg, s - 3), b = V.punktBei(u.weg, s + 3), dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1; return `${((p.x - dy / n * quer) * k + ox).toFixed(1)} ${((p.y + dx / n * quer) * k + oy).toFixed(1)}`; };
-        const n = Math.max(2, Math.ceil((hals - von) / 2.5));
-        for (let i = 0; i <= n; i++) { const s = von + (hals - von) * i / n; l.push(bei(s, -PFEIL.schaft)); r.unshift(bei(s, PFEIL.schaft)); }
+        const [deckung, von, bis] = st;
         let e = this.pfeile.get(u);
         if (!e) { e = this.pfeilEbene.appendChild(document.createElementNS(SVG, 'path')); this.pfeile.set(u, e); }
-        e.setAttribute('d', `M${l.join('L')}L${bei(hals, -PFEIL.kopf)}L${bei(bis, 0)}L${bei(hals, PFEIL.kopf)}L${r.join('L')}Z`); e.style.opacity = deckung.toFixed(2);
+        e.setAttribute('d', pfeilForm(u.weg, von, bis, k, ox, oy)); e.style.opacity = deckung.toFixed(2);
         da.add(u);
       }
       for (const [u, e] of this.pfeile) if (!da.has(u)) { e.remove(); this.pfeile.delete(u); }
@@ -313,5 +319,5 @@
     }
     angekommen() { if (this.opt.beiAnkunft) this.opt.beiAnkunft(this.fuchs.station); }
   }
-  global.RadlKarte = { Karte, neu, ruhig };
+  global.RadlKarte = { Karte, neu, ruhig, FUCHS_OBEN, FARBEN, pfeilForm };
 })(window);
