@@ -60,7 +60,7 @@
     karte.zeichnen(); fragen();
   }
   function fragen() {
-    stand = 'frage'; schritt(2, 'Wer darf zuerst? Tippe auf den Fuchs oder auf das Auto.');
+    stand = 'frage'; schritt(2, 'Wer darf zuerst fahren? Tippe auf den Fuchs oder auf das Auto.');
     neu('span', 'nurvorlesen', ansage).textContent = ' Der Fuchs fährt von links nach rechts. Das Auto kommt von unten und fährt nach oben.';
     for (const [u, name] of [[fuchs, 'Der Fuchs darf zuerst'], [auto, 'Das Auto darf zuerst']]) {
       const b = neu('button', 'wahl', karte.oben); b.type = 'button'; b.setAttribute('aria-label', name);
