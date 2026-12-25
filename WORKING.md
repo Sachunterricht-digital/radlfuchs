@@ -14,13 +14,13 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **`images/`:** Fahrzeuge und Verkehrszeichen als SVG
 
 - **`app/`:** Vorschau der neuen Startseite (`index.html`) und des Menüs mit Stadtplan (`stadtplan.html`), Branch `vorschau-startseite-stadtplan`, noch nicht auf `main`
-  - **`js/stationen.js`:** Namen, Aufgabentexte und Plätze der Stationen, einzige Stelle zum Ändern
+  - **`js/stationen.js`:** Namen, Zeilen und Plätze der Stationen, einzige Stelle zum Ändern
   - **`js/verkehr.js`:** Verkehrsregeln ohne Zeichencode. **`js/karte.js`** zeichnet
   - **`js/menue.js`:** Adresse des Simulators für das Freie Feld, für eine Offline-Fassung auf einen Pfad im Ordner umstellen
 - **`werkzeuge/karte.py`:** zeichnet `app/bilder/stadtplan.svg`. Nie die SVG von Hand ändern
 - **`werkzeuge/verkehr-pruefen.js`:** nach jeder Änderung an `verkehr.js` laufen lassen, `node werkzeuge/verkehr-pruefen.js 30 1` (Minuten, Startzahl), mehrere Startzahlen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
-- **Lektionen 2 bis 13:** noch leer, „Losfahren“ zeigt die Stelle nah und sagt das ehrlich
+- **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
 ## Erstes Teilziel (entschieden 25.12.2026)
 
