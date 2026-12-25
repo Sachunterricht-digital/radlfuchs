@@ -10,13 +10,15 @@
   const klemm = t => Math.max(0, Math.min(1, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); };
 
   class Szene {
-    constructor(ziel, bilder) {
+    // opt.ampel === false: Wohnstraße ohne Ampeln und ohne Linien, hier gilt Rechts vor Links
+    constructor(ziel, bilder, opt = {}) {
+      this.mitAmpel = opt.ampel !== false;
       this.szene = new T.Scene(); this.t = 0; this.wolken = []; this.lampen = {}; this.fussLampen = [];
       this.saat = 7;
       const stufen = new T.DataTexture(new Uint8Array([178, 178, 178, 255, 226, 226, 226, 255, 255, 255, 255, 255]), 3, 1);
       stufen.minFilter = stufen.magFilter = T.NearestFilter; stufen.needsUpdate = true; this.stufen = stufen;
       this.fest = new T.Group(); this.szene.add(this.fest);
-      this.licht(); this.strasse(); this.ampeln(); this.kulisse(); this.schmelzen();
+      this.licht(); this.strasse(); if (this.mitAmpel) this.ampeln(); this.kulisse(); this.schmelzen();
       this.autoBauen(); this.fuchsBauen(bilder);
       this.kamera = new T.PerspectiveCamera(30, 1, 2, 700); this.kamera.rotation.order = 'YXZ';
       this.r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -85,6 +87,7 @@
         const kanten = []; for (let i = 1; i < rand.length; i++) kanten.push(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(rand[i - 1].x, 0.13, rand[i - 1].y), new T.Vector3(rand[i].x, 0.13, rand[i].y)), 1, 0.03, 5));
         s.add(new T.Mesh(T.mergeGeometries(kanten), new T.MeshBasicMaterial({ color: '#40525e' })));
       }
+      if (!this.mitAmpel) return;
       // Je Arm: Leitlinie, Haltlinie nur auf der zufahrenden Seite, Fußgängerfurt
       const linien = [];
       for (let d = 0; d < 4; d++) {
@@ -213,7 +216,7 @@
 
     // ---------- Ein Bild weiter. k ist die Kreuzung aus kreuzung.js
     zeigen(k, dt) {
-      this.ampelStand(k.ampel, k.fussgaenger);
+      if (this.mitAmpel) this.ampelStand(k.ampel, k.fussgaenger);
       const u = k.auto, a = this.autoWerte; this.auto.visible = !!u;
       if (u) {
         const v = u.v * METER, brems = dt > 0 ? (v - a.v) / dt : 0; if (dt > 0) a.v = v;
