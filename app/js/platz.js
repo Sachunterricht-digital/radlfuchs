@@ -5,7 +5,7 @@
   'use strict';
   const LANG = 520, RAND = 24;                 // Länge einer Straße, halbe Breite der Fahrbahn
   const HALT = { ampel: 49, schild: 39 };      // so weit vor der Mitte wartet die Fahrzeugspitze
-  const FURT = 31, ZEBRA = 101, ZEBRA_HALB = 13, NEBEN = 46, SPUR = { rad: 14.5, kfz: 12 }; // Übergänge, Mitte des Zebrastreifens, Abstand der Schilder von der Straßenmitte
+  const FURT = 31, ZEBRA = [96, 135], ZEBRA_HALB = 13, NEBEN = 46, SPUR = { rad: 14.5, kfz: 12 }; // Übergang an der Kreuzung, zwischen diesen Stellen liegt der Zebrastreifen, Abstand der Schilder von der Straßenmitte
   const PLAETZE = [48, 70, 92, 114, 136, 158]; // Plätze für Schilder am Straßenrand
   const ARME = ['nord', 'ost', 'sued', 'west'], HINAUS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   const REIN = ['nord-', 'ost-', 'sued-', 'west+'], RAUS = ['nord+', 'ost+', 'sued+', 'west-'];
@@ -44,8 +44,8 @@
       return best && best.typ;
     }
     rang(arm) { return VORFAHRT[this.schildAn(arm)] || 0; }
-    zebraAn(arm) { return this.dinge.some(d => d.typ === '350' && d.arm === arm); }
-    get mitVorfahrt() { return !!this.ampel || ARME.some((_, i) => this.schildAn(i)); }
+    zebraAn(arm) { const d = this.dinge.find(d => d.art === 'zebra' && d.arm === arm); return d ? d.r : 0; } // Abstand seiner Mitte von der Kreuzung
+    darf(typ) { return !this.dinge.some(d => d.art === (typ === 'ampel' ? 'zebra' : typ === 'zebra' || typ === '350' ? 'ampel' : '')); } // nie ein Fußgängerüberweg nahe einer Ampel (VwV-StVO zu § 26, Randnummer 5)
     farbe(arm) { return this.ampel ? this.verkehr.farbe(arm % 2) : null; }
     ampelStellen(arm, farbe) { // Die anderen Straßen richten sich danach: Nie haben beide Richtungen zugleich Grün
       if (!this.ampel) return;
@@ -62,8 +62,10 @@
 
     // ---------- Aufstellen
     neu(typ, x, y) {
-      const art = typ === 'ampel' ? 'ampel' : typ === 'fuss' ? 'fuss' : FAHRZEUGE[typ] ? 'fahrzeug' : 'schild';
-      if (art === 'ampel' && this.ampel) { const d = this.dinge.find(d => d.art === 'ampel'); this.bewegen(d, x, y); return d; } // eine Kreuzung, eine Ampelanlage
+      if (!this.darf(typ)) return null;
+      if (typ === '350') typ = 'zebra'; // Zeichen 350 steht nur am Zebrastreifen, also kommt er mit
+      const art = typ === 'ampel' || typ === 'zebra' ? typ : typ === 'fuss' ? 'fuss' : FAHRZEUGE[typ] ? 'fahrzeug' : 'schild';
+      const da = (art === 'ampel' || art === 'zebra') && this.dinge.find(d => d.art === art); if (da) { this.bewegen(da, x, y); return da; } // eine Ampelanlage, ein Zebrastreifen: Überwege liegen weit auseinander
       const d = { nr: ++this.nummer, typ, art, x, y, wx: x, wy: y, winkel: 0, gedreht: false, wunsch: 0, arm: -1, stand: 'steht' };
       this.dinge.push(d);
       if (art === 'ampel') { this.ampel = { auto: false, ziel: 0 }; this.umbauen(); this.verkehr.phase = 0; this.verkehr.phaseZeit = 0; }
@@ -74,24 +76,25 @@
     weg(d) {
       this.dinge = this.dinge.filter(x => x !== d);
       if (d.u) this.verkehr.weg(d.u);
-      if (d.art === 'ampel') { this.ampel = null; this.umbauen(); } else if (d.art === 'schild') this.nachziehen();
+      if (d.art === 'ampel') { this.ampel = null; this.umbauen(); } else if (d.art === 'schild' || d.art === 'zebra') this.nachziehen();
       this.beiAenderung();
     }
     leeren() { this.dinge = []; this.ampel = null; this.umbauen(); this.beiAenderung(); }
     bewegen(d, x, y) {
       d.wx = x; d.wy = y; // wohin es gezogen wurde, auch wenn es am Straßenrand einrastet
       this.einordnen(d);
-      if (d.art === 'schild' || d.art === 'ampel') this.nachziehen(d);
+      if (d.art === 'schild' || d.art === 'ampel' || d.art === 'zebra') this.nachziehen(d);
       this.beiAenderung();
     }
     drehen(d) {
-      if (d.stand === 'faehrt' || d.art === 'schild' || d.art === 'ampel') return;
+      if (d.stand === 'faehrt' || d.art !== 'fahrzeug' && d.art !== 'fuss') return;
       d.winkel = (d.winkel + (d.art === 'fuss' ? 90 : 45)) % 360; d.gedreht = true;
       this.einordnen(d); this.beiAenderung();
     }
     wuenschen(d, wunsch) { if (d.stand === 'faehrt') return; d.wunsch = wunsch; this.einordnen(d); this.beiAenderung(); }
     einordnen(d) {
       if (d.art === 'ampel') return this.ampelEinordnen(d);
+      if (d.art === 'zebra') return this.zebraEinordnen(d);
       if (d.art === 'schild') return this.schildEinordnen(d);
       if (d.art === 'fuss') return this.fussEinordnen(d);
       this.fahrzeugEinordnen(d);
@@ -108,17 +111,17 @@
       ARME.forEach((_, i) => { const p = this.ort(i, klemme(x * HINAUS[i][0] + y * HINAUS[i][1], 47, 160), NEBEN), q = Math.hypot(p.x - x, p.y - y); if (q < e) { e = q; best = i; } });
       return best;
     }
+    zebraEinordnen(d) { // gleitet auf der nächsten Straße entlang, auf beiden Seiten steht Zeichen 350
+      const { arm, laengs } = this.armBei(d.wx, d.wy); d.arm = arm; d.r = klemme(laengs, ...ZEBRA); Object.assign(d, this.ort(arm, d.r, 0));
+      d.schilder = [this.ort(arm, d.r + ZEBRA_HALB + 5, NEBEN), this.ort(arm, d.r - ZEBRA_HALB - 5, -NEBEN)];
+    }
     schildEinordnen(d) {
       const x = d.wx, y = d.wy; d.arm = -1; d.r = 0; d.x = x; d.y = y;
       const arm = this.armSuchen(x, y), laengs = x * HINAUS[arm][0] + y * HINAUS[arm][1], p = this.ort(arm, klemme(laengs, 47, 160), NEBEN);
-      const wichtig = d.typ in VORFAHRT || d.typ === '350'; // rasten weiter ein, denn sie wirken nur an ihrem Platz
+      const wichtig = d.typ in VORFAHRT; // rasten weiter ein, denn sie wirken nur an ihrem Platz
       if (Math.hypot(p.x - x, p.y - y) > (wichtig ? 95 : 26)) return;
       d.arm = arm;
-      if (d.typ === '350') {
-        if (this.dinge.some(e => e !== d && e.typ === '350' && e.arm === arm)) { d.arm = -1; return; }
-        d.r = ZEBRA + ZEBRA_HALB + 5; Object.assign(d, this.ort(arm, d.r, NEBEN)); d.zweites = this.ort(arm, ZEBRA - ZEBRA_HALB - 5, -NEBEN); return;
-      }
-      const belegt = r => this.ampel && r < 60 || this.dinge.some(e => e !== d && e.art === 'schild' && e.arm === arm && Math.abs(e.r - r) < 15);
+      const belegt = r => this.ampel && r < 60 || this.dinge.some(e => e !== d && e.arm === arm && (e.art === 'schild' && Math.abs(e.r - r) < 15 || e.art === 'zebra' && Math.abs(e.r + ZEBRA_HALB + 5 - r) < 19));
       const frei = PLAETZE.filter(r => !belegt(r)).sort((a, b) => Math.abs(a - laengs) - Math.abs(b - laengs));
       if (!frei.length) { d.arm = -1; return; }
       d.r = frei[0]; Object.assign(d, this.ort(arm, d.r, NEBEN));
@@ -164,21 +167,21 @@
     }
     halt(s, ende, offen) { return { art: 'halt', knoten: 'F', s, ende, get offen() { return offen(); } }; }
     zebraTor(w, arm, herein, typ) { // Zeichen 350: Fußgänger zuerst, und nie auf dem Überweg stehen bleiben (StVO § 26)
-      if (!this.zebraAn(arm) || this.ampel) return;
+      const mitte = this.zebraAn(arm); if (!mitte) return;
       const V = this.V, q = (herein ? 1 : -1) * (typ.rad ? SPUR.rad : SPUR.kfz), s = l => { const p = this.ort(arm, l, q); return V.naechste(w, p.x, p.y); };
-      const vor = ZEBRA + ZEBRA_HALB + 5, nach = ZEBRA - ZEBRA_HALB - 5, tor = this.halt(s(herein ? vor : nach), s(herein ? nach : vor),
+      const vor = mitte + ZEBRA_HALB + 5, nach = mitte - ZEBRA_HALB - 5, tor = this.halt(s(herein ? vor : nach), s(herein ? nach : vor),
         () => !this.wartetFuss(arm, 'zebra') && this.platzHinter(arm, herein, typ));
       tor.zebra = arm;
       if (w.laenge - tor.s < 20 || tor.s <= 0.5) return; // schon vorbei
       w.tore.push(tor); w.tore.sort((a, b) => a.s - b.s);
     }
     platzHinter(arm, herein, typ) {
-      const [hx, hy] = HINAUS[arm];
+      const [hx, hy] = HINAUS[arm], mitte = this.zebraAn(arm);
       return this.verkehr.alle.every(u => {
         const l = u.ort.x * hx + u.ort.y * hy, q = u.ort.x * hy - u.ort.y * hx, h = u.typ.laenge / 2;
         if (u.v > 20 || Math.abs(q) > RAND || (q > 0) !== herein) return true;
-        if (herein) return l + h > ZEBRA + ZEBRA_HALB + 5 && l > ZEBRA || l < HALT.schild || ZEBRA - ZEBRA_HALB - (l + h) > typ.laenge + 10;
-        return l < ZEBRA || l - h - (ZEBRA + ZEBRA_HALB) > typ.laenge + 10;
+        if (herein) return l + h > mitte + ZEBRA_HALB + 5 && l > mitte || l < HALT.schild || mitte - ZEBRA_HALB - (l + h) > typ.laenge + 10;
+        return l < mitte || l - h - (mitte + ZEBRA_HALB) > typ.laenge + 10;
       });
     }
     querfeldein(d, typName, typ) { // neben der Straße oder verkehrt herum: einfach geradeaus, wie schon immer
@@ -219,15 +222,15 @@
       let x = d.wx, y = d.wy; const ax = Math.abs(x), ay = Math.abs(y);
       if (!d.gedreht) d.winkel = ax < ay ? (x > 0 ? 270 : 90) : (y > 0 ? 0 : 180); // schaut zur nächsten Straße
       const senkrecht = d.winkel % 180 === 0, c = senkrecht ? x : y, arm = senkrecht ? (x > 0 ? 1 : 3) : (y > 0 ? 2 : 0);
-      let neu = c;
+      let neu = c; const zebra = this.zebraAn(arm);
       if (Math.abs(c) > RAND - 2 && Math.abs(c) < 52) neu = Math.sign(c) * FURT; // auf dem Gehweg und an der Kreuzung hinüber
-      else if (this.zebraAn(arm) && !this.ampel && Math.abs(Math.abs(c) - ZEBRA) < 32) neu = Math.sign(c) * ZEBRA;
+      else if (zebra && Math.abs(Math.abs(c) - zebra) < 32) neu = Math.sign(c) * zebra;
       if (senkrecht) x = neu; else y = neu;
       let auf = senkrecht ? y : x; const vor = senkrecht ? (d.winkel === 0 ? -1 : 1) : (d.winkel === 90 ? 1 : -1); // Bewegungsrichtung auf der Achse
       if (Math.abs(auf) > RAND && Math.abs(auf) < FUSS_RAND && auf * vor < 0 && Math.abs(neu) > RAND) { auf = Math.sign(auf) * FUSS_RAND; if (senkrecht) y = auf; else x = auf; } // nicht direkt am Bordstein
       Object.assign(d, { x, y, x0: x, y0: y, s: 0, dx: senkrecht ? 0 : vor, dy: senkrecht ? vor : 0, geht: false, quert: false, tor: null });
       if (auf * vor < -RAND && Math.abs(neu) > RAND) { // die Fahrbahn liegt noch vor ihm
-        const kreuz = Math.abs(Math.abs(neu) - FURT) < 7 ? 'furt' : Math.abs(Math.abs(neu) - ZEBRA) <= ZEBRA_HALB && this.zebraAn(arm) && !this.ampel ? 'zebra' : 'frei';
+        const kreuz = Math.abs(Math.abs(neu) - FURT) < 7 ? 'furt' : zebra && Math.abs(Math.abs(neu) - zebra) <= ZEBRA_HALB ? 'zebra' : 'frei';
         d.tor = { arm, art: kreuz, r: Math.abs(neu), rand: Math.max(0, -auf * vor - FUSS_RAND), drueben: -auf * vor + RAND + 4 };
       }
     }

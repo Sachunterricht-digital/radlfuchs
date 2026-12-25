@@ -11,8 +11,8 @@
 .teil .bild{height:clamp(48px,7.4vh,64px);display:grid;place-items:center;pointer-events:none}
 .teil .bild img,.teil .bild svg{height:100%;width:auto;max-width:100%}
 .teil[data-typ=fuchs] .bild svg,.teil[data-typ=rad] .bild svg,.teil[data-typ=fuchs] .bild img,.teil[data-typ=rad] .bild img{scale:1.22}
-.figurenwahl .teil:nth-child(7){grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:16px;padding-left:28px}
-.figurenwahl .teil:nth-child(7) .bild{height:54px}
+.teil[data-typ=zebra] .bild svg{height:auto;width:62px;box-sizing:content-box;padding:9px 0;background:#5a616b;border-radius:3px}
+.teil[aria-disabled=true]{opacity:.38;cursor:default}
 .zeichenwahl{flex:1;display:flex;flex-direction:column;padding:6px 12px 0}
 .gruppenkopf{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 8px;font:700 19px/1.2 Poppins,sans-serif;color:var(--p);text-align:left;pointer-events:none}
 .gruppenkopf svg{width:11px;height:20px;display:none;flex:none}
@@ -41,7 +41,7 @@
 .ding.gewaehlt{z-index:4}.ding.gezogen{z-index:9;cursor:grabbing}
 .ding.gleitet{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .ding.gewaehlt>.leib{filter:drop-shadow(0 0 0 var(--g)) drop-shadow(2.5px 0 0 var(--g)) drop-shadow(-2.5px 0 0 var(--g)) drop-shadow(0 2.5px 0 var(--g)) drop-shadow(0 -2.5px 0 var(--g))}
-.ding.schild{z-index:2}.ding.fahrzeug{z-index:1}.ding.fuss{z-index:2}
+.ding.zebra,.ding.zebra.gewaehlt{z-index:0}.ding.schild{z-index:2}.ding.fahrzeug{z-index:1}.ding.fuss{z-index:2}
 .ding.schatten{opacity:.16;pointer-events:none;z-index:0;transition:opacity .25s}.ding.schatten.verdeckt{opacity:0}
 .feld .blink{width:calc(3.4*var(--k));height:calc(3.4*var(--k));top:calc(-13.6*var(--k));z-index:1}
 .feld .transporter .blink{top:calc(-14.5*var(--k))}.feld .lkw .blink{top:calc(-22*var(--k))}
@@ -53,6 +53,8 @@
 .ampelkasten{fill:#1c2730;stroke:#fff;stroke-width:1.2}
 .ampelkasten~circle{fill:#47525b;transition:fill .12s}
 .rot-an{fill:#f0352b!important}.gelb-an{fill:#ffc414!important}.gruen-an{fill:#35c451!important}
+
+.platz>.hinweis{z-index:8;left:50%;top:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);background:#fff;border-radius:14px;padding:12px 18px;font-size:17px;text-align:center;animation:aufgehen .16s ease-out}
 
 /* ---------- Bedienung am gewählten Ding */
 .bedienung{z-index:8;background:#fff;border-radius:14px;padding:10px;width:max-content;max-width:calc(100% - 20px);animation:aufgehen .16s ease-out}
@@ -97,7 +99,7 @@
 .schalter b{font-weight:700;color:var(--p);display:inline-block;min-width:2.1em}
 @media(max-width:1240px){.feldleiste{padding-left:14px;padding-right:10px;gap:4px}.feldleiste .knopf{min-width:204px;font-size:18px;padding:12px 16px}.still{font-size:16px;padding:6px 6px;gap:8px}.schalter{font-size:16px;gap:10px;padding-right:4px}.still svg{width:25px;height:25px}}
 @media(max-width:1090px) and (min-width:760px) and (min-aspect-ratio:1/1){.still span{white-space:normal;text-align:left;line-height:1.15;max-width:86px}.schalter span{white-space:normal;line-height:1.2;max-width:130px}.feldleiste .knopf{min-width:188px}}
-@media(max-height:760px){.auswahl .kopf i{width:42px}.auswahl h1{padding:8px 14px}.figurenwahl{padding-top:4px}.teil{padding:3px 2px}.teil .bild{height:44px}.figurenwahl .teil:nth-child(7) .bild{height:42px}.gruppenkopf{min-height:36px}.gruppe{min-height:44px;font-size:16px}.feldleiste{min-height:78px}}
+@media(max-height:760px){.auswahl .kopf i{width:42px}.auswahl h1{padding:8px 14px}.figurenwahl{padding-top:4px}.teil{padding:3px 2px}.teil .bild{height:44px}.gruppenkopf{min-height:36px}.gruppe{min-height:44px;font-size:16px}.feldleiste{min-height:78px}}
 /* hochkant: Kreuzung oben, Auswahl darunter */
 @media(max-aspect-ratio:1/1){
   .feld{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"auswahl" "platz" "leiste"}
@@ -105,7 +107,6 @@
   .auswahl .kopf{padding:0 16px 8px}.auswahl .kopf i{width:44px}.auswahl h1{background:none;border:0;justify-self:end;padding:8px 20px}
   .figurenwahl,.zeichenwahl{grid-column:1/-1}
   .figurenwahl{display:flex;overflow-x:auto;padding:0 10px}.figurenwahl .teil{flex:1 0 84px;touch-action:pan-x}
-  .figurenwahl .teil:nth-child(7){flex-direction:column;justify-content:flex-end;gap:5px;padding-left:2px}
   .zeichenwahl{padding:0 10px 8px}.zeichenwahl:not(.offen) .gruppenkopf{display:none}
   #zeichenliste{display:grid;grid-template-columns:repeat(3,1fr);column-gap:14px}
   .offen #zeichenliste{display:flex;overflow-x:auto}.offen .teil{flex:1 0 112px;touch-action:pan-x}

@@ -77,7 +77,7 @@ for (const [name, bau, soll] of FAELLE) {
   if (farben.trim() !== 'rot/gruen rot/gelb rot/rot rotgelb/rot gruen/rot') melden('Ampel', 'Farben', farben);
 }
 { // Zebrastreifen: Das Auto wartet, bis der Fußgänger drüben ist
-  const p = new Platz({ zufall }), z = p.neu('350', 45, 100), a = auf(p, 'auto', SUED, 160), f = p.neu('fuss', 36, 104); p.alleLos(); let vorbei = false;
+  const p = new Platz({ zufall }), z = p.neu('350', 5, 101), a = auf(p, 'auto', SUED, 160), f = p.neu('fuss', 36, 104); p.alleLos(); let vorbei = false;
   if (z.arm !== SUED || !f.tor || f.tor.art !== 'zebra') melden('Zebrastreifen', 'nicht erkannt', f);
   lauf(p, 'Zebrastreifen', 60, () => { if (a.stand === 'faehrt' && a.y < 110 && f.s < f.tor.drueben - 6) vorbei = true; }); if (vorbei) melden('Zebrastreifen', 'Auto fährt zuerst');
 }
@@ -94,7 +94,8 @@ console.log(`${FAELLE.length + 4} feste Fälle, Fehler bisher ${fehler}`);
 function umbauen(p) {
   const was = zufall(), ampel = p.dinge.find(d => d.art === 'ampel'), schilder = p.dinge.filter(d => d.art === 'schild');
   if (ampel && was < 0.4) p.weg(ampel); else if (ampel) p.ampelAuto(true);
-  else if (was < 0.4) { p.neu('ampel', wahl([-45, 45]), wahl([-45, 45])); p.ampelAuto(true); }
+  else if (was < 0.4) { const z = p.dinge.find(d => d.art === 'zebra'); if (z) p.weg(z); p.neu('ampel', wahl([-45, 45]), wahl([-45, 45])); p.ampelAuto(true); }
+  else if (was < 0.55 && p.dinge.some(d => d.art === 'zebra')) { const o = p.ort(wahl([0, 1, 2, 3]), 90 + zufall() * 50, 0); p.bewegen(p.dinge.find(d => d.art === 'zebra'), o.x, o.y); }
   else if (was < 0.7 && schilder.length) p.weg(wahl(schilder));
   else { const o = p.ort(wahl([0, 1, 2, 3]), 60, 46); p.neu(wahl(['205', '206', '306']), o.x, o.y); }
 }
@@ -104,7 +105,8 @@ for (let n = 0; n < anzahl; n++) {
   if (art === 1) { const d = p.neu('ampel', wahl([-45, 45]), wahl([-45, 45])); p.ampelAuto(true); if (!d) melden('ampel'); }
   if (art === 2) { const h = wahl([0, 1]); for (const a of [0, 1, 2, 3]) schild(p, a % 2 === h ? wahl(['301', '306']) : wahl(['205', '206']), a, 50 + zufall() * 60); }
   if (art === 3) for (const a of [0, 1, 2, 3]) if (zufall() < 0.4) schild(p, wahl(['205', '206', '301', '306']), a, 50 + zufall() * 60);
-  if (zufall() < 0.4) { const o = p.ort(wahl([0, 1, 2, 3]), 110, 46); p.neu('350', o.x, o.y); }
+  if (zufall() < 0.5 && !p.ampel) { const o = p.ort(wahl([0, 1, 2, 3]), 90 + zufall() * 50, 0); p.neu('zebra', o.x, o.y); }
+  if (p.ampel && (p.neu('zebra', 0, 110) || p.zebraAn(SUED))) melden('Zebrastreifen neben der Ampel');
   for (const a of [0, 1, 2, 3]) { let r = 50 + zufall() * 40; while (r < 260 && zufall() < 0.6) { const typ = wahl(['auto', 'auto', 'fuchs', 'rad', 'transporter', 'lkw']); if (r > 50) r += 22; auf(p, typ, a, r, wahl([-1, 0, 0, 1])); r += 34 + zufall() * 50; } }
   for (let k = Math.floor(zufall() * 4); k > 0; k--) { const a = wahl([0, 1, 2, 3]), o = p.ort(a, 28 + zufall() * 130, wahl([-33, 33])), d = p.neu('fuss', o.x, o.y); while (zufall() < 0.4) p.drehen(d); }
   // Wer beim Aufstellen übereinandersteht, zählt nicht

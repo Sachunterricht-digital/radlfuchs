@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   const { neu, ruhig, FARBEN, pfeilForm } = window.RadlKarte, { BILD, ZEICHNUNG } = window.RadlFiguren, P = window.RadlPlatz;
-  const { Platz, HINAUS, RAND, FURT, ZEBRA, ZEBRA_HALB, NEBEN } = P;
+  const { Platz, RAND, ZEBRA_HALB, NEBEN } = P;
   const $ = id => document.getElementById(id), KERN = [370, 322], WELT = 520, SVG = 'http://www.w3.org/2000/svg';
-  const FIGUREN = [['fuchs', 'Radlfuchs'], ['rad', 'Radfahrer'], ['auto', 'Auto'], ['transporter', 'Transporter'], ['lkw', 'Lkw'], ['fuss', 'Fußgänger'], ['ampel', 'Ampel']];
+  const FIGUREN = [['fuchs', 'Radlfuchs'], ['rad', 'Radfahrer'], ['auto', 'Auto'], ['transporter', 'Transporter'], ['lkw', 'Lkw'], ['fuss', 'Fußgänger'], ['ampel', 'Ampel'], ['zebra', 'Zebrastreifen']];
   // Namen nach der StVO, kurz gefasst. Reihenfolge und Gruppen wie im bisherigen Übungsplatz
   const GRUPPEN = [
     ['Vorfahrt', [['206', 'Stoppschild'], ['205', 'Vorfahrt gewähren'], ['306', 'Vorfahrtstraße'], ['301', 'Vorfahrt']]],
@@ -21,6 +21,9 @@
     links: '<path d="M9 5 4 10l5 5M4.5 10H14q5 0 5 5v5"/>', gerade: '<path d="M12 21V4M6 9.5 12 3.5l6 6"/>', rechts: '<path d="M15 5l5 5-5 5M19.5 10H10q-5 0-5 5v5"/>',
     los: '<path class="voll" d="M7 4.5v15L19 12z"/>', drehen: '<path d="M19.5 12a7.5 7.5 0 1 1-2.5-5.6M19.5 3v5h-5"/>', weg: '<path d="M4 7h16M9.5 7V4h5v3M6 7l1 13h10l1-13"/>', zurueck: '<path d="M9 5 4 10l5 5M4.5 10H15a5 5 0 0 1 0 10h-3"/>', haken: '<path d="M4 12.5 9.5 18 20 6.5"/>'
   };
+  // Zeichen 293: Balken und Lücken gleich breit, 0,5 m
+  const BALKEN = [0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${(-RAND + 1.7 + i * 6.86).toFixed(2)}" y="${-ZEBRA_HALB}" width="3.43" height="${2 * ZEBRA_HALB}"/>`).join('');
+  const ZEBRASTREIFEN = `<svg viewBox="${-RAND} ${-ZEBRA_HALB} ${2 * RAND} ${2 * ZEBRA_HALB}" aria-hidden="true"><g fill="#fff">${BALKEN}</g></svg>`;
   const zeichen = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${PFAD[n]}</svg>`;
   const AMPEL = '<svg viewBox="-6 -12.5 12 25" aria-hidden="true"><rect class="ampelkasten" x="-5" y="-11.5" width="10" height="23" rx="2.8"/><circle cy="-7" r="3"/><circle r="3"/><circle cy="7" r="3"/></svg>';
 
@@ -34,6 +37,7 @@
   // ---------- Aussehen
   function masse(typ) {
     if (typ === 'ampel') return [12, 25];
+    if (typ === 'zebra') return [2 * RAND, 2 * ZEBRA_HALB];
     if (typ === 'fuchs' || typ === 'rad') return [23.5, 28.2];
     if (typ === 'fuss') return [15, 15];
     if (BILD[typ]) return [BILD[typ][1], BILD[typ][2]];
@@ -42,6 +46,7 @@
   }
   function leib(typ) {
     if (typ === 'ampel') return AMPEL;
+    if (typ === 'zebra') return ZEBRASTREIFEN;
     if (ZEICHNUNG[typ]) return ZEICHNUNG[typ]();
     if (BILD[typ]) return `<img src="bilder/${BILD[typ][0]}" alt="" draggable="false">`;
     if (typ.includes('+')) { // Schild mit Zusatzzeichen darunter
@@ -63,7 +68,7 @@
     const b = neu('button', 'teil', eltern, `<span class="bild">${leib(typ)}</span><span>${name}</span>`); b.type = 'button'; b.dataset.typ = typ;
     if (typ === 'ampel') lichter(b, 'rot');
     b.addEventListener('pointerdown', e => zugAusAuswahl(e, typ, b));
-    b.addEventListener('click', () => { if (b.gezogen) { b.gezogen = false; return; } nehmen(inHand && inHand.b === b ? null : { typ, b }); });
+    b.addEventListener('click', () => { if (b.gezogen) { b.gezogen = false; return; } if (!platz.darf(typ)) { if (!hinweis) hinweisen(NIE_NAH); return; } nehmen(inHand && inHand.b === b ? null : { typ, b }); });
     b.addEventListener('dragstart', e => e.preventDefault());
     return b;
   }
@@ -81,11 +86,19 @@
     inHand = x; if (x) { x.b.classList.add('inhand'); waehlen(null); }
   }
 
+  const NIE_NAH = 'Zebrastreifen und Ampel stehen nie nah beieinander';
+  let hinweis = null;
+  function hinweisen(satz) {
+    if (hinweis) hinweis.remove(); const h = hinweis = neu('p', 'hinweis', feld); h.textContent = satz; h.setAttribute('role', 'status');
+    setTimeout(() => { h.remove(); if (hinweis === h) hinweis = null; }, 3500);
+  }
+
   // ---------- Ziehen
   const zuWelt = (x, y) => { const r = feld.getBoundingClientRect(); return [(x - r.left - sicht.ox) / sicht.k, (y - r.top - sicht.oy) / sicht.k]; };
   const imFeld = (x, y) => { const r = feld.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
   function zugAusAuswahl(e, typ, b) {
     if (e.button || zug) return;
+    if (!platz.darf(typ)) { hinweisen(NIE_NAH); return; }
     b.gezogen = false;
     zug = { id: e.pointerId, typ, x: e.clientX, y: e.clientY, neu: true, los: false, b, hoch: e.pointerType === 'mouse' ? 0 : 34 };
   }
@@ -138,7 +151,7 @@
   }
   feld.addEventListener('pointerdown', e => {
     if (e.button || e.target.closest('.bedienung,.griff') && !inHand) return;
-    if (inHand) { const t = inHand.typ, d = platz.neu(t, ...zuWelt(e.clientX, e.clientY)); nehmen(null); if (d.art !== 'schild') waehlen(d); e.preventDefault(); return; }
+    if (inHand) { const t = inHand.typ, d = platz.neu(t, ...zuWelt(e.clientX, e.clientY)); nehmen(null); if (d && d.art !== 'schild') waehlen(d); e.preventDefault(); return; }
     waehlen(null);
   });
   feld.addEventListener('contextmenu', e => e.preventDefault());
@@ -171,7 +184,7 @@
     if (!d) return;
     const b = bedienung = neu('div', 'bedienung', feld); b.stand = stand; b.nr = d.nr; if (!frisch) b.style.animation = 'none';
     b.setAttribute('role', 'group'); b.setAttribute('aria-label', NAME[d.typ]);
-    if (d.art === 'schild') neu('h2', '', b).textContent = NAME[d.typ];
+    if (d.art === 'schild' || d.art === 'zebra') neu('h2', '', b).textContent = NAME[d.typ];
     if (d.art === 'fahrzeug' && d.seite === 'rein' && d.stand === 'steht') {
       const r = neu('div', 'reihe', b); [['links', 'Links', -1], ['gerade', 'Geradeaus', 0], ['rechts', 'Rechts', 1]].forEach(([z, w, n]) => knopf(r, z, w, () => platz.wuenschen(d, n), d.wunsch === n));
     }
@@ -182,7 +195,7 @@
       knopf(neu('div', 'reihe', b), 'weg', 'Löschen', () => { platz.weg(d); waehlen(null); }).className = 'zeile';
     } else {
       const r = neu('div', 'reihe', b), geht = d.art === 'fuss';
-      if (d.art !== 'schild') {
+      if (d.art !== 'schild' && d.art !== 'zebra') {
         if (d.stand === 'steht') { knopf(r, 'los', geht ? 'Losgehen' : 'Losfahren', () => { pause = false; platz.los(d); waehlen(null); }); knopf(r, 'drehen', 'Drehen', () => platz.drehen(d)); }
         else knopf(r, 'zurueck', 'Zurück', () => { einzelnZurueck(d); waehlen(null); });
       }
@@ -224,7 +237,7 @@
     b = { el: koerper(d.typ, `ding ${d.art} ${d.art === 'fahrzeug' ? d.typ : ''}`, feld), mehr: [] }; griff(b.el, d, NAME[d.typ], d.art === 'ampel' ? 0 : undefined);
     if (d.art === 'ampel') for (const i of [1, 2, 3]) { const e = koerper('ampel', 'ding ampel schild', feld); griff(e, d, 'Ampel', i); b.mehr.push(e); }
     if (d.art === 'ampel') b.el.classList.add('schild');
-    if (d.typ === '350') { const e = koerper('350', 'ding schild', feld); griff(e, d, NAME[350]); b.mehr.push(e); }
+    if (d.art === 'zebra') for (const i of [0, 1]) { const e = koerper('350', 'ding schild', feld); griff(e, d, NAME[350]); b.mehr.push(e); }
     bilder.set(d, b); return b;
   }
   function winkelVon(d) { return d.u ? Math.atan2(d.u.ort.dy, d.u.ort.dx) * 180 / Math.PI + 90 : d.winkel || 0; }
@@ -243,7 +256,7 @@
       const rollt = !pause && d.stand === 'faehrt' && (d.art === 'fuss' ? d.geht : d.u && d.u.v > 4);
       if (b.rollt !== rollt) { b.rollt = rollt; e.classList.toggle('rollt', !!rollt); }
       if (d.art === 'ampel') [e, ...b.mehr].forEach((x, i) => { const arm = (d.arm + i) % 4; if (i || !d.zieht) { const p = platz.ort(arm, 47, NEBEN); setze(x, p.x, p.y); } lichter(x, platz.farbe(arm)); x.classList.toggle('gewaehlt', d === gewaehlt && tippArm(d) === arm); });
-      if (d.typ === '350') { b.mehr[0].hidden = d.arm < 0; if (d.arm >= 0) setze(b.mehr[0], d.zweites.x, d.zweites.y); b.mehr[0].classList.toggle('gewaehlt', d === gewaehlt); }
+      if (d.art === 'zebra') { setze(e, d.x, d.y, d.arm % 2 ? 90 : 0); b.mehr.forEach((x, i) => setze(x, d.schilder[i].x, d.schilder[i].y)); }
       // Während der Fahrt bleibt am Start ein blasses Bild stehen
       const weg = d.stand !== 'steht' && d.start;
       if (weg && !b.schatten) { b.schatten = koerper(d.typ, `ding ${d.art} schatten`, null); feld.insertBefore(b.schatten, linien.nextSibling); }
@@ -256,17 +269,12 @@
     const s = [], p = (arm, l, q) => { const o = platz.ort(arm, l, q); return `${o.x} ${o.y}`; };
     const strich = (arm, l0, q0, l1, q1, breite, muster = '') => s.push(`<path class="strich" d="M${p(arm, l0, q0)}L${p(arm, l1, q1)}" stroke="#fff" stroke-width="${breite}" ${muster && `stroke-dasharray="${muster}"`}/>`);
     for (const arm of [0, 1, 2, 3]) {
-      const schild = platz.schildAn(arm), zebra = platz.zebraAn(arm) && !platz.ampel;
-      if (platz.mitVorfahrt) { // Leitlinie
-        const ab = platz.ampel ? 47 : 42;
-        if (zebra) { strich(arm, ab, 0, ZEBRA - ZEBRA_HALB - 6, 0, 2.2, '13 9'); strich(arm, ZEBRA + ZEBRA_HALB + 6, 0, WELT, 0, 2.2, '13 9'); } else strich(arm, ab, 0, WELT, 0, 2.2, '13 9');
-      }
-      if (platz.ampel) {
-        strich(arm, 45, 0, 45, RAND - 1, 4.5); // Haltlinie, Zeichen 294
-        for (const l of [FURT - 5, FURT + 5]) strich(arm, l, -RAND + 1, l, RAND - 1, 1.8, '4 3'); // Fußgängerfurt
-      } else if (schild === '206') strich(arm, 35, 0, 35, RAND - 1, 4.5);
+      const schild = platz.schildAn(arm), zebra = platz.zebraAn(arm), ab = platz.ampel ? 47 : 40;
+      // Leitlinie, Zeichen 340: teilt die Fahrbahn auf allen Straßen, in der Kreuzung ist sie unterbrochen
+      if (zebra) { strich(arm, ab, 0, zebra - ZEBRA_HALB - 5, 0, 2.2, '13 9'); strich(arm, zebra + ZEBRA_HALB + 5, 0, WELT, 0, 2.2, '13 9'); } else strich(arm, ab, 0, WELT, 0, 2.2, '13 9');
+      if (platz.ampel) strich(arm, 45, 0, 45, RAND - 1, 4.5); // Haltlinie, Zeichen 294
+      else if (schild === '206') strich(arm, 35, 0, 35, RAND - 1, 4.5);
       else if (schild === '205') strich(arm, 35, 1.5, 35, RAND - 1, 3.8, '4.8 2.6'); // Wartelinie, Zeichen 341
-      if (zebra) for (let i = 0; i < 6; i++) { const q = -RAND + 4 + i * 8; strich(arm, ZEBRA - ZEBRA_HALB, q, ZEBRA + ZEBRA_HALB, q, 4.2); } // Zeichen 293
     }
     const neuer = s.join(''); if (striche.stand !== neuer) { striche.stand = neuer; striche.innerHTML = neuer; }
   }
@@ -290,6 +298,7 @@
     alle.disabled = !faehrt && !da; alle.style.opacity = alle.disabled ? 0.45 : '';
     $('zurueck').disabled = !platz.dinge.some(d => d.stand !== 'steht');
     $('leeren').disabled = !platz.dinge.length && !geraeumt; $('leerenwort').textContent = geraeumt && !platz.dinge.length ? 'Zurückholen' : 'Alles wegräumen';
+    for (const b of document.querySelectorAll('.teil')) if (['ampel', 'zebra', '350'].includes(b.dataset.typ)) b.setAttribute('aria-disabled', !platz.darf(b.dataset.typ));
     $('regeln').setAttribute('aria-checked', platz.regeln); $('regelwort').textContent = platz.regeln ? 'an' : 'aus';
   }
   function zeichnen() { dingeZeichnen(); linienZeichnen(); pfeileZeichnen(); bedienungBauen(); leisteZeichnen(); }
@@ -307,7 +316,7 @@
   function sichern() { return { regeln: platz.regeln, auto: !!platz.ampel && platz.ampel.auto, dinge: platz.dinge.map(d => [d.typ, Math.round(d.wx), Math.round(d.wy), d.winkel, d.gedreht, d.wunsch]) }; }
   function laden(s) {
     platz.leeren(); platz.regeln = s.regeln !== false;
-    for (const [typ, x, y, winkel, gedreht, wunsch] of s.dinge) { if (!NAME[typ]) continue; const d = platz.neu(typ, x, y); if (gedreht) { d.gedreht = true; d.winkel = winkel; } d.wunsch = wunsch || 0; platz.einordnen(d); }
+    for (const [typ, x, y, winkel, gedreht, wunsch] of s.dinge) { if (!NAME[typ]) continue; const d = platz.neu(typ, x, y); if (!d) continue; if (gedreht) { d.gedreht = true; d.winkel = winkel; } d.wunsch = wunsch || 0; platz.einordnen(d); }
     if (s.auto) platz.ampelAuto(true); schmutzig = true;
   }
   function merken() { try { sessionStorage.setItem('radlfuchs-feld', JSON.stringify(sichern())); } catch (e) { /* ohne Speicher */ } }

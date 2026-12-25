@@ -90,11 +90,15 @@ Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 
 | Stoppschild | ganz anhalten, dann Vorfahrt gewähren |
 | Vorfahrt gewähren | warten, halten nur, wenn jemand kommt |
 | Vorfahrtstraße, Vorfahrt | fährt zuerst |
-| Fußgängerüberweg | Fußgänger zuerst, niemand bleibt darauf stehen |
+| Zebrastreifen | Fußgänger zuerst, niemand bleibt darauf stehen |
 | Abbiegen | Fußgänger auf der Straße, in die man abbiegt, gehen zuerst |
 | Regeln aus | alle fahren einfach los |
 
 - **Ampel:** Eine hinstellen, die anderen drei stellen sich passend dazu auf. Nie haben beide Richtungen zugleich Grün
+- **Zebrastreifen:** lässt sich auf jede Straße legen und verschieben, Zeichen 350 kommt auf beiden Seiten mit. Es gibt nur einen, Überwege liegen weit auseinander
+- **Nie zusammen:** Ampel und Zebrastreifen schließen sich aus (VwV-StVO zu § 26, Randnummer 5)
+- **Mittellinie:** auf allen Straßen (Zeichen 340). In Tempo-30-Zonen ist sie nicht erlaubt (StVO § 45 Absatz 1c), dort müsste sie weg
+- **An der Ampel:** nur die Haltlinie, keine Fußgängerfurten (Thomas, 25.12.2026)
 - **Übrige Schilder:** stehen nur da, sie ändern das Fahren nicht
 
 ## Leitideen (besprochen 25.12.2026, noch nicht im Einzelnen entschieden)
