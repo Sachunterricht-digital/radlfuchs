@@ -1,5 +1,6 @@
 /* Die 13 Stationen: Name, Platz der Nummer (x, y), Platz des Fuchses
    (steht bei fx, fy; blick -1 = zeigt nach links) und Haltepunkt auf der Straße.
+   abbieger: wer in der Nahansicht vorbeikommt und abbiegt: [Fahrzeug, Weg, x, y des Starts außerhalb des Bildes].
    nah: eigener Ausschnitt [x, y, Breite, Höhe] für die Nahansicht, sonst wird er berechnet.
    text: neutrale Zeile zum Thema. Die Inhalte der Übungen sind noch nicht bestimmt, hier nichts vorwegnehmen. */
 (function (global) {
@@ -11,8 +12,8 @@
     { nr: 4, name: 'Rechts vor Links', text: 'Kreuzungen ohne Schilder', x: 360, y: 552, fx: 405, fy: 572, blick: -1, halt: [['k2-', 372, 590], ['k2+', 353, 590]] },
     { nr: 5, name: 'Straßenschilder', text: 'Diese Schilder sind wichtig', x: 292, y: 436, fx: 225, fy: 480, blick: 1, halt: [['m2+', 282, 395], ['m2-', 284, 395]] },
     { nr: 6, name: 'Ampel und Polizei', text: 'Diese Zeichen gelten', x: 652, y: 438, fx: 699, fy: 486, blick: -1, halt: [['ost1-', 662, 395], ['ost1+', 662, 395]] },
-    { nr: 7, name: 'Rechts abbiegen', text: 'Richtig nach rechts', x: 626, y: 592, fx: 671, fy: 640, blick: -1, halt: [['lss-', 590, 640], ['lss+', 590, 632]] },
-    { nr: 8, name: 'Links abbiegen', text: 'Richtig nach links', x: 110, y: 434, fx: 156, fy: 479, blick: -1, halt: [['west+', 62, 395], ['west-', 66, 395]] },
+    { nr: 7, name: 'Rechts abbiegen', text: 'Richtig nach rechts', x: 626, y: 592, fx: 671, fy: 640, blick: -1, halt: [['lss-', 590, 640], ['lss+', 590, 632]], abbieger: ['auto', ['sl+', 'k2-', 'kw+'], 590, 452], nah: [470, 486, 290, 236] },
+    { nr: 8, name: 'Links abbiegen', text: 'Richtig nach links', x: 110, y: 434, fx: 156, fy: 479, blick: -1, halt: [['m1+', 152, 395], ['m1-', 156, 395]], abbieger: ['auto', ['west+', 'rad+', 'oben+'], -120, 395], nah: [-20, 288, 300, 236] },
     { nr: 9, name: 'Fußgänger', text: 'Rücksicht nehmen', x: 440, y: 434, fx: 486, fy: 484, blick: -1, halt: [['m3-', 482, 395], ['m3+', 480, 395]] },
     { nr: 10, name: 'Kreisverkehr', text: 'Hinein und hinaus', x: 590, y: 122, fx: 694, fy: 88, blick: -1, halt: [['oben-', 690, 122], ['oben+', 684, 122]] },
     { nr: 11, name: 'Radwege', text: 'Schilder und Regeln', x: 87, y: 99, fx: 42, fy: 146, blick: 1, halt: [['rad-', 122, 160]], nah: [0, 20, 540, 300] },
