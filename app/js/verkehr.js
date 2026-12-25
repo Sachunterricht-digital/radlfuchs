@@ -6,7 +6,9 @@
   'use strict';
 
   /* bauen(netz) liefert die Regeln für ein Straßennetz. Ohne Angabe ist es der Stadtplan,
-     andere Szenen geben KANTEN, KNOTEN, ENDEN, NEBEN, NORDSUED und TYP mit (siehe kreuzung.js). */
+     andere Szenen geben KANTEN, KNOTEN, ENDEN, NEBEN, NORDSUED, SPUR und TYP mit (siehe kreuzung.js).
+     Stellt jemand die Schilder selbst auf (siehe platz.js), haben die Knoten der Art 'schild' statt haupt
+     rang(kante): 1 Vorfahrt, 0 kein Schild, -1 Vorfahrt gewähren oder Halt, und stopp(kante): true beim Stoppschild. */
   function bauen(netz = {}) {
 
   // ---------- Punktlisten
@@ -138,9 +140,10 @@
     lkw: { laenge: 45, breite: 18, v: 54, a: 32, b: 85, quer: 40 }
   };
   for (const t in netz.TYP) TYP[t] = Object.assign({}, TYP[t], netz.TYP[t]);
+  const SPUR = netz.SPUR || { rad: 13, kfz: 10 }; // seitlicher Abstand von der Straßenmitte auf Hauptstraßen
   function spur(k, typ, wende, ohneBaustelle) {
     const neben = NEBEN.has(k.kante), ende = k.laenge - k.trimB;
-    const grund = k.kante === 'feld' ? 0 : typ.rad ? (neben ? 9 : 13) : (neben ? 7.6 : 10);
+    const grund = k.kante === 'feld' ? 0 : typ.rad ? (neben ? 9 : SPUR.rad) : (neben ? 7.6 : SPUR.kfz);
     return d => {
       const q = punktBei(k, d);
       let o = grund;
@@ -227,7 +230,8 @@
       }
       if (!nach) return;
       const m = RICHTUNG[nach], o2 = spur(m, typ, 0), a = versetzt(k, d1, o(d1)), b = versetzt(m, m.trimA, o2(m.trimA));
-      const sTor = laenge, tor = { knoten: k.nach, art: KNOTEN[k.nach].art, von: id, nach, wende, s: sTor };
+      const sTor = laenge - (KNOTEN[k.nach].vorlauf || 0), tor = { // vorlauf: so weit vor dem Bogen liegt die Haltlinie
+        knoten: k.nach, art: KNOTEN[k.nach].art, von: id, nach, wende, s: sTor };
       if (tor.art === 'kreis') {
         const [ein, rund, aus] = kreisweg(a, b, typ);
         dazu(ein); dazu(rund); const sAus = laenge; dazu(aus);
@@ -306,6 +310,8 @@
       this.zeit = 0; this.alle = []; this.fuss = null; this.fussPause = opt.fussPause || 5;
       this.zufall = opt.zufall || Math.random; this.mitFuss = opt.fuss !== false;
       this.phase = opt.phase || 0; this.phaseZeit = 0; this.dauer = opt.dauer || [7.5, 1.4, 1, 0.9];
+      this.regeln = true;      // false: alle fahren ohne Rücksicht auf Verkehr, Schilder und Ampel
+      this.hindernisse = [];   // was sonst im Weg sein kann, zum Beispiel Fußgänger auf der Fahrbahn: { ort, typ: { laenge, breite } }
     }
     // Ampel: Gruppe 0 = Nord-Süd, Gruppe 1 = West-Ost
     farbe(gruppe) {
@@ -337,7 +343,8 @@
     }
     weg(u) { this.alle = this.alle.filter(x => x !== u); }
     ortsbestimmung(u) {
-      const h = Math.min(7.5, u.typ.laenge * 0.32), a = punktBei(u.weg, u.s + h), b = punktBei(u.weg, u.s - h), m = punktBei(u.weg, u.s);
+      const h = u.typ.achse || Math.min(7.5, u.typ.laenge * 0.32), a = punktBei(u.weg, u.s + h), b = punktBei(u.weg, u.s - h), m = punktBei(u.weg, u.s);
+      if (u.typ.achse && u.s > h && u.s < u.weg.laenge - h) { m.x = (a.x + b.x) / 2; m.y = (a.y + b.y) / 2; } // beide Achsen fahren auf der Spur, so schwenkt ein langes Fahrzeug nicht aus
       let dx = a.x - b.x, dy = a.y - b.y; const l = Math.hypot(dx, dy);
       if (l < 0.5) { dx = m.dx; dy = m.dy; } else { dx /= l; dy /= l; }
       u.ort = { x: m.x + u.versatz[0], y: m.y + u.versatz[1], dx, dy };
@@ -357,12 +364,14 @@
       if (t.art === 'einfaedeln') return this.alle.every(u => u.typ.rad || u.ort.x > 125 || u.ort.dy < 0.5 || u.ort.y < 185 || u.ort.y > 372); // Radwegende: erst die Fahrbahn frei lassen
       const k = KNOTEN[t.knoten], von = RICHTUNG[t.von];
       if (t.art === 'ampel' && this.farbe(this.ampelGruppe(von.kante)) !== 'gruen') return false;
+      if (t.art === 'schild' && k.stopp && k.stopp(von.kante) && v.gestoppt !== t) return false; // Zeichen 206: erst ganz anhalten
       const he = kurs(von, true);
       for (const u of this.alle) {
         if (u === v) continue;
         // Ausfahrt verstopft: nicht in die Kreuzung einfahren
         const aus = punktBei(v.weg, t.ende + v.typ.laenge / 2);
         if (u.v < 6 && Math.hypot(u.ort.x - aus.x, u.ort.y - aus.y) < 16 && u.ort.dx * aus.dx + u.ort.dy * aus.dy > 0.5) return false;
+        if (u.steht) continue; // abgestellt, will gar nicht fahren
         const ut = u.weg.tore.find(x => x.knoten === t.knoten && u.s - u.typ.laenge / 2 < x.ende + 3);
         if (!ut) continue;
         const drin = u.durch.has(ut);
@@ -378,7 +387,7 @@
           continue;
         }
         if (ut.von === t.von) { // hintereinander, meist regelt das der Abstand
-          if (drin && u.s > ut.s && ut.nach !== t.nach && u.s - u.typ.laenge / 2 < ut.s + 30) return false;
+          if (drin && u.s > ut.s && ut.nach !== t.nach && u.s - u.typ.laenge / 2 < ut.s + (k.raeumen || 30)) return false;
           continue;
         }
         if (!konflikt(t, ut)) continue;
@@ -390,8 +399,9 @@
         const linksGegen = t.wende < 0 && entgegen && ut.wende >= 0;
         let vorrang = false;
         if (t.art === 'schild') {
-          const uh = k.haupt.includes(RICHTUNG[ut.von].kante), vh = k.haupt.includes(von.kante);
-          vorrang = uh && !vh || uh === vh && linksGegen;
+          const rang = k.rang || (kante => k.haupt.includes(kante) ? 1 : 0), ru = rang(RICHTUNG[ut.von].kante), rv = rang(von.kante);
+          vorrang = ru > rv || ru === rv && (linksGegen || !!k.rang && kreuz < -0.5); // gleicher Rang: rechts vor links
+          if (vorrang && k.rang && ru === rv && v.wartet > 6 && u.wartet > 3) vorrang = false; // alle warten: verständigen
         } else if (t.art === 'ampel') {
           vorrang = linksGegen && this.farbe(this.ampelGruppe(RICHTUNG[ut.von].kante)) === 'gruen';
         } else if (t.art === 'rvl') {
@@ -402,28 +412,40 @@
       }
       return true;
     }
+    // Freie Strecke vor der Fahrzeugspitze, bis w im Weg ist
+    luftBis(u, w) {
+      if (Math.hypot(w.ort.x - u.ort.x, w.ort.y - u.ort.y) > 110 + w.typ.laenge / 2) return Infinity;
+      const rand = u.typ.breite / 2 + 1, l = w.typ.laenge / 2 + rand, b = w.typ.breite / 2 + rand;
+      for (let d = u.typ.laenge / 2 - rand; d < 110; d += 2) {
+        const q = punktBei(u.weg, u.s + d), rest = u.s + d - u.weg.laenge;
+        if (rest > 0) { q.x += q.dx * rest; q.y += q.dy * rest; }
+        const x = q.x - w.ort.x, y = q.y - w.ort.y;
+        if (Math.abs(x * w.ort.dx + y * w.ort.dy) < l && Math.abs(-x * w.ort.dy + y * w.ort.dx) < b) return Math.max(0, d + rand - u.typ.laenge / 2 - 4);
+      }
+      return Infinity;
+    }
     schritt(dt) {
       this.zeit += dt; this.ampelSchritt(dt); this.fussSchritt(dt);
       for (const u of this.alle) {
-        if (u.haelt) { u.v = 0; continue; }
+        if (u.haelt || u.steht) { u.v = 0; continue; }
         const typ = u.typ, spitze = u.s + typ.laenge / 2;
         let ziel = tempoBei(u.weg, u.s);
         const brems = d => Math.sqrt(Math.max(0, 2 * typ.b * 0.62 * d));
         // Tore: Kreuzung, Zebrastreifen, Engstelle
-        u.warteAn = null;
-        for (const t of u.weg.tore) {
+        u.warteAn = null; let zurLinie = Infinity;
+        if (this.regeln) for (const t of u.weg.tore) {
           if (u.durch.has(t)) continue;
           const d = t.s - spitze, bremsweg = u.v * u.v / (2 * typ.b * 0.62);
           if (d > bremsweg + 60) break;
           if (this.frei(u, t)) {
             if (d <= bremsweg + 5) u.durch.add(t);
             else { ziel = Math.min(ziel, brems(d) + 14); }
-          } else { ziel = Math.min(ziel, brems(d - 1)); if (d < 26) u.warteAn = t; }
+          } else { ziel = Math.min(ziel, brems(d - 1)); if (d < 26) { u.warteAn = t; zurLinie = d; } }
           break;
         }
         // Abstand zum Vordermann
-        for (const w of this.alle) {
-          if (w === u) continue;
+        if (this.regeln) for (const w of this.alle) {
+          if (w === u || w.steht || w.quer || u.quer) continue;
           const vx = w.ort.x - u.ort.x, vy = w.ort.y - u.ort.y;
           if (vx * vx + vy * vy > 130 * 130) continue;
           for (let d = 6; d < 100; d += 6) {
@@ -437,11 +459,17 @@
             }
           }
         }
+        // Was quer steht oder ohne Fahrbahn fährt, dazu Fußgänger: zählt mit seiner ganzen Fläche
+        if (this.regeln) {
+          for (const w of this.alle) if (w !== u && (w.steht || w.quer || u.quer)) ziel = Math.min(ziel, brems(this.luftBis(u, w)));
+          for (const w of this.hindernisse) ziel = Math.min(ziel, brems(this.luftBis(u, w)));
+        }
         if (u.s > u.weg.laenge - 40 && u.anhalten) ziel = Math.min(ziel, brems(u.weg.laenge - u.s) + 4);
         u.v += Math.max(-typ.b * 1.4 * dt, Math.min(typ.a * dt, ziel - u.v));
         if (u.v < 0) u.v = 0;
         if (ziel < 1 && u.v < 3) u.v = 0;
         u.wartet = u.v < 3 ? u.wartet + dt : 0;
+        if (u.v === 0 && zurLinie < 3 && u.wartet > 1) u.gestoppt = u.warteAn;
         u.s += u.v * dt;
         const ab = Math.exp(-dt * 6); u.versatz[0] *= ab; u.versatz[1] *= ab;
         this.ortsbestimmung(u);
