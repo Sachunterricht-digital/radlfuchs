@@ -35,7 +35,7 @@
   </div>
   <div class="text">
     <h1>Erst üben,<br>dann losradeln</h1>
-    <p>Mit dem Radlfuchs übst du, wie du sicher mit dem Fahrrad durch den Verkehr kommst. Such dir auf dem Stadtplan eine Station aus und fahr los.</p>
+    <p>Mit dem Radlfuchs übst du, wie du sicher mit dem Fahrrad durch den Verkehr kommst.</p>
     <a class="knopf" href="stadtplan.html">Zum Stadtplan</a>
   </div>
 </section>
@@ -48,18 +48,12 @@
 <section class="abschnitt" id="so">
   <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 4h16L12 17zM12 17v4"/></svg></div>
   <div class="inhalt probe">
-    <div class="schritte">
-      <h2>So geht’s</h2>
-      <ol id="schritte">
-        <li class="jetzt"><b>1</b><div><h3>Station antippen</h3><p>Der Fuchs fährt hin und liest dir die Aufgabe vor.</p></div></li>
-        <li><b>2</b><div><h3>Ansehen und entscheiden</h3><p>Wer darf zuerst fahren? Schau genau, dann wählst du.</p></div></li>
-        <li><b>3</b><div><h3>Regel merken</h3><p>Schau dir an, wer fährt und wer wartet. So merkst du dir die Regel.</p></div></li>
-      </ol>
+    <div class="frage">
+      <h2>Wer darf zuerst fahren?</h2>
+      <p id="ansage" aria-live="polite">Tippe auf die 4 und probiere es aus.</p>
+      <button id="nochmal" type="button" hidden>Noch einmal</button>
     </div>
-    <div class="szene">
-      <div id="szene"></div>
-      <div class="ansage"><p id="ansage" aria-live="polite">Probier es aus: Tippe auf die 4.</p><button id="nochmal" type="button" hidden>Noch einmal</button></div>
-    </div>
+    <div class="szene"><div id="szene"></div></div>
   </div>
 </section>
 
@@ -67,7 +61,6 @@
   <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg></div>
   <div class="inhalt breit">
     <h2>Der Stadtplan</h2>
-    <p>Zwölf Stationen vom ersten Losfahren bis zur Fahrt durch die ganze Stadt, dazu das Freie Feld zum Ausprobieren.</p>
     <div class="vorschau"><div class="mini">
       <div class="mliste"><a class="mkopf" href="stadtplan.html"><i></i><b>Radlfuchs</b></a><ul id="mliste"></ul></div>
       <div id="minikarte"></div>
@@ -78,12 +71,12 @@
 
 <section class="abschnitt" id="eltern">
   <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg></div>
-  <div class="inhalt"><h2>Für Eltern</h2><p>Der Radlfuchs begleitet die Radfahrausbildung in der 4. Klasse. Ihr Kind kann jede Lektion zu Hause wiederholen. Das Üben auf dem echten Fahrrad ersetzt die App nicht: Fahren Sie bekannte Wege am besten gemeinsam ab.</p></div>
+  <div class="inhalt"><h2>Für Eltern</h2><p>Der Radlfuchs begleitet die Radfahrausbildung in der 4. Klasse. Das Üben auf dem echten Fahrrad ersetzt er nicht.</p></div>
 </section>
 
 <section class="abschnitt" id="lehrkraefte">
   <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M3 20V10l9-6 9 6v10zM10 20v-5h4v5M12 9v2"/></svg></div>
-  <div class="inhalt"><h2>Für Lehrkräfte</h2><p>Zwölf kurze Lektionen vom ersten Losfahren bis zur Fahrt durch die ganze Stadt, dazu das verkehrssichere Fahrrad und kleine Übungen, zum Beispiel zu Verkehrsschildern. Auf dem freien Feld stellen Sie eigene Verkehrssituationen nach, am iPad oder groß an der Tafel.</p></div>
+  <div class="inhalt"><h2>Für Lehrkräfte</h2><p>Auf dem Freien Feld stellen Sie eigene Verkehrssituationen nach, am iPad oder groß an der Tafel.</p></div>
 </section>
 </main>
 
