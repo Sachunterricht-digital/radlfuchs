@@ -16,7 +16,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **`app/`:** Vorschau der neuen Startseite (`index.html`) und des Menüs mit Stadtplan (`stadtplan.html`), Branch `vorschau-startseite-stadtplan`, noch nicht auf `main`
   - **`js/stationen.js`:** Namen, Zeilen und Plätze der Stationen, einzige Stelle zum Ändern
   - **`js/verkehr.js`:** Verkehrsregeln ohne Zeichencode. **`js/karte.js`** zeichnet
-  - **`js/menue.js`:** Adresse des Simulators für das Freie Feld, für eine Offline-Fassung auf einen Pfad im Ordner umstellen
+  - **`js/menue.js`:** Station 1 öffnet `freies-feld.html`
 - **Richtungspfeile (25.12.2026):** türkis, höchstens 2,3 Sekunden, in `js/karte.js` (`PFEIL`). Nur beim Abbiegen und in der Nahansicht, wenn sich Wege kreuzen. Sie zeigen die Richtung, nie die Vorfahrt, und bei Rot erscheint keiner
   - **Stationen 7 und 8:** In der Nahansicht kommt regelmäßig ein Auto und biegt ab, `abbieger` in `js/stationen.js`
 - **`werkzeuge/karte.py`:** zeichnet `app/bilder/stadtplan.svg`. Nie die SVG von Hand ändern
@@ -31,6 +31,11 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/rechts-vor-links.js`:** die drei Fälle und wohin der Fuchs schaut. **`js/rvl-seite.js`:** Auswahl der Fälle und Texte
   - **`js/rvl-hinweise.js`:** Haltepunkte, Fragen und Hinweistexte. **`js/hinweise.js`:** hält das Bild an und zeigt das Feld, für jede Szene nutzbar
   - **`werkzeuge/rechts-vor-links-pruefen.js`:** vergleicht mit der Tabelle, nach jeder Änderung an `verkehr.js` mitlaufen lassen
+- **`app/freies-feld.html`:** Station 1 in neuer Fassung, Branch `uebungsplatz-freies-feld`, Vorschau. Der Simulator auf `main` bleibt, bis Thomas freigibt
+  - **Vier Straßen:** Kreuzung, Einmündung, Kreisverkehr, gerade Straße, von Thomas ausgewählt am 25.12.2026. `SZENEN` in `js/platz.js` legt fest, was es wo gibt, `STRASSEN` in `js/freies-feld.js` Bodenbild und Name
+  - **`js/platz.js`:** Schilder, Ampel, Fußgänger und Fahrzeuge, die Fahrregeln kommen aus `verkehr.js`. **`js/freies-feld.js`:** Zeichnen und Bedienen, **`js/figuren.js`:** Figuren von oben
+  - **`werkzeuge/platz.py`:** zeichnet die Kreuzung `app/bilder/platz.svg`, **`werkzeuge/platz-szenen.py`** die drei anderen Straßen
+  - **`werkzeuge/platz-pruefen.js`:** feste Fälle nach der Tabelle unten, dann alle vier Straßen zufällig besetzt, mit Umbauten während der Fahrt. Dazu 7.800 Aufstellungen aus dem Stand: Wer Vorfahrt hat, wird nicht gebremst. Nach jeder Änderung an `platz.js` oder `verkehr.js`: `node werkzeuge/platz-pruefen.js 600 1` (Anzahl, Startzahl, dahinter wahlweise eine Straße), mehrere Startzahlen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
@@ -77,6 +82,32 @@ Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 
 | Wer darf zuerst? (Frage) | das Auto | der Fuchs | muss nicht warten |
 | Noch ein Blick | nach dem Warten | wartet das Auto wirklich? | |
 
+### Regeln im Freien Feld (gebaut 25.12.2026, Vorschau)
+
+| Was steht da | Was passiert |
+|---|---|
+| nichts | rechts vor links, wer links abbiegt, wartet auf den Gegenverkehr |
+| Ampel | gilt vor den Schildern, Halten an der Haltlinie, bei Gelb halten, wenn es noch sicher geht |
+| Stoppschild | ganz anhalten, dann Vorfahrt gewähren |
+| Vorfahrt gewähren | warten, halten nur, wenn jemand kommt |
+| Vorfahrtstraße, Vorfahrt | fährt zuerst |
+| Zebrastreifen | Fußgänger zuerst, niemand bleibt darauf stehen |
+| Abbiegen | Fußgänger auf der Straße, in die man abbiegt, gehen zuerst |
+| Kreisverkehr | wer im Kreis fährt, hat Vorfahrt, Fußgänger gehen in zwei Abschnitten über die Insel |
+| Parkendes Auto | Gegenverkehr zuerst, dann mit Abstand vorbei (StVO § 6) |
+| Alle warten bei rechts vor links | nach 6 Sekunden fährt eines zuerst, dazu ein Hinweis auf die Verständigung (StVO § 11 Absatz 3) |
+| Regeln aus | alle fahren einfach los |
+
+- **Ampel:** Eine hinstellen, die anderen drei stellen sich passend dazu auf. Nie haben beide Richtungen zugleich Grün
+- **Zebrastreifen:** lässt sich auf jede Straße legen und verschieben, Zeichen 350 kommt auf beiden Seiten mit. Es gibt nur einen, Überwege liegen weit auseinander
+- **Nie zusammen:** Ampel und Zebrastreifen schließen sich aus (VwV-StVO zu § 26, Randnummer 5)
+- **Mittellinie:** auf allen Straßen (Zeichen 340). In Tempo-30-Zonen ist sie nicht erlaubt (StVO § 45 Absatz 1c), dort müsste sie weg
+- **An der Ampel:** nur die Haltlinie, keine Fußgängerfurten (Thomas, 25.12.2026)
+- **Schilder:** nur die vier Vorfahrtszeichen, sie wirken alle. Sie gehören zusammen, die anderen Straßen bekommen das passende Schild dazu (VwV-StVO zu den Zeichen 205, 206, 301, 306). Schilder ohne Wirkung sind aus der Auswahl
+- **Vor dem Zebrastreifen:** Mittellinie 30 m durchgezogen (R-FGÜ 2001, Abschnitt 3.1). Deshalb nie zusammen mit dem parkenden Auto
+- **Kreisverkehr:** 26 m Durchmesser, Zebrastreifen 5 m abgesetzt. Keine Wartelinien (Thomas, 25.12.2026), sie sind freiwillig
+- **Fahrzeuge** rasten immer auf ihrer Fahrspur ein, umgedreht stehen sie auf der anderen Seite
+
 ## Leitideen (besprochen 25.12.2026, noch nicht im Einzelnen entschieden)
 
 - **Baukasten:** Landschaft, Fahrrad und Fuchs bleiben gleich, nur die Verkehrssituation wechselt. Wer fährt und wer wartet, muss exakt stimmen
@@ -91,4 +122,3 @@ Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 
 ## Offene Fäden
 
 - Fortschritt bis zur Prüfung und Prüfungsfragen am Ende jeder Lektion: ja oder nein
-- Weitere Hintergründe für den Übungsplatz, Bewegung der Fahrzeuge

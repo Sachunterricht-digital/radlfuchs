@@ -1,0 +1,143 @@
+/* Freies Feld: links die Auswahl, rechts die Kreuzung, unten die Leiste. Farben und Schrift aus radlfuchs.css */
+.feld{height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template:minmax(0,1fr) auto/clamp(272px,25.2vw,330px) minmax(0,1fr);grid-template-areas:"auswahl platz" "auswahl leiste";user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.auswahl{grid-area:auswahl;background:var(--hh);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:clamp(8px,1.9vh,18px) 0 10px;padding-left:env(safe-area-inset-left)}
+.auswahl .kopf{padding:0 20px clamp(6px,1.4vh,14px)}
+.auswahl .kopf i{width:clamp(44px,7vh,62px)}
+.auswahl h1{flex:none;background:#fff;border-left:6px solid var(--g);color:var(--p);font-size:20px;padding:11px 14px}
+.figurenwahl{flex:none;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 12px 4px;gap:2px}
+.teil{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;min-height:48px;padding:6px 2px 5px;border-radius:10px;font-size:15px;line-height:1.2;text-align:center;touch-action:pan-y;cursor:grab;transition:background .15s}
+.teil:active{background:#d3eaf2}
+.teil.inhand{background:#fff;box-shadow:inset 0 0 0 3px var(--g)}
+.teil .bild{height:clamp(48px,7.4vh,64px);display:grid;place-items:center;pointer-events:none}
+.teil .bild img,.teil .bild svg{height:100%;width:auto;max-width:100%}
+.teil[data-typ=fuchs] .bild svg,.teil[data-typ=rad] .bild svg,.teil[data-typ=fuchs] .bild img,.teil[data-typ=rad] .bild img{scale:1.22}
+.teil[data-typ=zebra] .bild svg{height:auto;width:62px;box-sizing:content-box;padding:9px 0;background:#5a616b;border-radius:3px}
+.teil[aria-disabled=true]{opacity:.38;cursor:default}
+.wechseln{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:50px;margin:0 12px;padding:0 14px 0 8px;font-size:17px;font-weight:600;color:var(--p);text-align:left;border-bottom:1px solid #c3dfe9;transition:background .15s}
+.wechseln:active{background:#d3eaf2}
+.wechseln svg{width:9px;height:16px;flex:none}
+.wechseln path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.teil[data-typ=parkt] .bild img,.ding.parkt .leib img{filter:hue-rotate(155deg) saturate(.55)}
+.zeichenwahl{flex:none;margin:6px 12px 0;padding-top:8px;border-top:1px solid #c3dfe9}
+.zeichenwahl[hidden]{display:none}
+.zeichenwahl h2{font:700 17px/1.2 Poppins,sans-serif;color:var(--p);padding:4px 8px 2px}
+#zeichenliste{display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+#zeichenliste .teil .bild{height:clamp(42px,6.4vh,54px)}
+#zeichenliste .teil{justify-content:flex-start}
+#zeichenliste .bild img{height:auto;max-height:clamp(42px,6.4vh,54px)}
+
+/* ---------- Straße auswählen */
+.strassen{position:fixed;inset:0;z-index:20;background:var(--hh);display:grid;grid-template:auto minmax(0,1fr)/auto 1fr;align-items:center;gap:14px 26px;padding:max(16px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) 26px max(28px,env(safe-area-inset-left))}
+.strassen[hidden]{display:none}
+.strassen .kopf{padding:0}
+.strassen h1{font-size:26px;line-height:1.1;color:var(--p)}
+.strassenliste{grid-column:1/-1;height:100%;min-height:0;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:18px 22px}
+.strassenliste button{display:grid;grid-template-rows:minmax(0,1fr) auto;background:#fff;border-radius:14px;overflow:hidden;text-align:left;transition:scale .15s}
+.strassenliste button:active{scale:.985}
+.strassenliste img{width:100%;height:100%;object-fit:cover}
+.strassenliste b{font:700 19px/1.2 Poppins,sans-serif;color:var(--p);padding:12px 16px}
+
+/* ---------- Kreuzung */
+.platz{grid-area:platz;position:relative;overflow:hidden;background:#a9d86a;touch-action:none;contain:strict}
+.platz>*{position:absolute;left:0;top:0}
+.platz .boden{transform-origin:0 0;max-width:none;pointer-events:none}
+.linien{width:100%;height:100%;pointer-events:none;overflow:visible}
+.linien .strich{transition:opacity .3s}
+.linien .weg{fill:#11b4c8;stroke:#fff;stroke-width:3.2;paint-order:stroke;stroke-linejoin:miter}
+.ding{width:0;height:0;will-change:transform;cursor:grab}
+.ding>.leib{position:absolute;width:calc(var(--b)*var(--k));height:calc(var(--h)*var(--k));left:calc(var(--b)*var(--k)/-2);top:calc(var(--h)*var(--k)/-2);pointer-events:none}
+.ding .leib>img,.ding .leib>svg{width:100%;height:100%;overflow:visible}
+.ding .griff{position:absolute;--g1:max(48px,calc(var(--b)*var(--k) + 8px));--g2:max(48px,calc(var(--h)*var(--k) + 8px));width:var(--g1);height:var(--g2);left:calc(var(--g1)/-2);top:calc(var(--g2)/-2);cursor:inherit;touch-action:none;border-radius:12px}
+.ding.gewaehlt{z-index:4}.ding.gezogen{z-index:9;cursor:grabbing}
+.ding.gleitet{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.ding.gewaehlt>.leib{filter:drop-shadow(0 0 0 var(--g)) drop-shadow(2.5px 0 0 var(--g)) drop-shadow(-2.5px 0 0 var(--g)) drop-shadow(0 2.5px 0 var(--g)) drop-shadow(0 -2.5px 0 var(--g))}
+.ding.fest{pointer-events:none}.ding.zebra,.ding.zebra.gewaehlt{z-index:0}.ding.schild{z-index:2}.ding.fahrzeug{z-index:1}.ding.fuss{z-index:2}
+.ding.schatten{opacity:.16;pointer-events:none;z-index:0;transition:opacity .25s}.ding.schatten.verdeckt{opacity:0}
+.feld .blink{width:calc(3.4*var(--k));height:calc(3.4*var(--k));top:calc(-13.6*var(--k));z-index:1}
+.feld .transporter .blink{top:calc(-14.5*var(--k))}.feld .lkw .blink{top:calc(-22*var(--k))}
+.feld .blink.l{left:calc(-8.6*var(--k))}.feld .blink.r{left:calc(5.2*var(--k))}
+.ding .arm.l,.ding .arm.r{transition:transform .25s cubic-bezier(.3,.8,.4,1)}
+.ding.rollt .fuss.l,.ding.rollt .hand.r{animation:schritt .5s ease-in-out infinite alternate}
+.ding.rollt .fuss.r,.ding.rollt .hand.l{animation:schritt .5s ease-in-out infinite alternate-reverse}
+@keyframes schritt{from{transform:translateY(-2.4px)}to{transform:translateY(2.6px)}}
+.ampelkasten{fill:#1c2730;stroke:#fff;stroke-width:1.2}
+.ampelkasten~circle{fill:#47525b;transition:fill .12s}
+.rot-an{fill:#f0352b!important}.gelb-an{fill:#ffc414!important}.gruen-an{fill:#35c451!important}
+
+.platz>.hinweis{z-index:8;left:50%;top:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);background:#fff;border-radius:14px;padding:12px 18px;font-size:17px;text-align:center;animation:aufgehen .16s ease-out}
+
+/* ---------- Bedienung am gewählten Ding */
+.bedienung{z-index:8;background:#fff;border-radius:14px;padding:10px;width:max-content;max-width:calc(100% - 20px);animation:aufgehen .16s ease-out}
+@keyframes aufgehen{from{opacity:0;scale:.96}}
+.bedienung[data-spitze]::after{content:"";position:absolute;top:calc(var(--spitze) - 12px);width:13px;height:24px;background:#fff}
+.bedienung[data-spitze=links]::after{right:100%;margin-right:-1px;clip-path:polygon(100% 0,0 50%,100% 100%)}
+.bedienung[data-spitze=rechts]::after{left:100%;margin-left:-1px;clip-path:polygon(0 0,100% 50%,0 100%)}
+.bedienung h2{font-size:17px;color:var(--p);padding:4px 8px 8px;max-width:270px}
+.bedienung .reihe{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(88px,1fr);gap:4px}
+.bedienung .reihe+.reihe{border-top:1px solid var(--l);margin-top:8px;padding-top:8px}
+.bedienung button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:66px;padding:6px 8px;border-radius:10px;font-size:15px;line-height:1.2;transition:background .15s}
+.bedienung button:active{background:var(--hh)}
+.bedienung button[aria-pressed=true]{background:var(--g)}
+.bedienung button svg{width:32px;height:32px;color:var(--p)}
+.bedienung button img{width:34px;height:34px;object-fit:contain}
+.bedienung svg path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bedienung svg .voll{fill:currentColor}
+.bedienung .licht{width:30px;height:30px;border-radius:50%;border:2px solid var(--tinte)}
+.bedienung .zeile{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;min-height:50px;font-size:16px}
+.bedienung .zeile[aria-pressed]{background:none}.bedienung .zeile:active{background:var(--hh)}
+.kasten{width:26px;height:26px;flex:none;border-radius:6px;border:2.5px solid var(--p);display:grid;place-items:center}
+[aria-pressed=true]>.kasten{background:var(--p)}.kasten svg{opacity:0}[aria-pressed=true]>.kasten svg{opacity:1;color:#fff;width:18px;height:18px}
+.papierkorb{z-index:7;left:auto;top:auto;right:18px;bottom:18px;width:84px;height:84px;border-radius:50%;background:#fff;color:var(--p);display:grid;place-items:center;pointer-events:none;transition:transform .15s,background .15s,color .15s}
+.papierkorb svg{width:38px;height:38px}.papierkorb path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.papierkorb.drueber{transform:scale(1.18);background:#c9303a;color:#fff}
+.geist{position:fixed;left:0;top:0;width:0;height:0;z-index:50;pointer-events:none}
+.geist>.leib{position:absolute;width:calc(var(--b)*var(--k));height:calc(var(--h)*var(--k));left:calc(var(--b)*var(--k)/-2);top:calc(var(--h)*var(--k)/-2)}
+.geist .leib>img,.geist .leib>svg{width:100%;height:100%;overflow:visible}
+
+/* ---------- Leiste */
+.feldleiste{min-height:92px;gap:10px;padding:10px 20px;padding-bottom:max(10px,env(safe-area-inset-bottom));justify-content:space-between}
+.feldleiste button{white-space:nowrap}
+.feldleiste .knopf{font-size:19px;min-height:58px;padding:12px 24px;gap:12px;min-width:226px}
+.feldleiste .knopf svg{width:24px;height:24px;fill:currentColor}
+.halten,.laeuft .spielen{display:none}.laeuft .halten{display:block}
+.still{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px;border-radius:10px;font-size:17px;color:var(--p);font-weight:600;transition:background .15s,opacity .2s}
+.still:active{background:var(--hh)}.still:disabled{color:#607983;cursor:default}
+.still svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.schalter{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 10px 6px 4px;font-size:17px;text-align:left}
+.schalter i{width:64px;height:36px;border-radius:10px;background:#fff;border:2.5px solid var(--m);position:relative;flex:none;transition:background .18s,border-color .18s}
+.schalter i::after{content:"";position:absolute;left:4px;top:4px;width:23px;height:23px;border-radius:6px;background:var(--m);transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s}
+.schalter[aria-checked=true] i{background:var(--p);border-color:var(--p)}.schalter[aria-checked=true] i::after{transform:translateX(28px);background:#fff}
+.schalter b{font-weight:700;color:var(--p);display:inline-block;min-width:2.1em}
+@media(max-width:1240px){.feldleiste{padding-left:14px;padding-right:10px;gap:4px}.feldleiste .knopf{min-width:204px;font-size:18px;padding:12px 16px}.still{font-size:16px;padding:6px 6px;gap:8px}.schalter{font-size:16px;gap:10px;padding-right:4px}.still svg{width:25px;height:25px}}
+@media(max-width:1090px) and (min-width:760px) and (min-aspect-ratio:1/1){.still span{white-space:normal;text-align:left;line-height:1.15;max-width:86px}.schalter span{white-space:normal;line-height:1.2;max-width:130px}.feldleiste .knopf{min-width:188px}}
+@media(max-height:760px){.auswahl .kopf i{width:42px}.auswahl h1{padding:8px 14px}.figurenwahl{padding-top:4px}.teil{padding:3px 2px}.teil .bild{height:44px}.wechseln{min-height:46px}.feldleiste{min-height:78px}}
+/* hochkant: Kreuzung oben, Auswahl darunter */
+@media(max-aspect-ratio:1/1){
+  .feld{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"auswahl" "platz" "leiste"}
+  .auswahl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;overflow:visible;padding:8px 0 0}
+  .auswahl .kopf{padding:0 16px 8px}.auswahl .kopf i{width:44px}.auswahl h1{background:none;border:0;justify-self:end;padding:0 12px 8px;font-size:19px}.wechseln{gap:12px;border:0;border-left:1px solid #c3dfe9;margin:0 12px 8px 0;padding:0 8px 0 14px;min-height:48px}
+  .figurenwahl,.zeichenwahl{grid-column:1/-1}
+  .figurenwahl{display:flex;overflow-x:auto;padding:0 10px}.figurenwahl .teil{flex:1 0 84px;touch-action:pan-x}
+  .zeichenwahl{margin:0;padding:0 10px 6px;border:0}.zeichenwahl h2{display:none}
+  #zeichenliste{display:flex}#zeichenliste .teil{flex:1 0 84px}
+  .feldleiste{padding:10px;gap:4px}.still span{white-space:normal;text-align:left;line-height:1.15;max-width:86px}.schalter span{white-space:normal;line-height:1.2;max-width:130px}
+}
+@media(max-width:600px){
+  .feldleiste{flex-wrap:wrap;gap:4px 8px}.still{gap:6px;padding:4px}.still svg{width:22px;height:22px}.still span{max-width:none}
+  .figurenwahl .teil{flex-basis:74px;font-size:14px}.teil .bild{height:44px}#zeichenliste .teil .bild{height:36px}#zeichenliste .bild img{max-height:36px}.auswahl .kopf b{display:none}.wechseln{font-size:15px}
+  .feldleiste .knopf{order:-1;flex:1 1 100%;min-height:52px}.still span{white-space:normal;text-align:left;font-size:14px;line-height:1.15}.still{flex:1 1 0;min-width:0}.schalter{flex:none;font-size:14px;gap:7px;padding:4px 0}.schalter i{width:52px;height:32px}.schalter i::after{width:19px;height:19px}.schalter[aria-checked=true] i::after{transform:translateX(20px)}
+  .bedienung{padding:6px}.bedienung button{min-height:50px;padding:3px 6px;gap:1px;font-size:14px}.bedienung button svg{width:25px;height:25px}.bedienung .reihe+.reihe{margin-top:4px;padding-top:4px}
+  .bedienung::after{display:none}
+  .bedienung{left:10px!important;right:10px;top:auto!important;bottom:10px;width:auto;transform:none!important}.bedienung .reihe{grid-auto-columns:1fr}
+}
+@media(max-aspect-ratio:1/1){.strassen{grid-template-columns:1fr;gap:10px;padding-left:16px;padding-right:16px;grid-template-rows:auto auto minmax(0,1fr)}.strassen h1{font-size:23px}.strassenliste{gap:14px}}
+@media(max-width:600px){.strassenliste{gap:10px}.strassenliste b{font-size:16px;padding:9px 12px}}
+@media(max-width:420px){.feldleiste .still span{font-size:13px}.feldleiste .still{padding:4px 0;gap:4px}}
+@media(max-height:500px){.strassen{padding-top:8px;padding-bottom:10px;gap:6px 20px}.strassen .kopf i{width:40px}.strassen h1{font-size:20px}.strassenliste{gap:10px 14px}.strassenliste b{font-size:15px;padding:5px 12px}}
+/* Handy quer */
+@media(max-height:500px) and (min-aspect-ratio:1/1){
+  .feld{grid-template-columns:240px minmax(0,1fr)}
+  .feldleiste{min-height:58px;padding:4px 8px}.feldleiste .knopf{min-width:0;min-height:46px;padding:6px 14px;font-size:16px}
+  .still{font-size:14px;min-height:46px;gap:6px}.still svg{width:22px;height:22px}.schalter{font-size:14px;min-height:46px}.schalter span{max-width:100px}
+  .bedienung{padding:6px}.bedienung button{min-height:48px;padding:3px 6px;gap:1px;font-size:14px}.bedienung .reihe{grid-auto-columns:minmax(74px,1fr)}.bedienung button svg{width:24px;height:24px}.bedienung .reihe+.reihe{margin-top:4px;padding-top:4px}
+}
