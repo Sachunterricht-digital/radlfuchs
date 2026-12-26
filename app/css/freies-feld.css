@@ -31,7 +31,8 @@
 .strassen[hidden]{display:none}
 .strassen .kopf{padding:0}
 .strassen h1{font-size:26px;line-height:1.1;color:var(--p)}
-.strassenliste{grid-column:1/-1;height:100%;min-height:0;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:18px 22px}
+.strassenliste{grid-column:1/-1;height:100%;min-height:0;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:18px 22px}
+.strassenliste [data-strasse=uebungsplatz]{grid-column:span 2}
 .strassenliste button{display:grid;grid-template-rows:minmax(0,1fr) auto;background:#fff;border-radius:14px;overflow:hidden;text-align:left;transition:scale .15s}
 .strassenliste button:active{scale:.985}
 .strassenliste img{width:100%;height:100%;object-fit:cover}
@@ -51,7 +52,7 @@
 .ding.gewaehlt{z-index:4}.ding.gezogen{z-index:9;cursor:grabbing}
 .ding.gleitet{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .ding.gewaehlt>.leib{filter:drop-shadow(0 0 0 var(--g)) drop-shadow(2.5px 0 0 var(--g)) drop-shadow(-2.5px 0 0 var(--g)) drop-shadow(0 2.5px 0 var(--g)) drop-shadow(0 -2.5px 0 var(--g))}
-.ding.fest{pointer-events:none}.ding.zebra,.ding.zebra.gewaehlt{z-index:0}.ding.schild{z-index:2}.ding.fahrzeug{z-index:1}.ding.fuss{z-index:2}
+.ding .helm{fill:var(--helm,#3b8fd1)}.ding.fix{cursor:pointer}.ding.fest{pointer-events:none}.ding.zebra,.ding.zebra.gewaehlt{z-index:0}.ding.schild{z-index:2}.ding.fahrzeug{z-index:1}.ding.fuss{z-index:2}
 .ding.schatten{opacity:.16;pointer-events:none;z-index:0;transition:opacity .25s}.ding.schatten.verdeckt{opacity:0}
 .feld .blink{width:calc(3.4*var(--k));height:calc(3.4*var(--k));top:calc(-13.6*var(--k));z-index:1}
 .feld .transporter .blink{top:calc(-14.5*var(--k))}.feld .lkw .blink{top:calc(-22*var(--k))}
@@ -130,7 +131,8 @@
   .bedienung::after{display:none}
   .bedienung{left:10px!important;right:10px;top:auto!important;bottom:10px;width:auto;transform:none!important}.bedienung .reihe{grid-auto-columns:1fr}
 }
-@media(max-aspect-ratio:1/1){.strassen{grid-template-columns:1fr;gap:10px;padding-left:16px;padding-right:16px;grid-template-rows:auto auto minmax(0,1fr)}.strassen h1{font-size:23px}.strassenliste{gap:14px}}
+@media(max-aspect-ratio:1/1){.strassen{grid-template-columns:1fr;gap:10px;padding-left:16px;padding-right:16px;grid-template-rows:auto auto minmax(0,1fr)}.strassen h1{font-size:23px}.strassenliste{gap:14px;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr))}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){.auswahl h1{font-size:16px;line-height:1.15;padding:0 8px 8px 0;justify-self:stretch;text-align:right;hyphens:auto;overflow-wrap:anywhere}}
 @media(max-width:600px){.strassenliste{gap:10px}.strassenliste b{font-size:16px;padding:9px 12px}}
 @media(max-width:420px){.feldleiste .still span{font-size:13px}.feldleiste .still{padding:4px 0;gap:4px}}
 @media(max-height:500px){.strassen{padding-top:8px;padding-bottom:10px;gap:6px 20px}.strassen .kopf i{width:40px}.strassen h1{font-size:20px}.strassenliste{gap:10px 14px}.strassenliste b{font-size:15px;padding:5px 12px}}
