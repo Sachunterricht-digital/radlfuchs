@@ -14,7 +14,7 @@
     // opt.ampel === false: Wohnstraße ohne Ampeln und ohne Linien, hier gilt Rechts vor Links
     // opt.blickfeld: heller Fächer auf dem Boden zeigt, wohin der Fuchs schaut
     constructor(ziel, bilder, opt = {}) {
-      this.mitAmpel = opt.ampel !== false;
+      this.opt = opt; this.mitAmpel = opt.ampel !== false;
       this.szene = new T.Scene(); this.t = 0; this.wolken = []; this.lampen = {}; this.fussLampen = [];
       this.saat = 7;
       const stufen = new T.DataTexture(new Uint8Array([178, 178, 178, 255, 226, 226, 226, 255, 255, 255, 255, 255]), 3, 1);
