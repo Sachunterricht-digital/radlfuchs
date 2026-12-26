@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Perspektivwechsel</title>
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="stylesheet" href="css/perspektivwechsel.css">
+</head>
+<body class="perspektive">
+<main id="buehne" aria-label="Eine Straße mit einem Haus, dem Fuchs auf dem Fahrrad und einem roten Auto"></main>
+<figure class="merkbild" id="merkbild" hidden><img alt=""><p></p></figure>
+<div class="kipp" id="kipp" role="slider" tabindex="0" aria-label="Ansicht kippen" aria-orientation="vertical" aria-valuemin="8" aria-valuemax="90" aria-valuenow="8" hidden>
+  <span>von oben</span><div class="bahn"><i id="griff"></i></div><span>von der Seite</span>
+</div>
+<footer class="leiste" id="leiste">
+  <div class="zeile">
+    <button class="laut" id="vorlesen" aria-label="Vorlesen" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h7l9-8v26l-9-8H6zM27 14q5 6 0 12M31 9q9 11 0 22"/></svg></button>
+    <div class="frage" aria-live="polite"><h1 id="titel"></h1><p id="text"></p></div>
+    <a class="knopf hell" id="startseite" href="index.html" hidden>Startseite</a>
+    <div class="antworten" id="antworten"></div>
+  </div>
+  <div class="karten" id="karten" hidden>
+    <button data-art="richtig"><img src="bilder/von-oben-1.webp" alt="Haus oben, Fuchs links, Auto rechts" width="708" height="536"><b></b></button>
+    <button data-art="haus"><img src="bilder/von-oben-2.webp" alt="Haus unten, Fuchs links, Auto rechts" width="708" height="536"><b></b></button>
+    <button data-art="tausch"><img src="bilder/von-oben-3.webp" alt="Haus oben, Auto links, Fuchs rechts" width="708" height="536"><b></b></button>
+  </div>
+</footer>
+<script src="bibliothek/drei.js"></script>
+<script src="js/vorlesen.js"></script>
+<script src="js/fuchs-raum.js"></script>
+<script src="js/fuchsrad.js"></script>
+<script src="js/szene.js"></script>
+<script src="js/strasse.js"></script>
+<script src="js/perspektivwechsel.js"></script>
+</body>
+</html>
