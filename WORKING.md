@@ -36,6 +36,9 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/platz.js`:** Schilder, Ampel, Fußgänger und Fahrzeuge, die Fahrregeln kommen aus `verkehr.js`. **`js/freies-feld.js`:** Zeichnen und Bedienen, **`js/figuren.js`:** Figuren von oben
   - **`werkzeuge/platz.py`:** zeichnet die Kreuzung `app/bilder/platz.svg`, **`werkzeuge/platz-szenen.py`** die drei anderen Straßen
   - **`werkzeuge/platz-pruefen.js`:** feste Fälle nach der Tabelle unten, dann alle vier Straßen zufällig besetzt, mit Umbauten während der Fahrt. Dazu 7.800 Aufstellungen aus dem Stand: Wer Vorfahrt hat, wird nicht gebremst. Nach jeder Änderung an `platz.js` oder `verkehr.js`: `node werkzeuge/platz-pruefen.js 600 1` (Anzahl, Startzahl, dahinter wahlweise eine Straße), mehrere Startzahlen
+  - **Verkehrsübungsplatz als fünfte Fläche**, Branch `claude/project-thread-xv9q9p`, Vorschau. Entwurf von Thomas am 26.12.2026 freigegeben: kein Nachbau, sondern ein eigener Platz, der sofort als Verkehrsübungsplatz zu erkennen ist
+    - **`js/uebungsplatz.js`:** Wege, Schilder und Fußgänger auf dem Platz, baut auf `platz.js` und `verkehr.js` auf. **`werkzeuge/platz-uebungsplatz.py`:** zeichnet das Bodenbild, mit `--vorschau` samt Schildern und Figuren. Beide enthalten dieselben Maße
+    - **`werkzeuge/uebungsplatz-pruefen.js`:** feste Fälle nach der Tabelle unten, dann zufällig besetzt mit bis zu 14 Rädern. Nach jeder Änderung: `node werkzeuge/uebungsplatz-pruefen.js 60 1` (Anzahl, Startzahl), mehrere Startzahlen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
@@ -107,6 +110,24 @@ Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 
 - **Vor dem Zebrastreifen:** Mittellinie 30 m durchgezogen (R-FGÜ 2001, Abschnitt 3.1). Deshalb nie zusammen mit dem parkenden Auto
 - **Kreisverkehr:** 26 m Durchmesser, Zebrastreifen 5 m abgesetzt. Keine Wartelinien (Thomas, 25.12.2026), sie sind freiwillig
 - **Fahrzeuge** rasten immer auf ihrer Fahrspur ein, umgedreht stehen sie auf der anderen Seite
+
+### Verkehrsübungsplatz (gebaut 26.12.2026, Vorschau)
+
+| Wo | Was passiert |
+|---|---|
+| Ampelkreuzung links | schaltet von selbst oder von Hand, halten vor der Haltlinie |
+| Kreisverkehr rechts | wer im Kreis fährt, hat Vorfahrt (Zeichen 205 und 215) |
+| vier Einmündungen oben, links und rechts | ohne Schilder rechts vor links. Die SuS können jede einzeln beschildern |
+| zwei Einmündungen unten | Zeichen 301 auf der unteren Straße, Zeichen 205 aus der Seitenstraße, das gilt auch gegenüber dem Radweg |
+| Radweg unten | muss benutzt werden (Zeichen 237), am Ende Handzeichen vor dem Einfädeln |
+| Zebrastreifen oben | Fußgänger zuerst, niemand bleibt darauf stehen |
+| Stau hinter einer Kreuzung | niemand fährt ein, solange dahinter kein Raum ist (StVO § 11 Absatz 1) |
+
+- **Nur Räder und Fußgänger**, keine Autos, wie auf einem echten Übungsplatz
+- **Kein Ende:** Alle fahren weiter und biegen zufällig ab. Wer ein Rad antippt, wählt die Richtung an der nächsten Kreuzung, auch während der Fahrt
+- **Fest auf dem Platz:** Ampel, Kreisverkehr, Zebrastreifen, Radweg und ihre Schilder. „Alles wegräumen“ lässt sie stehen
+- **Zu Fuß** nur am Zebrastreifen und abseits der Kreuzungen über die Straße (StVO § 25 Absatz 3)
+- **Offen:** am echten iPad testen. Wartelinien am Kreisverkehr sind hier eingezeichnet, auf der Fläche „Kreisverkehr“ nicht
 
 ## Leitideen (besprochen 25.12.2026, noch nicht im Einzelnen entschieden)
 

@@ -2,10 +2,10 @@
 (function () {
   'use strict';
   const { neu, ruhig, FARBEN, pfeilForm } = window.RadlKarte, { BILD, ZEICHNUNG } = window.RadlFiguren, P = window.RadlPlatz;
-  const { Platz, SZENEN, RAND, ZEBRA_HALB, NEBEN, KREIS } = P;
+  const { Platz, SZENEN, RAND, ZEBRA_HALB, NEBEN, KREIS } = P, { Uebungsplatz } = window.RadlUebungsplatz;
   const $ = id => document.getElementById(id), WELT = 520, SVG = 'http://www.w3.org/2000/svg';
   const NAME = { fuchs: 'Radlfuchs', rad: 'Radfahrer', auto: 'Auto', transporter: 'Transporter', lkw: 'Lkw', fuss: 'Fußgänger', ampel: 'Ampel', zebra: 'Zebrastreifen', parkt: 'Parkendes Auto',
-    206: 'Stoppschild', 205: 'Vorfahrt gewähren', 306: 'Vorfahrtstraße', 301: 'Vorfahrt', 350: 'Fußgängerüberweg', 215: 'Kreisverkehr' }; // Zeichen nach der StVO, kurz gefasst
+    206: 'Stoppschild', 205: 'Vorfahrt gewähren', 306: 'Vorfahrtstraße', 301: 'Vorfahrt', 350: 'Fußgängerüberweg', 215: 'Kreisverkehr', 237: 'Radweg' }; // Zeichen nach der StVO, kurz gefasst
   // Name, Bodenbild, so viel ist mindestens zu sehen, womit es beginnt, und was fest dazugehört: [Teil, x, y, Größe oder Winkel]
   const rundum = f => [0, 1, 2, 3].flatMap(f);
   const STRASSEN = {
@@ -13,7 +13,11 @@
     einmuendung: { name: 'Einmündung', boden: 'platz-einmuendung', kern: [370, 322] },
     // Zeichen 215 unter 205 an jeder Einfahrt. Zeichen 350 nur für die Ausfahrten, vor der Einfahrt ist es entbehrlich (VwV-StVO zu § 26, Randnummer 13)
     kreisverkehr: { name: 'Kreisverkehr', boden: 'platz-kreisverkehr', kern: [440, 404], fest: P => rundum(a => { const e = P.ort(a, 104, 57), r = P.ort(a, 111, -56), i = P.ort(a, 109, 0); return [['205', e.x, e.y - 8.5], ['215', e.x, e.y + 9], ['350', r.x, r.y], ['350', i.x, i.y, 12]]; }) },
-    gerade: { name: 'Gerade Straße', boden: 'platz-gerade', kern: [370, 322], anfang: { dinge: [['zebra', 0, 0]] }, fest: () => [['auto', 117, 35.2, 90], ['auto', 167, 35.2, 90]] }
+    gerade: { name: 'Gerade Straße', boden: 'platz-gerade', kern: [370, 322], anfang: { dinge: [['zebra', 0, 0]] }, fest: () => [['auto', 117, 35.2, 90], ['auto', 167, 35.2, 90]] },
+    // mitte: was in der Bildmitte liegt. Feste Zeichen am Kreisverkehr, am Zebrastreifen, am Radweg und an den beiden Einmündungen unten
+    uebungsplatz: { name: 'Verkehrsübungsplatz', boden: 'platz-uebungsplatz', kern: [684, 562], mitte: [0, -45], gross: 1.25, // der ganze Platz ist zu sehen, deshalb alles darauf etwas größer
+      anfang: { dinge: [['fuchs', -10, 134], ['rad', -210, 14], ['rad', -145, -100], ['rad', 0, -150], ['rad', 288, 70], ['rad', 125, 95], ['fuss', 34, -205]] },
+      fest: () => [...[[56, 82], [-56, -82], [82, -56], [-82, 56]].flatMap(([x, y]) => [['205', 110 + x, y - 10], ['215', 110 + x, y + 11, 20]]), ['205', -177, 103], ['205', 63, 119], ['301', -186, 210], ['301', 54, 210], ['301', 166, 119], ['301', -68, 104], ['350', 10, -120], ['350', 58, -210], ['237', 30, 104]] }
   };
   const DATEI = { 350: '350-10' };
   const bildVon = nr => `bilder/schilder/Zeichen_${DATEI[nr] || nr}.svg`;
@@ -27,7 +31,8 @@
   const zeichen = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${PFAD[n]}</svg>`;
   const AMPEL = '<svg viewBox="-6 -12.5 12 25" aria-hidden="true"><rect class="ampelkasten" x="-5" y="-11.5" width="10" height="23" rx="2.8"/><circle cy="-7" r="3"/><circle r="3"/><circle cy="7" r="3"/></svg>';
 
-  const feld = $('platz'), platz = new Platz({ beiAenderung: () => { schmutzig = true; } });
+  const feld = $('platz'), neuZeichnen = { beiAenderung: () => { schmutzig = true; } }, strassenplatz = new Platz(neuZeichnen);
+  let platz = strassenplatz, uebungsplatz = null; // der Verkehrsübungsplatz hat eigene Wege, siehe uebungsplatz.js
   let schmutzig = true, gewaehlt = null, inHand = null, zug = null, pause = false, sicht = { k: 1, ox: 0, oy: 0 }, papierkorb = null, bedienung = null, geraeumt = null, uhr = 0;
   const boden = neu('img', 'boden', feld); boden.alt = ''; boden.draggable = false;
   const linien = feld.appendChild(document.createElementNS(SVG, 'svg')); linien.setAttribute('class', 'linien');
@@ -53,7 +58,7 @@
     return `<img src="${bildVon(typ)}" alt="" draggable="false">`;
   }
   function koerper(typ, klasse, eltern) {
-    const e = neu('div', klasse, eltern), [b, h] = masse(typ);
+    const e = neu('div', klasse, eltern), [b, h] = masse(typ).map(m => m * (STRASSEN[strasse].gross || 1));
     e.style.setProperty('--b', b); e.style.setProperty('--h', h);
     const l = neu('div', 'leib', e, leib(typ));
     if (BILD[typ]) neu('b', 'blink l', e), neu('b', 'blink r', e);
@@ -74,7 +79,7 @@
     inHand = x; if (x) { x.b.classList.add('inhand'); waehlen(null); }
   }
 
-  const warumNicht = typ => typ === 'parkt' && platz.faehrt ? 'Das parkende Auto kommt vor dem Losfahren dazu' : platz.sz.gerade ? 'Am Zebrastreifen parkt niemand, dort bleibt die Sicht frei' : 'Zebrastreifen und Ampel stehen nie nah beieinander';
+  const warumNicht = typ => platz.sz.uebung ? 'Der Platz ist voll. Erst ein Rad wegnehmen, dann passt wieder eines dazu' : typ === 'parkt' && platz.faehrt ? 'Das parkende Auto kommt vor dem Losfahren dazu' : platz.sz.gerade ? 'Am Zebrastreifen parkt niemand, dort bleibt die Sicht frei' : 'Zebrastreifen und Ampel stehen nie nah beieinander';
   let hinweis = null;
   function hinweisen(satz) {
     if (hinweis) hinweis.remove(); const h = hinweis = neu('p', 'hinweis', feld); h.textContent = satz; h.setAttribute('role', 'status');
@@ -101,10 +106,10 @@
   addEventListener('pointermove', e => {
     if (!zug || e.pointerId !== zug.id) return;
     const dx = e.clientX - zug.x, dy = e.clientY - zug.y;
-    if (!zug.los) { if (Math.hypot(dx, dy) < 7) return; zugAnfangen(e); }
+    if (!zug.los) { if (Math.hypot(dx, dy) < 7 || zug.d && zug.d.fest) return; zugAnfangen(e); }
     const x = e.clientX + (zug.vx || 0), y = e.clientY + (zug.vy || 0) - (zug.neu ? zug.hoch : 0), drin = imFeld(x, y);
     if (zug.neu) {
-      if (drin && !zug.d) { zug.d = platz.neu(zug.typ, ...zuWelt(x, y)); zug.vorhanden = bilder.has(zug.d); }
+      if (drin && !zug.d) { zug.d = platz.neu(zug.typ, ...zuWelt(x, y), true); zug.vorhanden = bilder.has(zug.d); }
       else if (!drin && zug.d) { if (zug.vorhanden) zug.d.zieht = null; else platz.weg(zug.d); zug.d = null; }
       zug.geist.style.transform = `translate(${x}px,${y}px)`; zug.geist.style.visibility = zug.d ? 'hidden' : 'visible';
     }
@@ -118,7 +123,7 @@
     if (!z.los) { if (z.d && !abbruch) antippen(z.d); return; }
     if (z.b) setTimeout(() => { z.b.gezogen = false; }, 60);
     if (!z.d) return;
-    z.d.zieht = null; schmutzig = true;
+    z.d.zieht = null; schmutzig = true; if (!korb && !abbruch && platz.festmachen) platz.festmachen(z.d);
     if (korb || abbruch && z.neu && !z.vorhanden) { platz.weg(z.d); return; }
     if (abbruch) { platz.bewegen(z.d, ...z.vorher); return; }
     const b = bilder.get(z.d); if (b) for (const e of b.el ? [b.el] : b.mehr) { e.classList.add('gleitet'); setTimeout(() => e.classList.remove('gleitet'), 230); }
@@ -151,9 +156,9 @@
     if (e.key === 'Escape') { nehmen(null); waehlen(null); }
     if (inHand && (e.key === 'Enter') && e.target !== inHand.b) return;
     const d = gewaehlt; if (!d || e.target.closest && e.target.closest('.bedienung,.auswahl,.leiste')) return;
-    if (e.key === 'Delete' || e.key === 'Backspace') { platz.weg(d); waehlen(null); e.preventDefault(); }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && !d.fest) { platz.weg(d); waehlen(null); e.preventDefault(); }
     const s = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key];
-    if (s && d.stand === 'steht') { platz.bewegen(d, d.x + s[0], d.y + s[1]); e.preventDefault(); }
+    if (s && d.stand === 'steht' && !d.fest) { platz.bewegen(d, d.x + s[0], d.y + s[1]); e.preventDefault(); }
   });
 
   // ---------- Bedienung am gewählten Ding
@@ -168,7 +173,7 @@
   }
   function bedienungBauen() {
     const d = gewaehlt && platz.dinge.includes(gewaehlt) && gewaehlt.stand !== 'weg' && !(zug && zug.los) ? gewaehlt : null;
-    const stand = d ? [d.nr, d.stand, d.seite, d.wunsch, d.typ, d.art === 'schild' && [d.tipparm, ...Object.values(d.typen)], d.art === 'fahrzeug' && d.arm, d.art === 'ampel' && [platz.farbe(tippArm(d)), platz.ampel.auto, platz.ampel.ziel, tippArm(d)]].join() : '';
+    const stand = d ? [d.nr, d.stand, d.seite, d.wunsch, d.typ, d.art === 'schild' && [d.tipparm, ...Object.values(d.typen)], d.art === 'fahrzeug' && [d.arm, d.kante, lenkt(d) && platz.sz.uebung && platz.knotenVor(d)], d.art === 'ampel' && [platz.farbe(tippArm(d)), platz.ampel.auto, platz.ampel.ziel, tippArm(d)]].join() : '';
     if (!d && gewaehlt && gewaehlt.stand === 'weg') gewaehlt = null;
     if (bedienung && bedienung.stand === stand) { if (d) bedienungSetzen(d); return; }
     const frisch = !bedienung || bedienung.nr !== (d && d.nr);
@@ -181,16 +186,16 @@
     if (tafel) { // auf derselben Straße gibt es immer zwei Möglichkeiten
       const r = neu('div', 'reihe', b), arm = tippArm(d); for (const t of P.VORFAHRT[tafel] > 0 ? ['306', '301'] : ['205', '206']) knopf(r, `<img src="${bildVon(t)}" alt="">`, NAME[t], () => { const o = platz.schildOrt(arm); d.typ = t; d.basis = { ...d.typen }; platz.bewegen(d, o.x, o.y); }, t === tafel);
     }
-    if (d.art === 'fahrzeug' && d.seite === 'rein' && d.stand === 'steht') {
+    if (d.art === 'fahrzeug' && d.seite === 'rein' && lenkt(d)) {
       const wege = [['links', 'Links', -1], ['gerade', 'Geradeaus', 0], ['rechts', 'Rechts', 1]].filter(w => platz.wuensche(d).includes(w[2])); let r;
-      if (platz.sz.kreis) wege.reverse().forEach((w, i) => { w[1] = `${i + 1}. Ausfahrt`; });
+      if (imKreis(d)) wege.reverse().forEach((w, i) => { w[1] = `${i + 1}. Ausfahrt`; });
       if (wege.length > 1) { r = neu('div', 'reihe', b); wege.forEach(([z, w, n]) => knopf(r, z, w, () => platz.wuenschen(d, n), d.wunsch === n)); }
     }
     if (d.art === 'ampel') {
       const r = neu('div', 'reihe', b), arm = tippArm(d), f = platz.farbe(arm);
       [['rot', 'Rot', '#f0352b'], ['gelb', 'Gelb', '#ffc414'], ['gruen', 'Grün', '#35c451']].forEach(([z, w, c]) => knopf(r, `<i class="licht" style="background:${c}"></i>`, w, () => platz.ampelStellen(arm, z), !platz.ampel.auto && f === z));
       const a = neu('div', 'reihe', b), k = knopf(a, `<i class="kasten">${zeichen('haken')}</i>`, 'Schaltet von selbst', () => platz.ampelAuto(!platz.ampel.auto), platz.ampel.auto); k.className = 'zeile';
-      knopf(neu('div', 'reihe', b), 'weg', 'Löschen', () => { platz.weg(d); waehlen(null); }).className = 'zeile';
+      if (!d.fest) knopf(neu('div', 'reihe', b), 'weg', 'Löschen', () => { platz.weg(d); waehlen(null); }).className = 'zeile';
     } else {
       const r = neu('div', 'reihe', b), geht = d.art === 'fuss';
       if (d.art === 'fahrzeug' || geht) {
@@ -201,11 +206,14 @@
     }
     bedienungSetzen(d);
   }
+  const lenkt = d => d.stand === 'steht' || !!platz.lenkbar && d.stand === 'faehrt' && platz.lenkbar(d); // auf dem Übungsplatz lässt sich die Richtung auch unterwegs wählen
+  const imKreis = d => platz.imKreis ? platz.imKreis(d) : !!platz.sz.kreis;
   const tippArm = d => d.tipparm == null ? d.arm : d.tipparm;
-  function einzelnZurueck(d) { d.stand = 'steht'; d.x = d.wx; d.y = d.wy; platz.einordnen(d); schmutzig = true; }
+  function einzelnZurueck(d) { if (platz.zurueckstellen) { platz.zurueckstellen(d); return; } d.stand = 'steht'; d.x = d.wx; d.y = d.wy; platz.einordnen(d); schmutzig = true; }
   function bedienungSetzen(d) { // auf den Rasen neben der Straße, damit Fahrbahn und Schilder frei bleiben
     const b = bedienung, w = b.offsetWidth, h = b.offsetHeight, W = feld.clientWidth, H = feld.clientHeight, { k, ox, oy } = sicht;
     const p = d.art === 'ampel' ? platz.ort(tippArm(d), 47, NEBEN) : d.art === 'schild' ? platz.schildOrt(tippArm(d)) : d, x = p.x * k + ox, y = p.y * k + oy, frei = 60 * k; let best = null;
+    if (platz.sz.uebung) { danebenSetzen(d, b, x, y); return; }
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       const l0 = sx > 0 ? ox + frei : ox - frei - w, t0 = sy > 0 ? oy + frei : oy - frei - h;
       const l = Math.max(10, Math.min(W - w - 10, sx > 0 ? Math.max(l0, Math.min(x + 40, W)) : Math.min(l0, Math.max(x - w - 40, 0))));
@@ -220,12 +228,25 @@
     if (seite && auf > 26 && auf < h - 26) { b.dataset.spitze = seite; b.style.setProperty('--spitze', auf.toFixed(0) + 'px'); } else delete b.dataset.spitze;
   }
 
+  function danebenSetzen(d, b, x, y) { // Übungsplatz: neben das Ding, dort, wo am wenigsten verdeckt wird. Fährt es weiter, bleibt das Feld stehen
+    if (d.stand === 'faehrt' && b.ort) return;
+    const w = b.offsetWidth, h = b.offsetHeight, W = feld.clientWidth, H = feld.clientHeight, { k, ox, oy } = sicht, a = 34 * k; let best = null;
+    for (const [l0, t0, seite] of [[x + a, y - h / 2, 'links'], [x - a - w, y - h / 2, 'rechts'], [x - w / 2, y + a, ''], [x - w / 2, y - a - h, '']]) {
+      const l = Math.max(10, Math.min(W - w - 10, l0)), t = Math.max(10, Math.min(H - h - 10, t0));
+      const deckt = platz.dinge.filter(e => { const ex = e.x * k + ox, ey = e.y * k + oy; return ex > l - 14 * k && ex < l + w + 14 * k && ey > t - 14 * k && ey < t + h + 14 * k; });
+      const wert = Math.abs(l - l0) + Math.abs(t - t0) * (seite ? 0.1 : 1) + deckt.length * 60 + (deckt.includes(d) ? 900 : 0) + (seite ? 0 : 20);
+      if (!best || wert < best[0]) best = [wert, l, t, seite];
+    }
+    const [, l, t, seite] = b.ort = best, auf = y - t; b.style.transform = `translate(${l.toFixed(0)}px,${t.toFixed(0)}px)`;
+    if (seite && d.stand === 'steht' && auf > 26 && auf < h - 26) { b.dataset.spitze = seite; b.style.setProperty('--spitze', auf.toFixed(0) + 'px'); } else delete b.dataset.spitze;
+  }
+
   // ---------- Zeichnen
   function lichter(e, farbe) { const c = e.querySelectorAll('circle'); if (e.farbe === farbe) return; e.farbe = farbe; const an = FARBEN[farbe]; ['rot-an', 'gelb-an', 'gruen-an'].forEach((n, i) => c[i].classList.toggle(n, !!an[i])); }
   const setze = (el, x, y, winkel = 0) => { el.style.transform = `translate(${(x * sicht.k + sicht.ox).toFixed(2)}px,${(y * sicht.k + sicht.oy).toFixed(2)}px)` + (winkel ? ` rotate(${winkel.toFixed(1)}deg)` : ''); };
   function griff(e, d, name, arm) { // arm: bei der Ampel von der ersten aus gezählt, bei Schildern die Straße selbst
     const g = neu('button', 'griff', e); g.type = 'button'; g.setAttribute('aria-label', name);
-    g.addEventListener('pointerdown', ev => { if (arm !== undefined) d.tipparm = d.art === 'schild' ? arm : (d.arm + arm) % 4; dingAnfassen(ev, d); });
+    g.addEventListener('pointerdown', ev => { if (arm !== undefined) d.tipparm = d.art === 'schild' ? arm() : (d.arm + arm) % 4; dingAnfassen(ev, d); });
     g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); antippen(d); } });
     g.addEventListener('contextmenu', ev => { ev.preventDefault(); if (d.stand === 'steht') platz.drehen(d); });
     return g;
@@ -233,14 +254,15 @@
   function bildFuer(d) {
     let b = bilder.get(d); if (b) return b;
     if (d.art === 'schild') { // eine Tafel je Straße
-      b = { mehr: platz.sz.arme.map(a => { const e = koerper(d.typen[a], 'ding schild', feld); griff(e, d, NAME[d.typen[a]], a); e.arm = a; e.typ = d.typen[a]; return e; }) }; bilder.set(d, b); return b;
+      b = { mehr: (platz.armeVon ? platz.armeVon(d) : platz.sz.arme).map(a => { const e = koerper(d.typen[a], 'ding schild', feld); e.arm = a; griff(e, d, NAME[d.typen[a]], () => e.arm); e.typ = d.typen[a]; return e; }) }; bilder.set(d, b); return b;
     }
-    b = { el: koerper(d.typ, `ding ${d.art} ${d.art === 'fahrzeug' ? d.typ : ''}`, feld), mehr: [] }; griff(b.el, d, NAME[d.typ], d.art === 'ampel' ? 0 : undefined);
+    b = { el: koerper(d.typ, `ding ${d.art} ${d.art === 'fahrzeug' ? d.typ : ''}`, feld), mehr: [] }; if (d.fest) b.el.classList.add('fix'); if (platz.sz.uebung && d.typ === 'rad') b.el.style.setProperty('--helm', HELM[d.nr % HELM.length]); griff(b.el, d, NAME[d.typ], d.art === 'ampel' ? 0 : undefined);
     if (d.art === 'ampel') for (const i of [1, 2, 3]) { const e = koerper('ampel', 'ding ampel schild', feld); griff(e, d, 'Ampel', i); b.mehr.push(e); }
     if (d.art === 'ampel') b.el.classList.add('schild');
     if (d.art === 'zebra') for (const i of [0, 1]) { const e = koerper('350', 'ding schild', feld); griff(e, d, NAME[350]); b.mehr.push(e); }
     bilder.set(d, b); return b;
   }
+  const HELM = ['#3b8fd1', '#d8584d', '#3f9d5a', '#8e5bb5', '#f4c20d']; // auf dem Übungsplatz fahren viele, am Helm lassen sie sich auseinanderhalten
   function winkelVon(d) { return d.u ? Math.atan2(d.u.ort.dy, d.u.ort.dx) * 180 / Math.PI + 90 : d.winkel || 0; }
   function dingeZeichnen() {
     const da = new Set(platz.dinge), feldRand = feld.getBoundingClientRect();
@@ -248,9 +270,12 @@
     for (const d of platz.dinge) {
       const b = bildFuer(d), e = b.el, w = d.art === 'fahrzeug' || d.art === 'fuss' || d.art === 'parkt' ? winkelVon(d) : 0;
       if (d.art === 'schild') {
+        const arme = platz.armeVon && platz.armeVon(d); // auf dem Übungsplatz wandert die Beschilderung beim Ziehen von Einmündung zu Einmündung
+        if (arme && !arme.includes(b.mehr[0].arm)) b.mehr.forEach((x, i) => { x.arm = arme[i]; });
         for (const x of b.mehr) {
+          x.hidden = !!platz.verdeckt && platz.verdeckt(d);
           const t = d.typen[x.arm], o = platz.schildOrt(x.arm), zieht = d.zieht && x.arm === d.arm;
-          if (x.typ !== t) { x.typ = t; x.leib.innerHTML = leib(t); x.querySelector('.griff').setAttribute('aria-label', NAME[t]); const m = masse(t); x.style.setProperty('--b', m[0]); x.style.setProperty('--h', m[1]); }
+          if (x.typ !== t) { x.typ = t; x.leib.innerHTML = leib(t); x.querySelector('.griff').setAttribute('aria-label', NAME[t]); const m = masse(t).map(m => m * (STRASSEN[strasse].gross || 1)); x.style.setProperty('--b', m[0]); x.style.setProperty('--h', m[1]); }
           if (zieht) x.style.transform = `translate(${d.zieht[0] - feldRand.left}px,${d.zieht[1] - feldRand.top}px)`; else setze(x, o.x, o.y);
           x.classList.toggle('gezogen', !!zieht); x.classList.toggle('gewaehlt', d === gewaehlt && tippArm(d) === x.arm);
         }
@@ -260,7 +285,7 @@
       if (d.zieht) e.style.transform = `translate(${d.zieht[0] - feldRand.left}px,${d.zieht[1] - feldRand.top}px)` + (w ? ` rotate(${w.toFixed(1)}deg)` : ''); else setze(e, d.x, d.y, w);
       e.classList.toggle('gezogen', !!d.zieht); e.classList.toggle('gewaehlt', d === gewaehlt);
       if (d.art === 'fahrzeug') {
-        const u = d.u, rad = d.typ === 'fuchs' || d.typ === 'rad', z = !u ? 0 : d.stand === 'steht' ? d.seite === 'rein' && !platz.sz.kreis ? d.wunsch : 0 : // in den Kreis fährt niemand mit Zeichen ein (StVO § 8 Absatz 1a)
+        const u = d.u, rad = d.typ === 'fuchs' || d.typ === 'rad', z = !u ? 0 : d.stand === 'steht' ? d.seite === 'rein' && !imKreis(d) ? d.wunsch : 0 : // in den Kreis fährt niemand mit Zeichen ein (StVO § 8 Absatz 1a)
           rad ? u.zeichen || 0 : u.blinkt || 0;
         if (b.z !== z) { b.z = z; e.classList.toggle('links', z < 0); e.classList.toggle('rechts', z > 0); }
       }
@@ -284,7 +309,8 @@
       const z = platz.zebraAn(arm), a = z === null ? bis : z - ZEBRA_HALB - 5, b = z === null ? bis : z + ZEBRA_HALB + 5;
       for (const [l0, l1, voll] of z === null ? [[von, bis, false]] : [[von, a - 200, false], [Math.max(von, a - 200), a, true], [b, b + 200, true], [b + 200, bis, false]]) if (l1 > l0) strich(arm, l0, 0, l1, 0, 2.2, voll ? '' : '13 9');
     };
-    if (platz.sz.gerade) mitte(1, -WELT, WELT);
+    if (platz.linien) for (const [x0, y0, x1, y1, breite, muster] of platz.linien()) s.push(`<path class="strich" d="M${x0} ${y0}L${x1} ${y1}" stroke="#fff" stroke-width="${breite}" ${muster && `stroke-dasharray="${muster}"`}/>`);
+    else if (platz.sz.gerade) mitte(1, -WELT, WELT);
     else if (!platz.sz.kreis) for (const arm of platz.sz.arme) {
       mitte(arm, platz.ampel ? 64 : 40, WELT);
       if (platz.ampel) strich(arm, 61, 0, 61, RAND - 1, 4.5); // Haltlinie, Zeichen 294
@@ -297,9 +323,11 @@
     const teile = [];
     for (const d of platz.dinge) {
       const u = d.u; if (!u || d.seite !== 'rein' || d.zieht) continue;
-      const t = u.weg.tore.find(t => t.knoten === 'S'), spitze = u.s + u.typ.laenge / 2; let deckung = 0;
+      const t = platz.kreuzTor ? platz.kreuzTor(d) : u.weg.tore.find(t => t.knoten === 'S'), spitze = u.s + u.typ.laenge / 2; let deckung = 0;
+      if (!t) continue; if (d.pfeilTor !== t.knoten) { d.pfeilTor = t.knoten; d.pfeilAb = null; }
       if (d.stand === 'steht') { if (d === gewaehlt) deckung = 1; d.pfeilAb = null; }
-      else if (d.wunsch && !platz.sz.kreis && u.durch.has(t) && spitze < t.ende) {
+      else if (d === gewaehlt && platz.sz.uebung) deckung = 1;
+      else if (d.wunsch && !imKreis(d) && u.durch.has(t) && spitze < t.ende && (!platz.sz.uebung || d.typ === 'fuchs')) { // auf dem Übungsplatz nur beim Fuchs, sonst wird es zu voll
         if (d.pfeilAb == null) d.pfeilAb = platz.verkehr.zeit; const a = platz.verkehr.zeit - d.pfeilAb; deckung = ruhig.matches ? 1 : Math.max(0, Math.min(1, a / 0.3, (2.3 - a) / 0.3));
       }
       const bis = t.ende + 14, von = Math.max(spitze + 5, d.stand === 'steht' ? t.s - 30 : 0); if (deckung > 0 && bis - von > 14) teile.push(`<path class="weg" opacity="${deckung.toFixed(2)}" d="${pfeilForm(u.weg, von, bis)}"/>`);
@@ -308,12 +336,12 @@
     const neuer = teile.join(''); if (pfeile.stand !== neuer) { pfeile.stand = neuer; pfeile.innerHTML = neuer; }
   }
   function leisteZeichnen() {
-    const faehrt = platz.faehrt, da = platz.dinge.some(d => (d.art === 'fahrzeug' || d.art === 'fuss') && d.stand === 'steht'), alle = $('alle');
+    const faehrt = platz.faehrt, lose = platz.dinge.some(d => !d.fest), da = platz.dinge.some(d => (d.art === 'fahrzeug' || d.art === 'fuss') && d.stand === 'steht'), alle = $('alle');
     alle.classList.toggle('laeuft', faehrt && !pause); $('allewort').textContent = faehrt ? pause ? 'Weiter' : 'Anhalten' : 'Alle losfahren';
     alle.disabled = !faehrt && !da; alle.style.opacity = alle.disabled ? 0.45 : '';
     $('zurueck').disabled = !platz.dinge.some(d => d.stand !== 'steht');
-    $('leeren').disabled = !platz.dinge.length && !geraeumt; $('leerenwort').textContent = geraeumt && !platz.dinge.length ? 'Zurückholen' : 'Alles wegräumen';
-    for (const b of document.querySelectorAll('.teil')) if (['ampel', 'zebra', 'parkt'].includes(b.dataset.typ)) b.setAttribute('aria-disabled', !platz.darf(b.dataset.typ));
+    $('leeren').disabled = !lose && !geraeumt; $('leerenwort').textContent = geraeumt && !lose ? 'Zurückholen' : 'Alles wegräumen';
+    for (const b of document.querySelectorAll('.teil')) b.setAttribute('aria-disabled', !platz.darf(b.dataset.typ));
     $('regeln').setAttribute('aria-checked', platz.regeln); $('regelwort').textContent = platz.regeln ? 'an' : 'aus';
   }
   function zeichnen() { dingeZeichnen(); linienZeichnen(); pfeileZeichnen(); bedienungBauen(); leisteZeichnen(); }
@@ -324,7 +352,7 @@
   $('regeln').addEventListener('click', () => { platz.regeln = !platz.regeln; schmutzig = true; merken(); });
   $('leeren').addEventListener('click', () => {
     waehlen(null); pause = false;
-    if (geraeumt && !platz.dinge.length) { laden(geraeumt); geraeumt = null; } else { geraeumt = sichern(); platz.leeren(); }
+    if (geraeumt && !platz.dinge.some(d => !d.fest)) { laden(geraeumt); geraeumt = null; } else { geraeumt = sichern(); platz.leeren(); }
   });
 
   // ---------- Merken, solange die Seite offen ist (auch nach dem Neuladen)
@@ -342,7 +370,7 @@
   function strasseZeigen(name) {
     if (strasse && strasse !== name && gestartet) merken();
     const S = STRASSEN[strasse = name], sz = SZENEN[name]; nehmen(null); waehlen(null); geraeumt = null; pause = false;
-    platz.szeneSetzen(name); for (const [d, b] of bilder) { [b.el, b.schatten, ...b.mehr].forEach(e => e && e.remove()); bilder.delete(d); }
+    const regeln = platz.regeln; platz = sz.uebung ? uebungsplatz = uebungsplatz || new Uebungsplatz(neuZeichnen) : strassenplatz; platz.szeneSetzen(name); platz.regeln = regeln; for (const [d, b] of bilder) { [b.el, b.schatten, ...b.mehr].forEach(e => e && e.remove()); bilder.delete(d); }
     boden.src = `bilder/${S.boden}.svg`; $('strassenname').textContent = S.name; feld.setAttribute('aria-label', S.name); document.title = 'Radlfuchs: ' + S.name;
     feste.forEach(f => f.e.remove());
     feste = (S.fest ? S.fest(platz) : []).map(([typ, x, y, mass]) => { const auto = !!BILD[typ], e = koerper(typ, 'ding fest ' + (auto ? 'fahrzeug ' + typ : 'schild'), null); if (mass && !auto) { e.style.setProperty('--b', mass); e.style.setProperty('--h', mass); } feld.insertBefore(e, linien.nextSibling); return { e, x, y, winkel: auto ? mass : 0 }; });
@@ -357,8 +385,8 @@
 
   // ---------- Takt
   function anordnen() {
-    const b = feld.clientWidth || 1, h = feld.clientHeight || 1, kern = STRASSEN[strasse].kern, k = Math.max(Math.min(b / kern[0], h / kern[1]), b / (2 * WELT), h / (2 * WELT));
-    sicht = { k, ox: b / 2, oy: h / 2 }; feld.style.setProperty('--k', k + 'px');
+    const b = feld.clientWidth || 1, h = feld.clientHeight || 1, { kern, mitte = [0, 0] } = STRASSEN[strasse], k = Math.max(Math.min(b / kern[0], h / kern[1]), b / (2 * WELT), h / (2 * WELT));
+    sicht = { k, ox: b / 2 - mitte[0] * k, oy: h / 2 - mitte[1] * k }; feld.style.setProperty('--k', k + 'px');
     boden.style.width = boden.style.height = 2 * WELT * k + 'px'; boden.style.transform = `translate(${sicht.ox - WELT * k}px,${sicht.oy - WELT * k}px)`;
     welt.setAttribute('transform', `translate(${sicht.ox} ${sicht.oy}) scale(${k})`); schmutzig = true;
     for (const f of feste) setze(f.e, f.x, f.y, f.winkel);
@@ -379,5 +407,5 @@
   try { const s = JSON.parse(sessionStorage.getItem('radlfuchs-feld')); if (s && s.merkzettel && STRASSEN[s.strasse]) { merkzettel = s.merkzettel; strasseZeigen(s.strasse); } } catch (e) { /* nichts gemerkt */ }
   if (!gestartet) { anordnen(); wechseln(true); }
   requestAnimationFrame(takt);
-  window.radlfuchsFeld = { platz, strasseZeigen, wechseln, waehlen, zeichnen, laden, get sicht() { return sicht; }, set pause(p) { pause = p; }, neuZeichnen() { schmutzig = true; } }; // für die Prüfung
+  window.radlfuchsFeld = { get platz() { return platz; }, strasseZeigen, wechseln, waehlen, zeichnen, laden, get sicht() { return sicht; }, set pause(p) { pause = p; }, neuZeichnen() { schmutzig = true; } }; // für die Prüfung
 })();

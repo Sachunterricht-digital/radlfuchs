@@ -8,7 +8,8 @@
   /* bauen(netz) liefert die Regeln für ein Straßennetz. Ohne Angabe ist es der Stadtplan,
      andere Szenen geben KANTEN, KNOTEN, ENDEN, NEBEN, NORDSUED, SPUR und TYP mit (siehe kreuzung.js).
      Stellt jemand die Schilder selbst auf (siehe platz.js), haben die Knoten der Art 'schild' statt haupt
-     rang(kante): 1 Vorfahrt, 0 kein Schild, -1 Vorfahrt gewähren oder Halt, und stopp(kante): true beim Stoppschild. */
+     rang(kante): 1 Vorfahrt, 0 kein Schild, -1 Vorfahrt gewähren oder Halt, und stopp(kante): true beim Stoppschild.
+     Jeder Knoten kann dazu frei(fahrzeug, tor) mitgeben: false heißt, noch nicht einfahren. */
   function bauen(netz = {}) {
 
   // ---------- Punktlisten
@@ -365,6 +366,7 @@
       const k = KNOTEN[t.knoten], von = RICHTUNG[t.von];
       if (t.art === 'ampel' && this.farbe(this.ampelGruppe(von.kante)) !== 'gruen') return false;
       if (t.art === 'schild' && k.stopp && k.stopp(von.kante) && v.gestoppt !== t) return false; // Zeichen 206: erst ganz anhalten
+      if (k.frei && !k.frei(v, t)) return false; // eigene Bedingung des Platzes, zum Beispiel: hinter der Kreuzung ist noch Raum
       const he = kurs(von, true);
       for (const u of this.alle) {
         if (u === v) continue;
@@ -626,7 +628,7 @@
     });
   }
 
-  return { bauen, Stadt, START, fahrplan, umplanen, startFrei, Verkehr, weg, suche, RICHTUNG, KANTEN, KNOTEN, TYP, punktBei, naechste, index, mitLaenge };
+  return { bauen, Stadt, START, fahrplan, umplanen, startFrei, Verkehr, weg, suche, RICHTUNG, KANTEN, KNOTEN, TYP, abbiegen, punktBei, naechste, index, mitLaenge };
   }
 
   global.RadlVerkehr = bauen();

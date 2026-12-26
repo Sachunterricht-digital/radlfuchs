@@ -12,7 +12,7 @@
     <g class="arm l"><path d="M0 0-4.4-10.6" stroke-width="4.6"/><path d="M0 0-4.4-10.6" stroke="#f4a51c" stroke-width="2.8"/><circle cx="-4.4" cy="-10.6" r="1.7" fill="#f3c9a5" stroke-width=".8"/></g>
     <g class="arm r"><path d="M0 0 4.4-10.6" stroke-width="4.6"/><path d="M0 0 4.4-10.6" stroke="#f4a51c" stroke-width="2.8"/><circle cx="4.4" cy="-10.6" r="1.7" fill="#f3c9a5" stroke-width=".8"/></g>
     <ellipse cy="3.6" rx="7" ry="6.2" fill="#f4a51c" stroke-width="1.1"/><rect x="-4" y="3.4" width="8" height="7.4" rx="2" fill="#2f7fc1" stroke-width="1"/>
-    <path d="M-2.6-6.4Q0-9 2.6-6.4" fill="#f3c9a5" stroke-width=".9"/><ellipse cy="-1.2" rx="6" ry="6.8" fill="#3b8fd1" stroke-width="1.2"/>
+    <path d="M-2.6-6.4Q0-9 2.6-6.4" fill="#f3c9a5" stroke-width=".9"/><ellipse class="helm" cy="-1.2" rx="6" ry="6.8" fill="#3b8fd1" stroke-width="1.2"/>
     <path d="M-2.6-5.2V2M0-6V2.8M2.6-5.2V2" fill="none" stroke-width="1.1"/></g></svg>`;
   const KIND_FUSS = `<svg viewBox="-10 -10 20 20" aria-hidden="true"><g stroke="#12303f" stroke-linejoin="round" stroke-linecap="round" stroke-width=".9">
     <g class="fuss l"><ellipse cx="-2.6" cy="-2.6" rx="1.5" ry="2.7" fill="#fff"/></g><g class="fuss r"><ellipse cx="2.6" cy="-2.6" rx="1.5" ry="2.7" fill="#fff"/></g>
