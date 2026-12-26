@@ -59,6 +59,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/sicheres-fahrrad.js`:** Ablauf und alle Texte. **`js/fahrrad-bild.js`:** das gezeichnete Fahrrad mit einzelnen Teilen. **`js/platzfahrt.js`:** der Einstieg. Das räumliche Fahrrad endet genau über dem gezeichneten
   - **`werkzeuge/fahrrad-pruefen.cjs`:** spielt die Übung im Browser durch, auch mit falschen Stellen und mit den Pfeilen. Nach jeder Änderung in mehreren Größen laufen lassen, etwa 1180 820, 820 1180, 390 844 und 844 390
 - **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt, also in den Kleinen Übungen und im Stadtplan
+- **Banner (entschieden 26.12.2026):** Bewegt sind nur Wolken und Schwanz, sonst steht alles still. Kein fahrender Radfahrer. Die drei Bilder `banner-schwanz*.webp` macht `werkzeuge/banner-schwanz.py` aus `banner.webp`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Kleine Übungen (entschieden 26.12.2026):** Banner auf der Startseite, darunter die Übungen als Karten zum Wischen, mit Pfeil ab drei Karten. Nur auf der Startseite, nicht im Stadtplan
   - **Karten:** in `app/index.html`. „Wird noch gebaut“ bleibt, bis die Übung spielbar ist, dann wird die Karte zum Link mit „Starten“ und rückt nach vorn. Perspektivwechsel, Schilder erkennen und Das verkehrssichere Fahrrad sind verlinkt
