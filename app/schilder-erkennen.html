@@ -6,6 +6,7 @@
 <title>Schilder erkennen</title>
 <link rel="stylesheet" href="css/radlfuchs.css">
 <link rel="stylesheet" href="css/perspektivwechsel.css">
+<link rel="stylesheet" href="css/uebung.css">
 <link rel="stylesheet" href="css/schilder-erkennen.css">
 </head>
 <body class="perspektive">
@@ -18,7 +19,10 @@
     <button class="laut" id="vorlesen" aria-label="Vorlesen" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h7l9-8v26l-9-8H6zM27 14q5 6 0 12M31 9q9 11 0 22"/></svg></button>
     <div class="frage" aria-live="polite"><p class="runde" id="runde"></p><h1 id="titel"></h1><p id="text"></p></div>
     <a class="knopf hell" id="startseite" href="index.html" hidden>Startseite</a>
-    <div class="antworten" id="antworten"></div>
+    <div class="antwortseite">
+      <div class="antworten" id="antworten"></div>
+      <button class="ueberspringen" id="ueberspringen" hidden>Überspringen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg></button>
+    </div>
   </div>
 </footer>
 <script src="bibliothek/drei.js"></script>
@@ -30,6 +34,7 @@
 <script src="js/schilder-bilder.js"></script>
 <script src="js/schilderwelt.js"></script>
 <script src="js/schilder-aufgaben.js"></script>
+<script src="js/uebung.js"></script>
 <script src="js/schilder-erkennen.js"></script>
 </body>
 </html>

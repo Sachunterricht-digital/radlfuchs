@@ -138,7 +138,7 @@
     hilfe: 'Schau, auf welcher Seite des Schildes das Fahrrad ist.',
     genau: 'Auf dem Schild ist das Fahrrad links. Deshalb fährst du auf der linken Seite des Weges.',
     ort: 'weg', bauen(s) { wegBauen('getrennt', '241-30')(s); s.feld('strasse', 1.4, 1.65, 4.6, 2.7, 0.06); s.feld('rad', 1.4, RADSPUR, 4.6, 1.75, 0.17); s.feld('geh', 1.4, 7.5, 4.6, 2.05, 0.17); },
-    kamera: () => Object.assign({}, WEGBLICK, { y: 0.9, z: 5.6, el: 19, halb: 3 }), anfahrt: nurMenschen, async danach(b) { b.s.feldStand('strasse', 'weg'); b.s.feldStand('geh', 'weg'); b.s.feldStand('rad', 'gelb'); await b.pause(0.5); await heranfahren(b, RADSPUR); }
+    kamera: () => Object.assign({}, WEGBLICK, { y: 0.9, z: 5.6, el: 19, halb: 3 }), anfahrt: nurMenschen, danach: b => heranfahren(b, RADSPUR)
   };
   const DARFST = 'Darfst du hier mit dem Rad fahren?';
   const radweg = s => { s.zeigeWeg('rad'); s.schild(['237'], 0.6, 6.6, -90); }, verbot = s => { s.zeigeWeg('geh'); s.schild(['254'], 0.6, 3.75, -90); };
@@ -197,7 +197,7 @@
     hilfe: 'Der Pfeil zeigt die einzige erlaubte Fahrtrichtung.',
     genau: 'In einer Einbahnstraße dürfen alle nur in die Richtung des Pfeils fahren. Hier ist das links.',
     ort: 'kreuzung', bauen(s) { s.linien('wo'); s.schild(['220-10'], 4.3, 4.3, -90); s.schild(['220-10'], 4.3, -4.3, -90); s.schild(['267'], -4, 7.4, 180); s.schild(['267'], 4, 7.4, 180); s.feld('links', 0, -11, 5.6, 6.6); s.feld('rechts', 0, 11, 5.6, 6.6); },
-    kamera: () => HOCH, anfahrt: heran(-16, -10.6), async danach(b) { b.s.feldStand('rechts', 'weg'); b.s.feldStand('links', 'gelb'); b.s.autoNach(1.65, 26, 90); await b.lauf(4, t => b.s.autoNach(1.65, misch(26, -24, t), 90)); }
+    kamera: () => HOCH, anfahrt: heran(-16, -10.6), async danach(b) { b.s.autoNach(1.65, 26, 90); await b.lauf(4, t => b.s.autoNach(1.65, misch(26, -24, t), 90)); }
   };
   A.schritt = {
     schild: ['325.1'], name: 'Verkehrs\u00adberuhigter Bereich', frage: ['Wie schnell darfst du hier fahren?', 'Ein Kind spielt auf der Straße.'], antworten: ['So schnell wie ein Auto', 'So langsam wie ein Fußgänger'], richtig: 1,

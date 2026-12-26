@@ -6,6 +6,7 @@
 <title>Perspektivwechsel</title>
 <link rel="stylesheet" href="css/radlfuchs.css">
 <link rel="stylesheet" href="css/perspektivwechsel.css">
+<link rel="stylesheet" href="css/uebung.css">
 </head>
 <body class="perspektive">
 <main id="buehne" aria-label="Eine Straße mit einem Haus, dem Fuchs auf dem Fahrrad und einem roten Auto"></main>
@@ -19,7 +20,10 @@
     <button class="laut" id="vorlesen" aria-label="Vorlesen" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h7l9-8v26l-9-8H6zM27 14q5 6 0 12M31 9q9 11 0 22"/></svg></button>
     <div class="frage" aria-live="polite"><h1 id="titel"></h1><p id="text"></p></div>
     <a class="knopf hell" id="startseite" href="index.html" hidden>Startseite</a>
-    <div class="antworten" id="antworten"></div>
+    <div class="antwortseite">
+      <div class="antworten" id="antworten"></div>
+      <button class="ueberspringen" id="ueberspringen" hidden>Überspringen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg></button>
+    </div>
   </div>
   <div class="karten" id="karten" hidden>
     <button data-art="richtig"><img src="bilder/von-oben-1.webp" alt="Haus oben, Fuchs links, Auto rechts" width="708" height="536"><b></b></button>
@@ -33,6 +37,7 @@
 <script src="js/fuchsrad.js"></script>
 <script src="js/szene.js"></script>
 <script src="js/strasse.js"></script>
+<script src="js/uebung.js"></script>
 <script src="js/perspektivwechsel.js"></script>
 </body>
 </html>

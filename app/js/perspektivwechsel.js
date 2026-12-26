@@ -3,9 +3,10 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id), buehne = $('buehne'), leiste = $('leiste'), titel = $('titel'), text = $('text'), antworten = $('antworten'), karten = $('karten'), merk = $('merkbild'), kipp = $('kipp'), griff = $('griff');
-  const ruhig = matchMedia('(prefers-reduced-motion: reduce)'), { SPUR, PLATZ, LAGE } = RadlStrasse.MASSE;
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)'), { SPUR, PLATZ, LAGE } = RadlStrasse.MASSE, { stueck, fertig, haken, UEBERSPRUNGEN } = RadlUebung;
   const klemm = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); }, misch = (a, b, t) => a + (b - a) * t;
   const SERIE = 3, HOECHSTENS = 9;         // geschafft nach drei Aufgaben ohne Hilfe auf dem Platz, spätestens nach neun
+  const GRUEN = '#35b565';                 // richtig gelöst. Gelb zeigt beim Erklären die rechte Seite
   const PFEIL_SPAETER = 8;                 // Sekunden, dann erscheint auf dem Platz der Richtungspfeil als Hilfe
 
   const TEXTE = {
@@ -66,15 +67,15 @@
   }
 
   // ---------- Leiste und Fingertipps
-  function sagen(t, zusatz) { RadlVorlesen.still(); titel.textContent = t[0]; text.textContent = zusatz || t[1]; antworten.replaceChildren(); leisteMessen(0.35); }
+  function sagen(t, zusatz, richtig) { RadlVorlesen.still(); titel.parentNode.classList.toggle('richtig', !!richtig); titel.textContent = t[0]; text.textContent = zusatz || t[1]; antworten.replaceChildren(); leisteMessen(0.35); }
   function knoepfe(...namen) { // löst mit der Nummer des Knopfs auf
     return new Promise(gut => { antworten.replaceChildren(...namen.map((n, i) => { const b = document.createElement('button'); b.className = 'knopf' + (i < namen.length - 1 ? ' hell' : ''); b.textContent = n; b.onclick = () => { antworten.replaceChildren(); gut(i); }; return b; })); leisteMessen(0.35); });
   }
   let tipp = null;
-  buehne.addEventListener('click', e => { if (!tipp) return; const r = buehne.getBoundingClientRect(), wo = s.treffer(e.clientX - r.left, e.clientY - r.top), w = wo && tipp.pruefen(wo); if (w) { const g = tipp.gut; tipp = null; g(w); } });
+  buehne.addEventListener('click', e => { if (!tipp) return; const r = buehne.getBoundingClientRect(), wo = s.treffer(e.clientX - r.left, e.clientY - r.top), w = wo && tipp.pruefen(wo); if (w) { if (w === 'rechts') haken(e.clientX - r.left, e.clientY - r.top, document.body); const g = tipp.gut; tipp = null; g(w); } });
   const tippen = pruefen => new Promise(gut => { tipp = { pruefen, gut }; });
   const seiteGetippt = w => Math.abs(w.vor) < 3.4 && Math.abs(w.rechts) > 0.95 && Math.abs(w.rechts) < 4.4 ? (w.rechts > 0 ? 'rechts' : 'links') : null;
-  function merken(bild, unterschrift) { merk.hidden = !bild; if (bild) { merk.querySelector('img').src = bild; merk.querySelector('p').textContent = unterschrift; } }
+  function merken(bild, unterschrift) { merk.hidden = !bild; merk.classList.remove('richtig'); if (bild) { merk.querySelector('img').src = bild; merk.querySelector('p').textContent = unterschrift; } }
   function foto() { malen(); const c = document.createElement('canvas'), q = s.r.domElement, h = q.height * (1 - verdeckt / s.h); c.width = 540; c.height = Math.round(540 * Math.min(0.62, h / q.width)); const b = Math.min(q.width, h * c.width / c.height); c.getContext('2d').drawImage(q, (q.width - b) / 2, h - b * c.height / c.width, b, b * c.height / c.width, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.85); }
 
   // ---------- Schritt 1: vermuten und kippen
@@ -98,7 +99,7 @@
       karten.hidden = true; merken(wahl.querySelector('img').src, 'Deine Vermutung'); sagen(TEXTE.kippen); neigen(8); kipp.hidden = false; kippbar = true;
       await new Promise(gut => { ganzOben = gut; });
       const art = wahl.dataset.art; sagen(TEXTE.passt); let sagtJa = await knoepfe('Nein, neu wählen', 'Ja') === 1;
-      if (art === 'richtig') { sagen(sagtJa ? TEXTE.richtig : TEXTE.doch); await knoepfe('Weiter'); break; }
+      if (art === 'richtig') { fertig(); merk.classList.add('richtig'); sagen(sagtJa ? TEXTE.richtig : TEXTE.doch, '', sagtJa); await knoepfe('Weiter'); break; }
       if (sagtJa) { sagen(TEXTE[art]); await knoepfe('Neu wählen'); }
       kippbar = false; kipp.hidden = true; const von = hoehe; await lauf(1.6, t => neigen(misch(von, 8, weich(t)) > 86.4 ? 86.4 : misch(von, 8, weich(t)))); merken();
     }
@@ -137,23 +138,27 @@
       const pf = s.pfeil.visible; sagen(TEXTE.hilfe); if (pf) lauf(0.4, t => s.pfeilDeckung(1 - t)); await fliegen(hinten(), 3.8);
       while (await tippen(seiteGetippt) !== 'rechts') sagen(TEXTE.hand);
     }
-    await lauf(0.4, t => { s.seite('rechts', 1, t); s.seite('links', 1 - t, 0); });
+    fertig(); await lauf(0.4, t => { s.seite('rechts', 1, t, GRUEN); s.seite('links', 1 - t, 0); });
     if (!ohneHilfe) { await pause(0.5); await fliegen(sicht(), 4.6); }
-    zeigePfeil(); sagen(['Genau.', GENAU[a.bild]]); await knoepfe('Weiter'); s.seite('rechts', 0, 0); s.pfeilDeckung(0); return ohneHilfe;
+    zeigePfeil(); sagen(['Genau.', GENAU[a.bild]], '', true); await knoepfe('Weiter'); s.seite('rechts', 0, 0); s.pfeilDeckung(0); return ohneHilfe;
   }
   async function ueben() {
-    let nr = 0, serie = 0, vorher = 'runter', hatRunter = false; for (const a of STRASSE) await aufgabe(a, ++nr);
+    let nr = 0, serie = 0, vorher = 'runter', hatRunter = false; let ausgelassen = false;
+    const naechste = async a => { const gut = await stueck(aufgabe(a, ++nr)); if (gut === UEBERSPRUNGEN) { abbrechen(); ausgelassen = true; return true; } return gut; }; // Übersprungenes zählt mit, damit ein Ende kommt
+    for (const a of STRASSE) await naechste(a);
     while (serie < SERIE && nr < HOECHSTENS) {
       let bild = serie === SERIE - 1 && !hatRunter ? 'runter' : mischen(['links', 'rechts', 'runter', 'runter', 'hoch']).find(b => b !== vorher); // „nach unten“ kommt in jeder Serie vor
-      if (await aufgabe({ bild, platz: true }, ++nr)) { serie++; hatRunter = hatRunter || bild === 'runter'; } else { serie = 0; hatRunter = false; } vorher = bild;
+      if (await naechste({ bild, platz: true })) { serie++; hatRunter = hatRunter || bild === 'runter'; } else { serie = 0; hatRunter = false; } vorher = bild;
     }
-    return serie >= SERIE;
+    return serie >= SERIE && !ausgelassen;
   }
 
+  // Nach dem Überspringen alles abräumen. Der alte Abschnitt wartet danach für immer und wird vergessen
+  function abbrechen() { laeufe.clear(); tipp = ganzOben = null; kippbar = false; kipp.hidden = karten.hidden = true; merken(); s.ringStand(0); s.pfeilDeckung(0); s.seite('rechts', 0, 0); s.seite('links', 0, 0); antworten.replaceChildren(); leisteMessen(); }
   async function ablauf() {
     for (;;) {
-      await vermuten(); await mitfahren(); const gut = await ueben();
-      sagen(gut ? TEXTE.ende : TEXTE.weiterUeben); $('startseite').hidden = false; await knoepfe('Noch einmal'); $('startseite').hidden = true;
+      if (await stueck(vermuten()) === UEBERSPRUNGEN) { abbrechen(); neigen(90); } if (await stueck(mitfahren()) === UEBERSPRUNGEN) abbrechen();
+      const gut = await ueben(); fertig(); sagen(gut ? TEXTE.ende : TEXTE.weiterUeben, '', false); $('startseite').hidden = false; await knoepfe('Noch einmal'); $('startseite').hidden = true;
     }
   }
 

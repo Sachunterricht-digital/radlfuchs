@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
   const T = global.THREE, G = Math.PI / 180, V = (x, y, z) => new T.Vector3(x, y, z);
-  const ASPHALT = '#5f6772', WEG = '#f3e3c3', GRAS = '#a5d95f', KANTE = '#40525e', PETROL = '#1f5b69', GELB = '#ffd21a', ZIEGEL = '#e8825f';
+  const ASPHALT = '#5f6772', WEG = '#f3e3c3', GRAS = '#a5d95f', KANTE = '#40525e', PETROL = '#1f5b69', GELB = '#ffd21a', GRUEN = '#35b565', ZIEGEL = '#e8825f';
   const R = 3.25, ECKE = 2.5;                                              // halbe Fahrbahn, Eckradius
   const BREIT = { 102: 0.9, 123: 0.9, 205: 0.9, 206: 0.9, 301: 0.9, 306: 0.85, '325.1': 1, '220-10': 0.8 }; // sonst 0,6 m
   const RADWEG = { von: 4.25, gemeinsam: 3, rad: 2, geh: 2.4 };            // Wege neben der Straße, hinter dem Grünstreifen
@@ -51,11 +51,11 @@
     }
     streifen(l, b, x, z, y = 0.045) { this.flaeche(l, b, '#ffffff', x, z, y, this.extra); }
 
-    // ---------- Tippflächen: gestrichelt zum Auswählen, gelb als Lösung
+    // ---------- Tippflächen: gestrichelt zum Auswählen, grün als Lösung
     feld(name, x, z, l, b, y = 0.06) { this.felder[name] = { x, z, l, b, y, g: null }; this.feldStand(name, 'offen'); }
     feldStand(name, art) {
-      const f = this.felder[name]; if (f.g) this.extra.remove(f.g); f.art = art; f.g = null; if (art === 'weg') return; const s = rechteck(f.l, f.b, 0.4), gelb = art === 'gelb';
-      f.g = new T.Group(); f.g.position.set(f.x, f.y, f.z); const r = eben(rand(s, 0.12, gelb ? 0 : 0.5), gelb ? '#ffffff' : PETROL); r.position.y = 0.012; r.renderOrder = 2; f.g.add(eben(new T.ShapeGeometry(s, 12), gelb ? GELB : '#ffffff', gelb ? 0.9 : 0.62), r); this.extra.add(f.g);
+      const f = this.felder[name]; if (f.g) this.extra.remove(f.g); f.art = art; f.g = null; if (art === 'weg') return; const s = rechteck(f.l, f.b, 0.4), gruen = art === 'gruen';
+      f.g = new T.Group(); f.g.position.set(f.x, f.y, f.z); const r = eben(rand(s, 0.12, gruen ? 0 : 0.5), gruen ? '#ffffff' : PETROL); r.position.y = 0.012; r.renderOrder = 2; f.g.add(eben(new T.ShapeGeometry(s, 12), gruen ? GRUEN : '#ffffff', gruen ? 0.92 : 0.62), r); this.extra.add(f.g);
     }
     treffer(px, py) { // Name der angetippten Fläche
       const p = V(0, 0, 0); this.zeiger.setFromCamera(new T.Vector2(px / this.b * 2 - 1, 1 - py / this.h * 2), this.kamera); if (!this.zeiger.ray.intersectPlane(this.boden, p)) return null;

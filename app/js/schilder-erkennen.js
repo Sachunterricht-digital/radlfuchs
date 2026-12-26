@@ -1,14 +1,15 @@
 /* Kleine Übung „Schilder erkennen“: Der Fuchs fährt auf ein Schild zu, die SuS entscheiden, was sie dort tun. Danach zeigt die Szene, was passiert.
-   Vier Runden, ähnliche Schilder stehen am Ende nebeneinander. Schilder mit falscher Antwort kommen in Runde 4 noch einmal.
+   Vier Runden, ähnliche Schilder stehen am Ende nebeneinander. Schilder mit falscher Antwort kommen in Runde 4 noch einmal, übersprungene nicht.
    Texte und Aufgaben stehen in schilder-aufgaben.js, die Orte in schilderwelt.js. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id), buehne = $('buehne'), leiste = $('leiste'), runde = $('runde'), titel = $('titel'), text = $('text'), antworten = $('antworten'), karte = $('schildkarte'), vergleich = $('vergleich');
-  const ruhig = matchMedia('(prefers-reduced-motion: reduce)'), W = RadlSchilderwelt, { A, RUNDEN } = RadlSchilderAufgaben;
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)'), W = RadlSchilderwelt, { A, RUNDEN } = RadlSchilderAufgaben, { stueck, fertig, haken, UEBERSPRUNGEN } = RadlUebung;
   const klemm = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); }, misch = (a, b, t) => a + (b - a) * t;
   const mischen = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const bildVon = n => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(RadlSchilderBilder[n]);
 
+  const GRUEN = 0.8;                                                       // Sekunden, so lange bleibt die richtige Antwort grün stehen
   let s, kam, verdeckt = 0, dichte = Math.min(devicePixelRatio || 1, 2), neu = true, langsam = 0, jetzt = null; const laeufe = new Set(), orte = {};
 
   // ---------- Bewegungen: lauf(sekunden, t => ...) läuft von 0 bis 1
@@ -39,15 +40,15 @@
   }
 
   // ---------- Leiste, Schildkarte und Antworten
-  function sagen(t, u) { RadlVorlesen.still(); titel.textContent = t; text.textContent = u; antworten.replaceChildren(); leisteMessen(0.3); }
-  function knoepfe(namen, art) { // löst mit der Nummer des Knopfs auf
-    return new Promise(gut => { antworten.replaceChildren(...namen.map((n, i) => { const k = document.createElement('button'); k.className = 'knopf' + art; k.textContent = n; k.onclick = () => { antworten.replaceChildren(); gut(i); }; return k; })); leisteMessen(0.3); });
+  function sagen(t, u, richtig) { RadlVorlesen.still(); titel.parentNode.classList.toggle('richtig', !!richtig); titel.textContent = t; text.textContent = u; antworten.replaceChildren(); leisteMessen(0.3); }
+  function knoepfe(namen, art, richtig) { // löst mit der Nummer des Knopfs auf, der richtige wird vorher grün
+    return new Promise(gut => { antworten.replaceChildren(...namen.map((n, i) => { const k = document.createElement('button'); k.className = 'knopf' + art; k.textContent = n; k.onclick = async () => { if (i === richtig) { fertig(true); for (const a of antworten.children) a.classList.add(a === k ? 'richtig' : 'blass'); await pause(GRUEN); } antworten.replaceChildren(); gut(i); }; return k; })); leisteMessen(0.3); });
   }
-  const weiter = (name = 'Weiter') => knoepfe([name], '');
+  const weiter = (name = 'Weiter') => { fertig(); return knoepfe([name], ''); };
   function schilder(a) { const d = document.createElement('div'); d.className = 'schilder'; d.append(...a.schild.map(n => { const i = document.createElement('img'); i.src = bildVon(n); i.alt = ''; if (n.startsWith('1002')) i.className = 'zusatz'; return i; })); return d; }
   function zeigeKarte(a) { const n = document.createElement('figcaption'); n.textContent = a.name; n.hidden = true; karte.replaceChildren(schilder(a), n); karte.className = 'schildkarte' + (a.karte ? ' ' + a.karte : ''); karte.hidden = false; }
   let tipp = null;
-  buehne.addEventListener('click', e => { if (!tipp) return; const r = buehne.getBoundingClientRect(), f = s.treffer(e.clientX - r.left, e.clientY - r.top); if (f) { const t = tipp; tipp = null; t(f); } });
+  buehne.addEventListener('click', e => { if (!tipp) return; const r = buehne.getBoundingClientRect(), f = s.treffer(e.clientX - r.left, e.clientY - r.top); if (f) { const t = tipp; tipp = null; if (f === jetzt.richtig) haken(e.clientX - r.left, e.clientY - r.top, document.body); t(f); } });
   const tippen = () => new Promise(gut => { tipp = gut; });
 
   // ---------- Eine Aufgabe. Gibt zurück, ob die erste Antwort richtig war
@@ -57,10 +58,11 @@
     const sicht = t => { a.anfahrt(s, t); kam = a.kamera(s, t); }; sicht(0); zeigeKarte(a); sagen(...a.frage); verdeckt = 0; leisteMessen(); malen(); blende(0, 1);
     await lauf(2, sicht); let ohneHilfe = true;
     for (;;) {
-      const wahl = a.tippen ? await tippen() : await knoepfe(a.antworten, ' hell'); if (wahl === a.richtig) break;
+      const wahl = a.tippen ? await tippen() : await knoepfe(a.antworten, ' hell', a.richtig); if (wahl === a.richtig) break;
       ohneHilfe = false; karte.classList.add('gross'); sagen('Schau noch einmal genau hin.', a.hilfe);
     }
-    karte.classList.remove('gross'); karte.querySelector('figcaption').hidden = false; sagen('Genau.', a.genau); a.danach(b); await weiter(); return ohneHilfe;
+    fertig(true); if (a.tippen) { for (const f of Object.keys(s.felder)) s.feldStand(f, f === a.richtig ? 'gruen' : 'weg'); neu = true; await pause(GRUEN); }
+    karte.classList.remove('gross'); karte.querySelector('figcaption').hidden = false; sagen('Genau.', a.genau, true); a.danach(b); await weiter(); return ohneHilfe;
   }
 
   // ---------- Zwei Schilder nebeneinander, am Ende die Schilder zum Üben
@@ -72,19 +74,20 @@
     laeufe.clear(); const teile = v.bilder.map(([id, satz]) => ({ a: A[id], bild: foto(A[id]), satz })); tafel(teile, 'zwei'); sagen('Vergleiche die Schilder.', v.text); malen(); await weiter();
   }
 
+  function abbrechen() { laeufe.clear(); tipp = null; buehne.style.opacity = 1; } // die übersprungene Aufgabe wartet danach für immer und wird vergessen
   async function ablauf() {
     for (;;) {
-      const nochmal = new Set(); $('startseite').hidden = true;
+      const nochmal = new Set(); let ausgelassen = 0; $('startseite').hidden = true;
       for (const [i, r] of RUNDEN.entries()) {
         runde.textContent = 'Runde ' + (i + 1) + ' von ' + RUNDEN.length + ': ' + r.name;
         for (const g of r.gruppen) {
           const liste = g.folge || mischen(r.wiederholen ? [...g.mischen, ...nochmal] : g.mischen); if (r.wiederholen) nochmal.clear();
-          for (const id of liste) if (!await aufgabe(A[id])) nochmal.add(id);
-          if (g.vergleich) await vergleichen(g.vergleich);
+          let gespielt = 0; for (const id of liste) { const gut = await stueck(aufgabe(A[id])); if (gut === UEBERSPRUNGEN) { abbrechen(); ausgelassen++; } else { gespielt++; if (!gut) nochmal.add(id); } }
+          if (g.vergleich && gespielt) await vergleichen(g.vergleich);
         }
       }
       runde.textContent = ''; laeufe.clear(); karte.hidden = true; const offen = [...new Map([...nochmal].map(id => [A[id].schild.join(), A[id]])).values()];
-      if (offen.length) { tafel(offen.map(a => ({ a })), 'liste'); sagen('Geschafft', offen.length > 1 ? 'Diese Schilder kannst du noch einmal üben.' : 'Dieses Schild kannst du noch einmal üben.'); } else sagen('Geschafft', 'Achte auf deinem Schulweg auf diese Schilder.');
+      if (offen.length) { tafel(offen.map(a => ({ a })), 'liste'); sagen('Geschafft', offen.length > 1 ? 'Diese Schilder kannst du noch einmal üben.' : 'Dieses Schild kannst du noch einmal üben.'); } else if (ausgelassen) sagen('Ende der Übung', ausgelassen > 1 ? 'Du hast ' + ausgelassen + ' Aufgaben übersprungen. Probiere sie beim nächsten Mal aus.' : 'Du hast eine Aufgabe übersprungen. Probiere sie beim nächsten Mal aus.'); else sagen('Geschafft', 'Achte auf deinem Schulweg auf diese Schilder.');
       $('startseite').hidden = false; await weiter('Noch einmal');
     }
   }
