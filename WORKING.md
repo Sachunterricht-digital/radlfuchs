@@ -44,9 +44,17 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Schluss:** drei Aufgaben auf der Straße mit Richtungspfeil, danach auf einem Platz ohne Straßenseiten. Auf der Straße liegt rechts immer der Gehweg, dort ließe sich die Lösung ohne Umdenken finden. Geschafft nach drei Aufgaben in Folge ohne Hilfe, spätestens nach neun ist Ende
   - **`js/perspektivwechsel.js`:** Ablauf und alle Texte. **`js/strasse.js`:** Straße, Platz, Flächen am Auto und Kamera, baut auf `szene.js` auf. **`js/fuchs-raum.js`:** der Fuchs auf dem Rad als räumliche Figur, für jede Szene nutzbar
   - **`werkzeuge/perspektivwechsel-pruefen.cjs`:** spielt die Übung im Browser durch und vergleicht jeden Text mit dem Bild. **`werkzeuge/perspektivwechsel-bilder.cjs`:** erzeugt die drei Auswahlbilder neu
+- **`app/schilder-erkennen.html`:** Kleine Übung Schilder erkennen, Vorschau, Branch `claude/project-thread-fo2wfq`, noch nicht auf `main`. Baut auf Perspektivwechsel (PR 6) und Startseite (PR 2) auf. Auf einem echten iPad noch nicht getestet
+  - **Ablauf (Bildentwurf abgenommen 26.12.2026):** vier Runden: Anhalten oder nicht, Wer hat Vorfahrt, Wo darf ich fahren, Alles gemischt. Schwerpunkt auf Schildern, die oft verwechselt werden: Vorfahrt gewähren und Stoppschild, abknickende Vorfahrtstraße, gemeinsamer und getrennter Geh- und Radweg. Danach stehen beide Schilder nebeneinander
+  - **Fehler:** kein „Falsch!“. Das Schild wird groß, ein Hinweis erscheint, dann wird noch einmal geantwortet. Schilder mit falscher Antwort kommen in Runde 4 wieder
+  - **`js/schilder-aufgaben.js`:** alle Texte, Antworten und Szenen. **`js/schilder-erkennen.js`:** Ablauf. **`js/schilderwelt.js`:** Kreuzung, Straße mit Weg und Kreisverkehr, baut auf `szene.js` auf. Alle Orte teilen sich einen Zeichner
+  - **`js/schilder-bilder.js`:** erzeugt von `werkzeuge/schilder-bilder.cjs`, nach jeder Änderung an einem Schild neu erzeugen
+  - **`werkzeuge/schilder-pruefen.cjs`:** spielt die Übung im Browser durch, auch mit falschen Antworten. Nach jeder Änderung an Texten oder Szenen laufen lassen
+  - **Bewusst ausgespart:** Handzeichen beim Geradeausfahren an der abknickenden Vorfahrtstraße und Rechts vor Links zwischen den beiden Vorfahrtästen, erst mit der Verkehrspolizei klären
+  - **Schilder:** `Zeichen_241-30.svg` war seitenverkehrt (zeigte 241-31) und ist berichtigt, auch in `images/signs`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Kleine Übungen (entschieden 26.12.2026):** Banner auf der Startseite, darunter die Übungen als Karten zum Wischen, mit Pfeil ab drei Karten. Nur auf der Startseite, nicht im Stadtplan
-  - **Karten:** in `app/index.html`. „Wird noch gebaut“ bleibt, bis die Übung spielbar ist, dann wird die Karte zum Link mit „Starten“ und rückt nach vorn. Perspektivwechsel ist verlinkt, die Seite selbst kommt mit PR 6
+  - **Karten:** in `app/index.html`. „Wird noch gebaut“ bleibt, bis die Übung spielbar ist, dann wird die Karte zum Link mit „Starten“ und rückt nach vorn. Perspektivwechsel und Schilder erkennen sind verlinkt
   - **„Alle zeigen“:** erst ab etwa acht Übungen
 - **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
