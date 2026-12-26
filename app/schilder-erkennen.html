@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Schilder erkennen</title>
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="stylesheet" href="css/perspektivwechsel.css">
+<link rel="stylesheet" href="css/uebung.css">
+<link rel="stylesheet" href="css/schilder-erkennen.css">
+</head>
+<body class="perspektive amstart">
+<main id="buehne" aria-label="Der Fuchs fährt mit dem Fahrrad auf ein Verkehrsschild zu"></main>
+<section class="startbild" id="startbild">
+  <div>
+    <h1>Schilder erkennen</h1>
+    <h2>Aufgabe</h2>
+    <p>Schau dir jedes Verkehrsschild genau an. Entscheide, was du dort tun musst.</p>
+    <h2>Ziel</h2>
+    <p>Du kannst ähnliche Schilder unterscheiden und weißt, was sie bedeuten.</p>
+    <button class="knopf" id="los">Los geht’s</button>
+  </div>
+</section>
+<nav class="oben" aria-label="Startseite und Ton">
+  <a class="rund" id="zurueck" href="index.html" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20"/></svg></a>
+  <button class="rund" id="ton" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h4L12.5 5v14l-5-4.2h-4z"/><path class="an" d="M16 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="aus" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+</nav>
+<section class="vergleich" id="vergleich" hidden></section>
+<figure class="schildkarte" id="schildkarte" hidden></figure>
+<footer class="leiste" id="leiste">
+  <div class="zeile">
+    <button class="blaettern zur" id="zurueckblaettern" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button>
+    <div class="frage" aria-live="polite"><p class="runde" id="runde"></p><h1 id="titel"></h1><p id="text"></p></div>
+    <a class="knopf hell" id="startseite" href="index.html" hidden>Startseite</a>
+    <div class="antworten" id="antworten"></div>
+    <button class="blaettern vor" id="weiter" aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></button>
+  </div>
+</footer>
+<script src="bibliothek/drei.js"></script>
+<script src="js/fuchs-raum.js"></script>
+<script src="js/fuchsrad.js"></script>
+<script src="js/szene.js"></script>
+<script src="js/strasse.js"></script>
+<script src="js/schilder-bilder.js"></script>
+<script src="js/schilderwelt.js"></script>
+<script src="js/schilder-aufgaben.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/uebung.js"></script>
+<script src="js/schilder-erkennen.js"></script>
+</body>
+</html>

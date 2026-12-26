@@ -1,26 +1,21 @@
 /* Menü mit Stadtplan: Liste, Karte und Leiste unten gehören zusammen. */
 (function () {
   'use strict';
-  const { Karte, neu } = window.RadlKarte, STATIONEN = window.RadlStationen, lesen = window.RadlVorlesen;
+  const { Karte, neu } = window.RadlKarte, STATIONEN = window.RadlStationen;
   const SIMULATOR = 'freies-feld.html'; // das Freie Feld in der neuen Fassung
   const $ = id => document.getElementById(id);
-  const liste = $('stationen'), titel = $('titel'), aufgabe = $('aufgabe'), worte = $('worte'), laut = $('laut'), los = $('los');
+  const liste = $('stationen'), titel = $('titel'), aufgabe = $('aufgabe'), worte = $('worte'), los = $('los');
   let gewaehlt = 0, drin = false;
 
   for (const st of STATIONEN) {
     const li = neu('li', '', liste), b = neu('button', '', li);
     b.type = 'button'; b.dataset.nr = st.nr;
     neu('b', '', b).textContent = st.nr; b.append(st.name);
-    b.addEventListener('click', () => tippen(st.nr));
+    b.addEventListener('click', () => waehlen(st.nr));
   }
-  const karte = new Karte($('karte'), { beiWahl: tippen, beiAnkunft: () => { if (lesen.an && beruehrt && !drin) vorlesen(); } });
-  let beruehrt = false;
+  const karte = new Karte($('karte'), { beiWahl: waehlen });
 
   const karteDa = () => karte.el.clientWidth > 0; // auf dem Handy gibt es nur die Liste
-  function vorlesen() {
-    const st = STATIONEN[gewaehlt - 1];
-    lesen.lies(`${st.name}. ${st.text}`, an => laut.classList.toggle('spricht', an));
-  }
 
   function leiste() {
     const st = STATIONEN[gewaehlt - 1];
@@ -38,21 +33,20 @@
     try { localStorage.setItem('radlfuchs-station', nr); } catch (e) { /* ohne Speicher */ }
     try { history.replaceState(null, '', '#station-' + nr); } catch (e) { /* im Rahmen gesperrt */ }
   }
-  function tippen(nr, vonHand = true) {
-    if (vonHand) { beruehrt = true; lesen.entsperren(); }
-    lesen.still();
+  function waehlen(nr) { RadlTon.wahl(); tippen(nr); }
+  function tippen(nr) {
     if (drin) { drin = false; karte.heraus(); }
     const gleich = nr === gewaehlt;
     gewaehlt = nr; leiste();
-    if (!karteDa()) { karte.hinstellen(nr); if (lesen.an) vorlesen(); return; }
-    if (gleich && karte.fuchs.stand === 'steht') { if (lesen.an) vorlesen(); return; }
+    if (!karteDa()) { karte.hinstellen(nr); return; }
+    if (gleich && karte.fuchs.stand === 'steht') return;
     karte.fahreZu(nr);
   }
 
   los.addEventListener('click', e => {
     const st = STATIONEN[gewaehlt - 1];
-    if (st.fertig) { lesen.still(); return; } // normaler Link zum Simulator
-    e.preventDefault(); beruehrt = true; lesen.entsperren(); lesen.still();
+    if (st.fertig) return; // normaler Link zum Simulator
+    e.preventDefault(); RadlTon.tipp();
     drin = !drin;
     if (drin) {
       if (karte.fuchs.stand !== 'steht' || karte.fuchs.station !== gewaehlt) karte.hinstellen(gewaehlt);
@@ -61,17 +55,8 @@
     leiste();
   });
 
-  laut.hidden = !lesen.moeglich;
-  const lautZeigen = () => { laut.setAttribute('aria-pressed', lesen.an); };
-  laut.addEventListener('click', () => {
-    lesen.schalten(!lesen.an);
-    if (lesen.an) { beruehrt = true; vorlesen(); }
-    lautZeigen();
-  });
-  lautZeigen();
-
   function ausAdresse() { const m = /^#station-(\d+)$/.exec(location.hash), n = m ? +m[1] : 0; return n >= 1 && n <= STATIONEN.length ? n : 0; }
-  addEventListener('hashchange', () => { const n = ausAdresse(); if (n && n !== gewaehlt) tippen(n, false); });
+  addEventListener('hashchange', () => { const n = ausAdresse(); if (n && n !== gewaehlt) tippen(n); });
 
   let start = ausAdresse();
   if (!start) try { start = +localStorage.getItem('radlfuchs-station') || 0; } catch (e) { /* ohne Speicher */ }

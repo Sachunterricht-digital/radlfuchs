@@ -74,9 +74,9 @@
       this.ring = neu(new T.RingGeometry(2.75, 3.02, 64), '#ffffff', 0.28, 4); this.auto.add(this.ring);
       this.seite('rechts', 0, 0); this.seite('links', 0, 0); this.pfeilDeckung(0); this.ringStand(0);
     }
-    seite(name, offen, gelb) { // 0 bis 1
+    seite(name, offen, gelb, farbe = GELB) { // 0 bis 1. Gelb zeigt die rechte Seite, Grün eine richtige Lösung
       const s = this.seiten[name], d = Math.max(offen, gelb); s.offen = offen; s.gelb = gelb; s.g.visible = d > 0.01;
-      s.f.material.color.set('#ffffff').lerp(new T.Color(GELB), gelb); s.f.material.opacity = d * 0.94; s.r.material.opacity = offen * (1 - gelb); s.w.material.opacity = gelb;
+      s.f.material.color.set('#ffffff').lerp(new T.Color(farbe), gelb); s.f.material.opacity = d * 0.94; s.r.material.opacity = offen * (1 - gelb); s.w.material.opacity = gelb;
     }
     pfeilDeckung(d) { this.pfeil.visible = d > 0.01; for (const m of this.pfeil.children) m.material.opacity = d; }
     ringStand(d, puls = 0) { this.ring.visible = d > 0.01; this.ring.material.opacity = d; this.ring.scale.setScalar(1 + puls * 0.06); }

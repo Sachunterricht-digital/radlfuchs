@@ -1,0 +1,33 @@
+/* Gemeinsam für alle Kleinen Übungen: Pfeile zurück und weiter, dazu das Zeichen für „richtig“. Aussehen in css/uebung.css, Klang in ton.js.
+   Die Seite braucht die Knöpfe mit id zurueckblaettern und weiter.
+   blaettern(schritte)   spielt die Schritte der Reihe nach. Jeder Schritt hat eine Funktion spiel(), die ein Versprechen zurückgibt. Der letzte ist das Ende der Übung.
+                         Tippt jemand auf einen Pfeil, geht es sofort zum Schritt davor oder danach. raeumen() räumt dann laufende Bewegungen ab.
+                         Endet, wenn der letzte Schritt vorbei ist. Die Liste darf unterwegs wachsen
+   start()               Startbild mit Aufgabe und Ziel (id startbild, Knopf id los). Nach dem Antippen spielt die Melodie und das runde Fenster öffnet sich.
+                         Davor muss die Szene schon gemalt sein, das Fenster zeigt sie
+   weiter()              Aufgabe gelöst oder Text gelesen: Der Pfeil wird voll und wartet auf den Fingertipp
+   haken(x, y, ziel)     grüner Haken an der angetippten Stelle, dazu der Klang für „richtig“ */
+(function (global) {
+  'use strict';
+  const zurueck = document.getElementById('zurueckblaettern'), vor = document.getElementById('weiter'), NEU = Symbol('Pfeil'); let warten = null;
+  const bereit = ja => vor.classList.toggle('bereit', ja);
+  function schritt(tun) { // Ergebnis: 1 für weiter, -1 für zurück
+    return new Promise((gut, schlecht) => {
+      warten = null; bereit(false);
+      vor.onclick = () => { if (warten) { RadlTon.tipp(); const w = warten; warten = null; bereit(false); w(); } else gut([1, NEU]); };
+      zurueck.onclick = () => { gut([-1, NEU]); };
+      tun().then(() => gut([1]), schlecht);
+    });
+  }
+  global.RadlUebung = {
+    start() {
+      const bild = document.getElementById('startbild'), b = document.body;
+      return new Promise(gut => { document.getElementById('los').onclick = () => { RadlTon.melodie(); b.classList.replace('amstart', 'oeffnet'); setTimeout(() => { b.classList.remove('oeffnet'); bild.hidden = true; }, 1900); gut(); }; });
+    },
+    async blaettern(schritte, raeumen) {
+      for (let i = 0; i < schritte.length;) { zurueck.disabled = i === 0; vor.disabled = i === schritte.length - 1; const [weg, pfeil] = await schritt(schritte[i].spiel); if (pfeil) raeumen(); i += weg; }
+    },
+    weiter() { return new Promise(gut => { warten = gut; bereit(true); }); },
+    haken(x, y, ziel) { RadlTon.richtig(); for (const a of document.querySelectorAll('.haken')) a.remove(); const h = document.createElement('i'); h.className = 'haken'; h.style.left = x + 'px'; h.style.top = y + 'px'; ziel.append(h); setTimeout(() => h.remove(), 900); }
+  };
+})(window);
