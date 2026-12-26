@@ -1,6 +1,8 @@
 /* Der Fuchs auf dem Fahrrad, räumlich gebaut (three.js), von jeder Seite richtig zu sehen.
    Vorn ist +x, oben +y, rechts +z, Maße in Metern. Alles Unbewegte wird zu zwei Netzen verschmolzen.
-   const f = RadlFuchsRaum(); szene.add(f); f.userData.rollen(weg) dreht Räder, Kurbel und Beine passend zum Weg in Metern */
+   const f = RadlFuchsRaum(); szene.add(f); f.userData.rollen(weg) dreht Räder, Kurbel und Beine passend zum Weg in Metern
+   RadlFuchsRaum({ lose: true }) lässt Kopf, Schwanz, Lampe und Klingel einzeln beweglich, für kleine Geschichten:
+     userData.kopf, .schwanz, .lampe, .klingel   Gruppen, .staunen(0 bis 1)   Augen und Mund, .fuss(0 bis 1)   rechter Fuß vom Pedal auf den Boden */
 window.RadlFuchsRaum = (function () {
   'use strict';
   const T = window.THREE, TINTE = '#12303f', FELL = '#fb930f', WEISS = '#ffffff', GELB = '#ffd21a', BLAU = '#2f93d6', GRAU = '#cfd8dd', DUNKEL = '#39464f';
@@ -32,15 +34,16 @@ window.RadlFuchsRaum = (function () {
   }
 
   // ---------- Fuchs
-  function kopf(e, blick = 0) { // blick in Grad, + = nach rechts
+  const lachen = (e, s) => schlauch([V(.438, -.105, 0), V(.425, -.135, s * .03), V(.395, -.135, s * .075), V(.36, -.105, s * .11)], () => .0085, TINTE, e, 0, 14);
+  const auge = (e, s, [x, y, z]) => { kugel(.036, TINTE, e, [x, y, z], [.5, 1.4, 1], 0); kugel(.012, WEISS, e, [x + .019, y + .023, z - s * .007], [1, 1, 1], 0); };
+  function kopf(e, blick = 0, gesicht = true) { // blick in Grad, + = nach rechts. gesicht: Augen und Mund fest dabei
     const k = new T.Group(); e.add(k); k.rotation.y = -blick * Math.PI / 180;
     kugel(.3, FELL, k, [0, 0, 0], [1, 1, 1.12]);
     kugel(.27, WEISS, k, [.062, -.125, 0], [.95, .66, 1.08], .0);                       // helle Backen
     kugel(.15, WEISS, k, [.27, -.105, 0], [1.15, .72, .95]);                    // Schnauze
     kugel(.052, TINTE, k, [.445, -.062, 0], [1, .8, 1.25], 0);
     for (const s of [-1, 1]) {
-      schlauch([V(.438, -.105, 0), V(.425, -.135, s * .03), V(.395, -.135, s * .075), V(.36, -.105, s * .11)], () => .0085, TINTE, k, 0, 14);
-      kugel(.036, TINTE, k, [.276, .045, s * .125], [.5, 1.4, 1], 0); kugel(.012, WEISS, k, [.295, .068, s * .118], [1, 1, 1], 0);
+      if (gesicht) { lachen(k, s); auge(k, s, [.276, .045, s * .125]); }
       const b = new T.ConeGeometry(.13, .27, 24); b.scale(1, 1, .7); const m = teil(b, FELL, k); m.position.set(-.03, -.13, s * .315); m.rotation.x = s * 2.0;          // Backenhaare
       const o = new T.ConeGeometry(.13, .33, 28); o.scale(.62, 1, 1); const ohr = teil(o, FELL, k); ohr.position.set(-.02, .36, s * .245); ohr.rotation.x = s * .38;  // Ohren
       const i = new T.ConeGeometry(.075, .2, 24); i.scale(.3, 1, 1); const in_ = teil(i, '#7a4a22', k, 0); in_.position.set(.05, .35, s * .24); in_.rotation.x = s * .38;
@@ -69,7 +72,7 @@ window.RadlFuchsRaum = (function () {
     for (let i = 0; i < 18; i++) { const a = i / 18 * 2 * Math.PI; rohr(V(0, 0, 0), V(Math.cos(a) * (R - .07), Math.sin(a) * (R - .07), 0), .0035, '#5b6b76', w, 0); } rohr(V(0, 0, -.055), V(0, 0, .055), .028, GRAU, w);
     for (const a of [.7, .7 + Math.PI]) { const q = quader(.085, .036, .03, '#ffc414', w, [Math.cos(a) * .19, Math.sin(a) * .19, 0], .006, .006); q.rotation.z = a + Math.PI / 2; } return w;
   }
-  function rahmen(g) {
+  function rahmen(g, lose) {
     const SA = V(-.2, .78, 0), ST = V(.33, .78, 0), TR = TRETLAGER, H = HINTEN;
     const blech = (p, a, b) => { const t = new T.TorusGeometry(R + .035, .034, 10, 36, b - a); t.rotateZ(a); t.scale(1, 1, 1.25); teil(t, BLAU, g).position.set(...p); };
     blech(H, 1.0, 3.35); blech(VORN, .45, 2.3);
@@ -80,21 +83,32 @@ window.RadlFuchsRaum = (function () {
     for (const s of [-1, 1]) rohr(V(.52, R, s * .06), V(.395, .69, s * .045), .016, BLAU, g); quader(.05, .05, .13, BLAU, g, [.395, .69, 0], .02);
     rohr(V(.395, .69, 0), V(.31, .9, 0), .025, BLAU, g); rohr(V(.31, .9, 0), V(.285, .97, 0), .018, GRAU, g);
     for (const s of [-1, 1]) { schlauch([V(.285, .975, 0), V(.31, .99, s * .1), V(.29, .995, s * .2), V(.2, .985, s * .265)], () => .015, GRAU, g, undefined, 24); rohr(V(.24, .99, s * .245), V(.13, .975, s * .285), .024, DUNKEL, g); }
-    const lampe = teil(new T.CylinderGeometry(.062, .03, .09, 24), WEISS, g); lampe.rotation.z = -Math.PI / 2; lampe.position.set(.5, .8, 0); kugel(.03, GRAU, g, [.285, 1.03, .13]);
+    if (lose) rohr(V(.36, .79, 0), V(.45, .8, 0), .011, GRAU, g, .007); else { lampe(g, LAMPE); klingel(g, KLINGEL); }
     rohr(V(TR.x, TR.y, -.1), V(TR.x, TR.y, .1), .022, GRAU, g);
   }
+  const LAMPE = [.5, .8, 0], KLINGEL = [.285, 1.03, .13];
+  function lampe(e, p) { const m = teil(new T.CylinderGeometry(.062, .03, .09, 24), WEISS, e); m.rotation.z = -Math.PI / 2; m.position.set(...p); }
+  function klingel(e, p) { kugel(.03, GRAU, e, p); }
   function kurbel() { // Mitte im Tretlager, rechte Kurbel zeigt nach +x
     const k = new T.Group(); k.position.copy(TRETLAGER); teil(new T.TorusGeometry(.075, .011, 8, 40), GRAU, k, .007).position.z = .065;
     rohr(V(0, 0, .095), V(KURBEL, 0, .1), .013, GRAU, k); rohr(V(0, 0, -.095), V(-KURBEL, 0, -.1), .013, GRAU, k); return k;
   }
   function pedal() { const p = new T.Group(); quader(.11, .03, .09, DUNKEL, p, [0, 0, 0], .01); for (const x of [-.052, .052]) quader(.012, .022, .06, '#ffc414', p, [x, 0, 0], .003, .004); return p; }
 
-  return function () {
-    const g = new T.Group(), fest = new T.Group(); g.add(fest); rahmen(fest);
+  return function ({ lose = false } = {}) {
+    const g = new T.Group(), fest = new T.Group(); g.add(fest); rahmen(fest, lose);
     const l = new T.LatheGeometry([[0, 0], [.13, .005], [.185, .07], [.2, .17], [.185, .29], [.15, .4], [.1, .48], [0, .51]].map(p => new T.Vector2(...p)), 32), b = teil(l, FELL, fest); b.position.set(-.24, .87, 0); b.rotation.z = -.3;
     kugel(.18, WEISS, fest, [-.085, 1.08, 0], [.66, 1.05, .68], 0).rotation.z = -.3;
     for (const s of [-1, 1]) arm(fest, V(-.12, 1.25, s * .12), V(.02, 1.07, s * .27), V(.135, 1.025, s * .265));
-    schwanz(fest, [-.38, .98, 0], 0, .8); kopf(fest).position.set(-.06, 1.6, 0); verschmelzen(fest);
+    if (!lose) { schwanz(fest, [-.38, .98, 0], 0, .8); kopf(fest).position.set(-.06, 1.6, 0); } verschmelzen(fest); let boden = 0;
+    if (lose) {
+      const u = g.userData, einzeln = (name, p, bau) => { const e = new T.Group(); bau(e); verschmelzen(e); e.position.set(...p); g.add(e); return u[name] = e; };
+      einzeln('schwanz', [-.38, .98, 0], e => schwanz(e, [0, 0, 0], 0, .8)); einzeln('lampe', LAMPE, e => { lampe(e, [0, 0, 0]); teil(new T.CylinderGeometry(.05, .05, .012, 24).rotateZ(Math.PI / 2), '#ffe98a', e, 0).position.x = .046; }); einzeln('klingel', KLINGEL, e => { kugel(.045, GRAU, e, [0, 0, 0], [1, .8, 1]); kugel(.012, WEISS, e, [0, .036, 0]); });
+      const k = einzeln('kopf', [-.06, 1.6, 0], e => kopf(e, 0, false)), froh = new T.Group(), o = new T.Group(), augen = [-1, 1].map(s => { const a = new T.Group(); a.position.set(.276, .045, s * .125); auge(a, s, [0, 0, 0]); lachen(froh, s); return a; });
+      kugel(.03, TINTE, o, [0, 0, 0], [.55, 1.15, 1], 0); o.position.set(.405, -.15, 0); k.add(froh, o, ...augen);
+      u.staunen = (t, lid = 1) => { froh.visible = t < .5; o.visible = !froh.visible; o.scale.setScalar(.6 + .4 * t); for (const a of augen) a.scale.set(1, (1 + .22 * t) * Math.max(.06, lid), 1 + .16 * t); }; u.staunen(0);
+      u.fuss = t => { boden = t; };
+    }
     const raeder = [HINTEN, VORN].map(p => { const w = verschmelzenAnOrt(rad(p)); g.add(w); return w; }), k = verschmelzenAnOrt(kurbel()); g.add(k);
     // Beine: Oberschenkel, Unterschenkel und Fuß folgen dem Pedal
     const glied = (laenge, r) => { const e = new T.Group(); kapsel(V(0, -laenge / 2, 0), V(0, laenge / 2, 0), r, FELL, e); e.userData.laenge = laenge; g.add(verschmelzen(e)); return e; };
@@ -103,9 +117,11 @@ window.RadlFuchsRaum = (function () {
     g.userData.rollen = weg => {
       for (const w of raeder) w.rotation.z = -weg / R; const w = -.5 - weg / R / 2.1; k.rotation.z = w;
       for (const { s, f, p, oben, unten } of beine) {
-        const x = TRETLAGER.x + s * Math.cos(w) * KURBEL, y = TRETLAGER.y + s * Math.sin(w) * KURBEL, hu = V(-.2, .95, s * .1), kn = V(x, y + .085, s * .13), d = kn.clone().sub(hu), L = d.length(), a = .33, c = .36;
+        const x = TRETLAGER.x + s * Math.cos(w) * KURBEL, y = TRETLAGER.y + s * Math.sin(w) * KURBEL, hu = V(-.2, .95, s * .1), kn = V(x, y + .085, s * .13), d = kn.clone().sub(hu);
+        const an = s > 0 ? boden : 0, ort = V(x + .035, y + .05, s * .14); if (an) { ort.lerp(V(.02, .05, .3), an); kn.set(ort.x - .035, ort.y + .035, ort.z - .01); d.copy(kn).sub(hu); }
+        const L = d.length(), k = Math.max(1, L / .672), a = .33 * k, c = .36 * k; // am Boden streckt sich das Bein
         const u = Math.atan2(d.y, d.x) + Math.acos(Math.max(-1, Math.min(1, (a * a + L * L - c * c) / (2 * a * L)))), knie = V(hu.x + a * Math.cos(u), hu.y + a * Math.sin(u), s * .15);
-        legen(oben, hu, knie); legen(unten, knie, kn); f.position.set(x + .035, y + .05, s * .14); p.position.set(x, y, s * .155);
+        legen(oben, hu, knie); legen(unten, knie, kn); f.position.copy(ort); p.position.set(x, y, s * .155);
       }
     };
     g.userData.rollen(0); return g;
