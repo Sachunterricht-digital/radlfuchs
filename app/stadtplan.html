@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Radlfuchs: Stadtplan</title>
+<meta name="claude:search" content="Stadtplan der Lern-App Radlfuchs: 13 Stationen zur Verkehrserziehung mit dem Fahrrad. Station antippen, der Fuchs fährt hin.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4f3f8">
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="icon" href="bilder/fuchs.webp">
+</head>
+<body class="plan">
+<nav class="liste" aria-label="Stationen">
+  <a class="kopf" href="index.html" aria-label="Zur Startseite"><i></i><b>Radlfuchs</b></a>
+  <ul id="stationen"></ul>
+</nav>
+<div id="karte"></div>
+<main class="leiste">
+  <div class="worte" id="worte" aria-live="polite"><h1 id="titel">Stadtplan</h1><p id="aufgabe"></p></div>
+  <a class="knopf" id="los" href="#">Losfahren</a>
+  <span class="offen">Wird noch gebaut</span>
+</main>
+<script src="js/stationen.js"></script>
+<script src="js/verkehr.js"></script>
+<script src="js/karte.js"></script>
+<script src="js/menue.js"></script>
+</body>
+</html>
