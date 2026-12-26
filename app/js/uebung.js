@@ -3,8 +3,8 @@
    blaettern(schritte)   spielt die Schritte der Reihe nach. Jeder Schritt hat eine Funktion spiel(), die ein Versprechen zurückgibt. Der letzte ist das Ende der Übung.
                          Tippt jemand auf einen Pfeil, geht es sofort zum Schritt davor oder danach. raeumen() räumt dann laufende Bewegungen ab.
                          Endet, wenn der letzte Schritt vorbei ist. Die Liste darf unterwegs wachsen
-   start()               Startbild mit Aufgabe und Ziel (id startbild, Knopf id los). Nach dem Antippen spielt die Melodie und das runde Fenster öffnet sich.
-                         Davor muss die Szene schon gemalt sein, das Fenster zeigt sie
+   start(kurz)           Startbild mit Aufgabe und Ziel (id startbild, Knopf id los). Nach dem Antippen spielt die Melodie und das runde Fenster öffnet sich.
+                         Davor muss die Szene schon gemalt sein, das Fenster zeigt sie. kurz: nur der Anfang der Melodie
    weiter()              Aufgabe gelöst oder Text gelesen: Der Pfeil wird voll und wartet auf den Fingertipp
    haken(x, y, ziel)     grüner Haken an der angetippten Stelle, dazu der Klang für „richtig“ */
 (function (global) {
@@ -20,9 +20,9 @@
     });
   }
   global.RadlUebung = {
-    start() {
+    start(kurz) {
       const bild = document.getElementById('startbild'), b = document.body;
-      return new Promise(gut => { document.getElementById('los').onclick = () => { RadlTon.melodie(); b.classList.replace('amstart', 'oeffnet'); setTimeout(() => { b.classList.remove('oeffnet'); bild.hidden = true; }, 1900); gut(); }; });
+      return new Promise(gut => { document.getElementById('los').onclick = () => { RadlTon.melodie(kurz); b.classList.replace('amstart', 'oeffnet'); setTimeout(() => { b.classList.remove('oeffnet'); bild.hidden = true; }, 1900); gut(); }; });
     },
     async blaettern(schritte, raeumen) {
       for (let i = 0; i < schritte.length;) { zurueck.disabled = i === 0; vor.disabled = i === schritte.length - 1; const [weg, pfeil] = await schritt(schritte[i].spiel); if (pfeil) raeumen(); i += weg; }

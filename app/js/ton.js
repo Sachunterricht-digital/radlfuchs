@@ -1,10 +1,11 @@
 /* Ton für Kleine Übungen und Stadtplan. Beim Lesen und Überlegen ist es still, es gibt nur kurze Klänge aus einer Klangfamilie (Marimba).
    Alles wird im Browser berechnet, es gibt keine Tondateien und keine fremden Rechte.
-   RadlTon.melodie()   Erkennungsmelodie, wenn sich eine Übung öffnet, gut drei Sekunden
+   RadlTon.melodie()   Erkennungsmelodie, wenn sich eine Übung öffnet, gut drei Sekunden. melodie(true): nur der Anfang, wenn gleich eine Szene mit eigenen Klängen folgt
    RadlTon.ende()      ihr Schluss, wenn eine Übung geschafft ist
    RadlTon.richtig()   richtige Lösung. Einen Fehlerton gibt es nicht
    RadlTon.wahl()      Station im Stadtplan gewählt
    RadlTon.tipp()      leiser Ton für wichtige Knöpfe
+   RadlTon.plumps(), .pling()   ein Teil fällt auf den Boden, eine Fahrradklingel fällt auf den Boden
    Der Knopf mit id ton schaltet alles stumm, die Wahl bleibt gespeichert. Browser spielen Ton erst nach dem ersten Antippen.
    Steht das iPad auf stumm, bleibt auch die Übung stumm. Das ist Absicht */
 (function (global) {
@@ -38,5 +39,6 @@
   knopf.addEventListener('click', () => { an = !an; try { localStorage.setItem(SCHLUESSEL, an ? 'an' : 'aus'); } catch (e) { /* ohne Speicher */ } zeigen(); if (an) richtig(); else if (kontext) kontext.suspend(); });
   zeigen(); if (!Kontext) knopf.hidden = true; aufbauen();
 
-  global.RadlTon = { get an() { return an; }, get laeuft() { return !!kontext && kontext.state === 'running'; }, richtig, melodie() { spielen(MELODIE); }, ende() { spielen(SCHLUSS); }, wahl() { spielen([[0, 'G4', 0.09, 0.4], [0.09, 'C5', 0.11, 0.7]]); }, tipp() { spielen([[0, 'C5', 0.07, 0.25]]); } };
+  global.RadlTon = { get an() { return an; }, get laeuft() { return !!kontext && kontext.state === 'running'; }, richtig, melodie(kurz) { spielen(kurz ? MELODIE.filter(n => n[0] < 1.4) : MELODIE); }, ende() { spielen(SCHLUSS); }, wahl() { spielen([[0, 'G4', 0.09, 0.4], [0.09, 'C5', 0.11, 0.7]]); }, tipp() { spielen([[0, 'C5', 0.07, 0.25]]); },
+    plumps() { spielen([[0, 'G3', 0.18, 0.3], [0, 'D6', 0.05, 0.1], [0.34, 'G3', 0.1, 0.25], [0.34, 'D6', 0.03, 0.08], [0.48, 'G3', 0.05, 0.2]]); }, pling() { spielen([[0, 'C7', 0.07, 0.8], [0.46, 'C7', 0.04, 0.6], [0.7, 'C7', 0.02, 0.5]]); } };
 })(window);

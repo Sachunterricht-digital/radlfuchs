@@ -1,0 +1,52 @@
+/* Kleine Übung Das verkehrssichere Fahrrad. Leiste und Knöpfe oben kommen aus perspektivwechsel.css, Startbild und Pfeile aus uebung.css.
+   --unten ist die Höhe der Leiste, --wand die Breite (quer) oder Höhe (hochkant) der Werkzeugwand, sicheres-fahrrad.js misst beides */
+.fahrrad{--wand:300px;background:var(--hh)}
+.fahrrad #buehne{pointer-events:none}
+.zeile{min-height:128px}
+.halle{position:absolute;inset:0 var(--wand) var(--unten,164px) 0;transition:opacity .25s;background:linear-gradient(#d3e6ec,#d3e6ec) bottom/100% 84px no-repeat var(--hh)}
+.breit .halle{right:0}.blass .halle{opacity:0}
+.halle>svg{position:absolute;left:4%;bottom:38px;width:92%;height:calc(100% - 38px - 84px)}
+.halle svg{overflow:visible}
+/* Werkzeugwand mit Löchern, die Teile hängen daran */
+.wand{position:absolute;right:0;top:0;bottom:var(--unten,164px);width:var(--wand);background:#b9dbe8 radial-gradient(circle,#86b7ca 2.6px,transparent 3.2px) 3px 3px/30px 30px;border-left:4px solid #8dbccd;display:grid;align-content:space-evenly;justify-items:center;padding:12px 8px;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+.breit .wand,.film .wand{transform:translateX(102%)}
+.ding{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;touch-action:none;cursor:grab;font:700 18px/1.2 Poppins,sans-serif;color:var(--tinte);border-radius:12px;transition:opacity .2s,transform .12s}
+.ding svg{width:104px;height:76px;overflow:visible;pointer-events:none}
+.ding b{background:#fff;border-radius:7px;padding:4px 10px;pointer-events:none}
+.ding.gewaehlt b{background:var(--g)}.ding.gewaehlt svg{transform:scale(1.12)}
+.ding.unterwegs{opacity:.25}.ding.weg{visibility:hidden}
+.zieht{position:fixed;left:0;top:0;z-index:4;width:134px;height:112px;margin:-56px 0 0 -67px;overflow:visible;pointer-events:none;filter:drop-shadow(0 10px 8px rgba(18,48,63,.35))}
+.zieht.heim{transition:transform .3s ease-out,opacity .3s;opacity:.3}
+/* Leere Stellen */
+.luecke{fill:#fff;fill-opacity:.92;stroke:var(--p);stroke-width:5;stroke-dasharray:13 9;cursor:pointer;outline-offset:4px}
+.luecke.nah{fill:#fff3b8;fill-opacity:1;stroke-dasharray:none}
+.neu{animation:neu .45s ease-out;transform-box:fill-box;transform-origin:center}@keyframes neu{0%{transform:scale(.5)}60%{transform:scale(1.12)}}
+/* Im Dunkeln: Das Fahrrad ist kaum zu sehen, die Reflektoren werfen das Licht zurück */
+.nacht .halle{display:flex;background:#132c3a}
+.sicht{position:relative;flex:1;background:radial-gradient(ellipse 62% 44% at 50% 62%,#3f6476,#1d3d4d 62%,#132c3a)}
+.sicht+.sicht{border-left:3px solid #0d212c}
+.sicht h2{position:absolute;top:36px;left:0;right:0;text-align:center;color:#fff;font-size:25px}.sicht:first-child h2{left:180px}.sicht:only-child h2{left:0}
+.sicht svg{position:absolute;left:5%;width:90%;bottom:30px;height:calc(100% - 30px - 96px)}
+.grund{filter:brightness(.5) saturate(.75)}
+.glanz{filter:drop-shadow(0 0 7px currentColor) drop-shadow(0 0 20px currentColor)}
+.nacht .luecke{fill-opacity:.16;stroke:#fff}.nacht .luecke.nah{fill:#ffe37a;fill-opacity:.5}
+/* Nützlich, aber nicht vorgeschrieben */
+.suche .halle{cursor:pointer}
+.gefunden{filter:drop-shadow(0 0 3px var(--richtig)) drop-shadow(0 0 2px var(--richtig)) drop-shadow(0 0 5px var(--richtig))}
+/* Während der Fahrt des Fuchses gibt es nur den Pfeil weiter */
+.film .halle{visibility:hidden}
+.film .leiste{background:none;box-shadow:none;pointer-events:none}.film .leiste #weiter{pointer-events:auto;margin-left:auto;box-shadow:0 3px 0 rgba(18,48,63,.2);background:#fff}.film .frage,.film .zur,.film .antworten{display:none}
+.ohnefilm .startbild::before{display:none}
+.startbild h1{hyphens:manual}
+@media(max-width:1060px) and (orientation:landscape){.fahrrad{--wand:27vw}.ding{font-size:16px}}
+@media(orientation:portrait){
+.fahrrad{--wand:250px}
+.halle{right:0;bottom:calc(var(--unten,164px) + var(--wand))}.breit .halle{bottom:var(--unten,164px);background-size:100% calc(84px + var(--wand)/2)}.breit .halle>svg,.breit .sicht svg{bottom:calc(38px + var(--wand)/2);height:calc(100% - 38px - var(--wand)/2 - 130px)}
+.wand{left:0;top:auto;width:auto;height:var(--wand);border:0;border-top:4px solid #8dbccd;grid-template-columns:repeat(6,1fr);padding:8px}
+.breit .wand,.film .wand{transform:translateY(102%);visibility:hidden}
+.ding{grid-column:span 2;font-size:17px}.ding:nth-child(4):nth-last-child(2){grid-column:2/span 2}.ding:nth-child(1):nth-last-child(2){grid-column:1/span 3}.ding:nth-child(2):last-child{grid-column:4/span 3}
+.sicht h2,.sicht:first-child h2{top:96px;left:0}.sicht svg{height:calc(100% - 30px - 150px)}
+}
+@media(max-width:520px){.fahrrad{--wand:178px}.ding{font-size:12.5px}.ding svg{width:70px;height:48px}.ding b{padding:3px 6px}.sicht h2,.sicht:first-child h2{top:72px;font-size:18px}.sicht svg{height:calc(100% - 20px - 104px);bottom:20px}.halle{background-size:100% 56px}.halle>svg{bottom:24px;height:calc(100% - 24px - 66px)}.fahrrad .haken{width:44px;height:44px;margin:-22px;border-width:3px}.zieht{width:100px;height:84px;margin:-42px 0 0 -50px}.frage h1{font-size:21px}.frage p{font-size:17px}.fahrrad .leiste{padding-left:12px;padding-right:12px}.zeile{gap:10px}}
+@media(max-height:520px){.fahrrad .haken{width:44px;height:44px;margin:-22px;border-width:3px}.fahrrad{--wand:250px}.zeile{min-height:64px}.wand{grid-template-columns:1fr 1fr;padding:4px}.ding{font-size:12px}.ding svg{width:62px;height:44px}.ding b{padding:2px 5px}.halle{background-size:100% 46px}.halle>svg{bottom:18px;height:calc(100% - 18px - 12px);left:12%;width:84%}.sicht h2{font-size:17px;top:16px}.sicht:first-child h2{left:120px}.sicht svg{bottom:12px;height:calc(100% - 12px - 46px)}.zieht{width:100px;height:84px;margin:-42px 0 0 -50px}}
+@media(prefers-reduced-motion:reduce){.wand,.halle,.zieht.heim{transition:none}.neu{animation:none}}
