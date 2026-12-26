@@ -214,7 +214,8 @@
     async danach(b) { b.s.baustelle(27); await b.lauf(4.4, t => { const w = 20 * weich(t); b.s.fuchsNach(-3.6 + w, SPUR); b.kamera(Object.assign({}, STRASSENBLICK, { x: STRASSENBLICK.x + w + 2 * weich(t), halb: misch(3.1, 3.9, weich(t)) })); }); }
   };
 
-  // ---------- Runden. Eine Gruppe wird gemischt, danach kommt der Vergleich
+  // ---------- Runden, zusammen immer 15 Aufgaben (Thomas, 26.12.2026). Eine Gruppe wird gemischt, danach kommt der Vergleich.
+  // Runde 4 zieht aus einem Vorrat. Schilder mit falscher Antwort nehmen dort einen Platz ein, es kommt also nichts obendrauf
   const v = (links, rechts, text, l, r) => ({ bilder: [[links, l], [rechts, r]], text });
   global.RadlSchilderAufgaben = {
     A,
@@ -222,12 +223,10 @@
       { name: 'Anhalten oder nicht?', gruppen: [
         { mischen: ['gewaehren', 'stopp'], vergleich: v('gewaehren', 'stopp', 'Bei beiden Schildern haben die anderen Vorfahrt. Am Stoppschild musst du immer anhalten, auch wenn niemand kommt.', 'Anhalten, wenn jemand kommt', 'Immer anhalten') }, { folge: ['gewaehrenAuto'] }] },
       { name: 'Wer hat Vorfahrt?', gruppen: [
-        { folge: ['vorfahrtstrasse', 'abknickendLinks', 'abknickendAuto', 'abknickendRechts'], vergleich: v('abknickendLinks', 'abknickendRechts', 'Die dicke Linie auf dem Zusatzzeichen zeigt dir, wohin die Vorfahrtstraße führt. Du kommst immer von unten.', 'Nach links', 'Nach rechts') }, { folge: ['abknickendWarten'] },
-        { mischen: ['vorfahrt', 'rechtsVorLinks'], vergleich: v('vorfahrt', 'rechtsVorLinks', 'Beim Schild mit dem breiten Pfeil hast du an dieser Kreuzung Vorfahrt. Beim Schild mit dem Kreuz gilt Rechts vor Links.', 'Du fährst zuerst', 'Wer von rechts kommt, fährt zuerst') }] },
+        { folge: ['vorfahrtstrasse', 'abknickendLinks', 'abknickendAuto'], vergleich: v('abknickendLinks', 'abknickendRechts', 'Die dicke Linie auf dem Zusatzzeichen zeigt dir, wohin die Vorfahrtstraße führt. Du kommst immer von unten.', 'Nach links', 'Nach rechts') }, { folge: ['abknickendWarten'] }] },
       { name: 'Wo darf ich fahren?', gruppen: [
-        { mischen: ['gemeinsam', 'getrennt'], vergleich: v('gemeinsam', 'getrennt', 'Waagrechter Strich: Alle benutzen denselben Weg. Senkrechter Strich: Räder und Fußgänger haben eigene Seiten.', 'Derselbe Weg für alle', 'Eigene Seiten') }, { folge: ['getrenntSeite'] },
-        { mischen: ['radweg', 'verbot'], vergleich: v('radweg', 'verbot', 'Beide Schilder zeigen ein Fahrrad. Blau bedeutet: Hier musst du fahren. Der rote Rand bedeutet: Radfahren verboten.', 'Hier musst du fahren', 'Hier darfst du nicht fahren') }, { mischen: ['gehweg', 'einfahrt'] }] },
-      { name: 'Alles gemischt', wiederholen: true, gruppen: [{ mischen: ['zebrastreifen', 'kreisverkehr', 'einbahn', 'schritt', 'baustelle'] }] }
+        { mischen: ['gemeinsam', 'getrennt'], vergleich: v('gemeinsam', 'getrennt', 'Waagrechter Strich: Alle benutzen denselben Weg. Senkrechter Strich: Räder und Fußgänger haben eigene Seiten.', 'Derselbe Weg für alle', 'Eigene Seiten') }, { folge: ['getrenntSeite', 'verbot'] }] },
+      { name: 'Alles gemischt', ziehen: 4, vorrat: ['zebrastreifen', 'kreisverkehr', 'einbahn', 'schritt', 'baustelle', 'vorfahrt', 'rechtsVorLinks', 'abknickendRechts', 'radweg', 'gehweg', 'einfahrt'] }
     ]
   };
 })(window);
