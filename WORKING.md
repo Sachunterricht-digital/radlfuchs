@@ -22,6 +22,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **`werkzeuge/karte.py`:** zeichnet `app/bilder/stadtplan.svg`. Nie die SVG von Hand ändern
 - **`werkzeuge/verkehr-pruefen.js`:** nach jeder Änderung an `verkehr.js` laufen lassen, `node werkzeuge/verkehr-pruefen.js 30 1` (Minuten, Startzahl), mehrere Startzahlen
 - **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt. `js/vorlesen.js` löschen, sobald keine Seite sie mehr lädt
+- **Banner (entschieden 26.12.2026):** Bewegt sind nur Wolken und Schwanz, sonst steht alles still. Kein fahrender Radfahrer. Die drei Bilder `banner-schwanz*.webp` macht `werkzeuge/banner-schwanz.py` aus `banner.webp`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Kleine Übungen (entschieden 26.12.2026):** Banner auf der Startseite, darunter die Übungen als Karten zum Wischen, mit Pfeil ab drei Karten. Nur auf der Startseite, nicht im Stadtplan
   - **Karten:** in `app/index.html`. „Wird noch gebaut“ bleibt, bis die Übung spielbar ist, dann wird die Karte zum Link mit „Starten“ und rückt nach vorn. Perspektivwechsel ist verlinkt, die Seite selbst kommt mit PR 6
