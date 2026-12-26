@@ -40,10 +40,22 @@
   </div>
 </section>
 
-<div class="themen">
-  <article class="thema"><img src="bilder/thema-fahrrad.webp" alt="Der Radlfuchs pumpt in der Werkstatt einen Reifen auf" width="972" height="816"><div><h2>Das verkehrssichere Fahrrad</h2><p>Was gehört zu einem sicheren Fahrrad?</p><p class="offen">Wird noch gebaut</p></div></article>
-  <article class="thema"><img src="bilder/thema-uebungen.webp" alt="Der Radlfuchs zeigt auf ein Stoppschild und das Schild Vorfahrt gewähren" width="1080" height="906"><div><h2>Kleine Übungen</h2><p>Kurze Übungen für zwischendurch</p><p class="offen">Wird noch gebaut</p></div></article>
-</div>
+<section class="uebungen" id="uebungen">
+  <div class="ukopf">
+    <div><h2>Kleine Übungen</h2><p>Kurze Übungen für zwischendurch</p></div>
+    <img src="bilder/thema-uebungen.webp" alt="Der Radlfuchs zeigt auf ein Stoppschild und das Schild Vorfahrt gewähren" width="1080" height="906">
+  </div>
+  <div class="reihe">
+    <!-- Eine Karte wird erst zum Link, wenn die Übung spielbar ist. Dann fällt „Wird noch gebaut“ weg. -->
+    <div class="zug" id="zug" role="group" aria-label="Kleine Übungen" tabindex="0">
+      <a class="thema" href="perspektivwechsel.html"><img src="bilder/thema-perspektive.webp" alt="Ein rotes Auto von hinten, die Fläche rechts daneben ist gelb" width="680" height="523"><div><h3>Perspektiv&shy;wechsel</h3><span class="knopf">Starten</span></div></a>
+      <article class="thema"><img src="bilder/thema-fahrrad.webp" alt="Der Radlfuchs pumpt in der Werkstatt einen Reifen auf" width="972" height="816"><div><h3>Das verkehrssichere Fahrrad</h3><p class="offen">Wird noch gebaut</p></div></article>
+      <article class="thema"><div class="motiv"><img src="bilder/schilder/Zeichen_206.svg" alt="Stoppschild"><img src="bilder/schilder/Zeichen_205.svg" alt="Vorfahrt gewähren"><img src="bilder/schilder/Zeichen_301.svg" alt="Vorfahrt"><img src="bilder/schilder/Zeichen_237.svg" alt="Radweg"></div><div><h3>Schilder erkennen</h3><p class="offen">Wird noch gebaut</p></div></article>
+    </div>
+    <button class="pfeil zurueck" id="zurueck" type="button" aria-label="Zurück" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="pfeil" id="weiter" type="button" aria-label="Weitere Übungen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</section>
 
 <section class="abschnitt" id="so">
   <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 4h16L12 17zM12 17v4"/></svg></div>

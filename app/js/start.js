@@ -1,4 +1,4 @@
-/* Startseite: Klingel, Probeszene „rechts vor links“ und der Stadtplan in klein. */
+/* Startseite: Klingel, Kartenreihe, Probeszene „rechts vor links“ und der Stadtplan in klein. */
 (function () {
   'use strict';
   const { Karte, neu, ruhig } = window.RadlKarte, V = window.RadlVerkehr, STATIONEN = window.RadlStationen;
@@ -18,6 +18,24 @@
       }
     } catch (f) { /* ohne Ton */ }
   });
+
+  // ---------- Kleine Übungen: wischen oder Pfeil. Passt alles hinein, gibt es keinen Pfeil.
+  {
+    const zug = $('zug'), weiter = $('weiter'), zurueck = $('zurueck');
+    const pfeile = () => {
+      const rest = zug.scrollWidth - zug.clientWidth, war = document.activeElement;
+      weiter.hidden = rest - zug.scrollLeft < 4; zurueck.hidden = zug.scrollLeft < 4;
+      zug.classList.toggle('ende', weiter.hidden && !zurueck.hidden);
+      if (war === weiter && weiter.hidden) zurueck.focus({ preventScroll: true });
+      if (war === zurueck && zurueck.hidden) weiter.focus({ preventScroll: true });
+    };
+    const blaettern = richtung => {
+      const [a, b] = zug.children;
+      zug.scrollBy({ left: richtung * (b.offsetLeft - a.offsetLeft), behavior: ruhig.matches ? 'auto' : 'smooth' });
+    };
+    weiter.addEventListener('click', () => blaettern(1)); zurueck.addEventListener('click', () => blaettern(-1));
+    zug.addEventListener('scroll', pfeile, { passive: true }); new ResizeObserver(pfeile).observe(zug); pfeile();
+  }
 
   // ---------- Stadtplan in klein
   for (const st of STATIONEN) {

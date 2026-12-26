@@ -45,6 +45,9 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`js/perspektivwechsel.js`:** Ablauf und alle Texte. **`js/strasse.js`:** Straße, Platz, Flächen am Auto und Kamera, baut auf `szene.js` auf. **`js/fuchs-raum.js`:** der Fuchs auf dem Rad als räumliche Figur, für jede Szene nutzbar
   - **`werkzeuge/perspektivwechsel-pruefen.cjs`:** spielt die Übung im Browser durch und vergleicht jeden Text mit dem Bild. **`werkzeuge/perspektivwechsel-bilder.cjs`:** erzeugt die drei Auswahlbilder neu
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
+- **Kleine Übungen (entschieden 26.12.2026):** Banner auf der Startseite, darunter die Übungen als Karten zum Wischen, mit Pfeil ab drei Karten. Nur auf der Startseite, nicht im Stadtplan
+  - **Karten:** in `app/index.html`. „Wird noch gebaut“ bleibt, bis die Übung spielbar ist, dann wird die Karte zum Link mit „Starten“ und rückt nach vorn. Perspektivwechsel ist verlinkt, die Seite selbst kommt mit PR 6
+  - **„Alle zeigen“:** erst ab etwa acht Übungen
 - **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
 ## Erstes Teilziel (entschieden 25.12.2026)
