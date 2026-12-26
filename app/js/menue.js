@@ -11,9 +11,9 @@
     const li = neu('li', '', liste), b = neu('button', '', li);
     b.type = 'button'; b.dataset.nr = st.nr;
     neu('b', '', b).textContent = st.nr; b.append(st.name);
-    b.addEventListener('click', () => tippen(st.nr));
+    b.addEventListener('click', () => waehlen(st.nr));
   }
-  const karte = new Karte($('karte'), { beiWahl: tippen });
+  const karte = new Karte($('karte'), { beiWahl: waehlen });
 
   const karteDa = () => karte.el.clientWidth > 0; // auf dem Handy gibt es nur die Liste
 
@@ -33,6 +33,7 @@
     try { localStorage.setItem('radlfuchs-station', nr); } catch (e) { /* ohne Speicher */ }
     try { history.replaceState(null, '', '#station-' + nr); } catch (e) { /* im Rahmen gesperrt */ }
   }
+  function waehlen(nr) { RadlTon.wahl(); tippen(nr); }
   function tippen(nr) {
     if (drin) { drin = false; karte.heraus(); }
     const gleich = nr === gewaehlt;
@@ -45,7 +46,7 @@
   los.addEventListener('click', e => {
     const st = STATIONEN[gewaehlt - 1];
     if (st.fertig) return; // normaler Link zum Simulator
-    e.preventDefault();
+    e.preventDefault(); RadlTon.tipp();
     drin = !drin;
     if (drin) {
       if (karte.fuchs.stand !== 'steht' || karte.fuchs.station !== gewaehlt) karte.hinstellen(gewaehlt);

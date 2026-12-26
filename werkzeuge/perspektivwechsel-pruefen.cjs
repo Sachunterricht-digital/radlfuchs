@@ -21,6 +21,7 @@ const soll = (gut, was) => { if (!gut) { fehler.push(was); console.error('FEHLER
   const weg = async wann => soll(await p.evaluate(() => { // Startseite-Knopf frei erreichbar, liegt über nichts anderem
     const r = document.getElementById('zurueck').getBoundingClientRect(), frei = [[.5, .5], [.15, .5], [.85, .5], [.5, .15], [.5, .85]].every(([x, y]) => document.elementFromPoint(r.x + r.width * x, r.y + r.height * y)?.closest('#zurueck')), m = document.getElementById('merkbild'), q = m.getBoundingClientRect(), k = document.getElementById('kipp'), t = k.getBoundingClientRect();
     return r.width >= 44 && frei && (m.hidden || q.left >= document.querySelector('.oben').getBoundingClientRect().right && (k.hidden || q.right <= t.left)); }), 'Startseite-Knopf verdeckt: ' + wann);
+  soll(await p.isVisible('#los') && await p.isHidden('#leiste'), 'Startbild'); await weg('Startbild'); await bild('start'); await p.click('#los'); await p.waitForTimeout(2100); soll(await p.isHidden('#startbild') && await p.isVisible('#leiste'), 'Übung öffnet sich nicht');
   // Schritt 1: erst das Bild mit dem Haus auf der falschen Seite, dann das richtige
   await vor(1); soll(await titel() === 'Wie sieht die Straße von oben aus?', 'Anfang: ' + await titel()); await weg('Anfang'); await bild('raten');
   for (const [art, ja] of [['haus', true], ['tausch', false], ['richtig', true]]) {

@@ -52,14 +52,14 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`werkzeuge/schilder-pruefen.cjs`:** spielt die Übung im Browser durch, auch mit falschen Antworten, in drei Teilen auch einzeln. Nach jeder Änderung an Texten oder Szenen laufen lassen
   - **Bewusst ausgespart:** Handzeichen beim Geradeausfahren an der abknickenden Vorfahrtstraße und Rechts vor Links zwischen den beiden Vorfahrtästen, erst mit der Verkehrspolizei klären
   - **Schilder:** `Zeichen_241-30.svg` war seitenverkehrt (zeigte 241-31) und ist berichtigt, auch in `images/signs`
-- **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt
+- **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt, also in den Kleinen Übungen und im Stadtplan
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Kleine Übungen (entschieden 26.12.2026):** Banner auf der Startseite, darunter die Übungen als Karten zum Wischen, mit Pfeil ab drei Karten. Nur auf der Startseite, nicht im Stadtplan
   - **Karten:** in `app/index.html`. „Wird noch gebaut“ bleibt, bis die Übung spielbar ist, dann wird die Karte zum Link mit „Starten“ und rückt nach vorn. Perspektivwechsel und Schilder erkennen sind verlinkt
   - **„Alle zeigen“:** erst ab etwa acht Übungen
   - **Gemeinsame Regeln (Thomas, 26.12.2026):** In jeder Kleinen Übung blättern Pfeile zurück und weiter, auch mitten in einer Aufgabe. Der Pfeil weiter wird voll, sobald eine Aufgabe gelöst ist. Richtige Lösungen werden grün mit Haken. Grün heißt nur „richtig gelöst“, Gelb zeigt, was erklärt wird (rechte Seite, Vorfahrtstraße). Beides steckt in `js/uebung.js` und `css/uebung.css`
-  - **Startbild (Thomas, 26.12.2026):** ruhige Fläche mit „Aufgabe“ und „Ziel“, daneben ein rundes Fenster in die Szene. Nach „Los geht’s“ öffnet es sich, dazu spielt eine kurze Melodie. Zuerst nur bei Schilder erkennen, nach dem Ja von Thomas auch bei Perspektivwechsel
-  - **Ton:** keine Dauermusik. Melodie beim Öffnen, danach still, kurze Klänge bei richtigen Lösungen, wichtigen Knöpfen und am Ende, kein Fehlerton. Alles in `js/ton.js` selbst berechnet. Der Lautsprecher oben links schaltet stumm, die Wahl bleibt auf dem Gerät gespeichert
+  - **Startbild (Thomas, 26.12.2026):** ruhige Fläche mit „Aufgabe“ und „Ziel“, daneben ein rundes Fenster in die Szene. Nach „Los geht’s“ öffnet es sich, dazu spielt eine kurze Melodie. Bei Schilder erkennen und Perspektivwechsel eingebaut, gilt auch für neue Übungen
+  - **Ton:** keine Dauermusik. Melodie beim Öffnen, danach still, kurze Klänge bei richtigen Lösungen, wichtigen Knöpfen und am Ende, kein Fehlerton. Im Stadtplan zwei kurze Töne beim Antippen einer Station. Alles in `js/ton.js` selbst berechnet. Der Lautsprecher (in den Übungen oben links, im Stadtplan unten) schaltet stumm, die Wahl bleibt auf dem Gerät gespeichert
 - **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
 ## Erstes Teilziel (entschieden 25.12.2026)

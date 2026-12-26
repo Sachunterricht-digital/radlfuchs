@@ -82,8 +82,6 @@ img,svg{display:block}
 .laut{width:58px;height:58px;flex:none;display:grid;place-items:center;color:var(--p);border-radius:50%;transition:background .15s}
 .laut:active{background:var(--hh)}
 .laut .stumm{display:none}.laut[aria-pressed=false] .welle{display:none}.laut[aria-pressed=false] .stumm{display:block}
-.laut.spricht .welle{animation:sprechen .9s ease-in-out infinite}.laut.spricht .welle.zwei{animation-delay:.18s}
-@keyframes sprechen{0%,100%{opacity:1}50%{opacity:.2}}
 .worte.neu{animation:einblenden .28s ease-out}
 @keyframes einblenden{from{opacity:0;transform:translateY(6px)}}
 

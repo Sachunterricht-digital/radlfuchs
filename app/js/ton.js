@@ -1,14 +1,15 @@
-/* Ton der Kleinen Übungen. Beim Lesen und Überlegen ist es still, es gibt nur kurze Klänge aus einer Klangfamilie (Marimba).
+/* Ton für Kleine Übungen und Stadtplan. Beim Lesen und Überlegen ist es still, es gibt nur kurze Klänge aus einer Klangfamilie (Marimba).
    Alles wird im Browser berechnet, es gibt keine Tondateien und keine fremden Rechte.
    RadlTon.melodie()   Erkennungsmelodie, wenn sich eine Übung öffnet, gut drei Sekunden
    RadlTon.ende()      ihr Schluss, wenn eine Übung geschafft ist
    RadlTon.richtig()   richtige Lösung. Einen Fehlerton gibt es nicht
+   RadlTon.wahl()      Station im Stadtplan gewählt
    RadlTon.tipp()      leiser Ton für wichtige Knöpfe
    Der Knopf mit id ton schaltet alles stumm, die Wahl bleibt gespeichert. Browser spielen Ton erst nach dem ersten Antippen.
    Steht das iPad auf stumm, bleibt auch die Übung stumm. Das ist Absicht */
 (function (global) {
   'use strict';
-  const Kontext = global.AudioContext || global.webkitAudioContext, SCHLUESSEL = 'radlfuchs-klang', LAUT = 1.5;
+  const Kontext = global.AudioContext || global.webkitAudioContext, SCHLUESSEL = 'radlfuchs-klang', LAUT = 1;
   const hz = n => 440 * 2 ** (({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]] + 12 * (+n[1] + 1) - 69) / 12);
 
   // ---------- [Sekunde, Ton, Lautstärke, Dauer]. C-Dur: Aufstieg über C, dann F, G und zurück nach C
@@ -37,5 +38,5 @@
   knopf.addEventListener('click', () => { an = !an; try { localStorage.setItem(SCHLUESSEL, an ? 'an' : 'aus'); } catch (e) { /* ohne Speicher */ } zeigen(); if (an) richtig(); else if (kontext) kontext.suspend(); });
   zeigen(); if (!Kontext) knopf.hidden = true; aufbauen();
 
-  global.RadlTon = { get an() { return an; }, get laeuft() { return !!kontext && kontext.state === 'running'; }, richtig, melodie() { spielen(MELODIE); }, ende() { spielen(SCHLUSS); }, tipp() { spielen([[0, 'C5', 0.07, 0.25]]); } };
+  global.RadlTon = { get an() { return an; }, get laeuft() { return !!kontext && kontext.state === 'running'; }, richtig, melodie() { spielen(MELODIE); }, ende() { spielen(SCHLUSS); }, wahl() { spielen([[0, 'G4', 0.09, 0.4], [0.09, 'C5', 0.11, 0.7]]); }, tipp() { spielen([[0, 'C5', 0.07, 0.25]]); } };
 })(window);

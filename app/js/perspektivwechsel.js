@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id), buehne = $('buehne'), leiste = $('leiste'), titel = $('titel'), text = $('text'), antworten = $('antworten'), karten = $('karten'), merk = $('merkbild'), kipp = $('kipp'), griff = $('griff');
-  const ruhig = matchMedia('(prefers-reduced-motion: reduce)'), { SPUR, PLATZ, LAGE } = RadlStrasse.MASSE, { blaettern, weiter, haken } = RadlUebung;
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)'), { SPUR, PLATZ, LAGE } = RadlStrasse.MASSE, { start, blaettern, weiter, haken } = RadlUebung;
   const klemm = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); }, misch = (a, b, t) => a + (b - a) * t;
   const GRUEN = '#35b565';                 // richtig gelöst. Gelb zeigt beim Erklären die rechte Seite
   const PFEIL_SPAETER = 8;                 // Sekunden, dann erscheint auf dem Platz der Richtungspfeil als Hilfe
@@ -48,7 +48,7 @@
     schritt(dt); if (neu) malen(); requestAnimationFrame(bild);
   }
   function groesse() { s.groesse(buehne.clientWidth, buehne.clientHeight, dichte); neu = true; }
-  function leisteMessen(dauer = 0) { const von = verdeckt, nach = leiste.offsetHeight; if (Math.abs(von - nach) < 1) return; if (!dauer) { verdeckt = nach; neu = true; } else lauf(dauer, t => { verdeckt = misch(von, nach, weich(t)); }); }
+  function leisteMessen(dauer = 0) { if (document.body.classList.contains('amstart')) return; const von = verdeckt, nach = leiste.offsetHeight; if (Math.abs(von - nach) < 1) return; if (!dauer) { verdeckt = nach; neu = true; } else lauf(dauer, t => { verdeckt = misch(von, nach, weich(t)); }); }
 
   // ---------- Kamera
   const oben = (x = 0, z = -3.4, az = 0, halb = 9.4, breit = 1.62) => ({ x, y: 0, z, az, el: 90, halb, fov: 16, breit });
@@ -67,7 +67,7 @@
   // ---------- Leiste und Fingertipps
   function sagen(t, zusatz, richtig) { titel.parentNode.classList.toggle('richtig', !!richtig); titel.textContent = t[0]; text.textContent = zusatz || t[1]; antworten.replaceChildren(); leisteMessen(0.35); }
   function knoepfe(...namen) { // löst mit der Nummer des Knopfs auf
-    return new Promise(gut => { antworten.replaceChildren(...namen.map((n, i) => { const b = document.createElement('button'); b.className = 'knopf' + (i < namen.length - 1 ? ' hell' : ''); b.textContent = n; b.onclick = () => { antworten.replaceChildren(); gut(i); }; return b; })); leisteMessen(0.35); });
+    return new Promise(gut => { antworten.replaceChildren(...namen.map((n, i) => { const b = document.createElement('button'); b.className = 'knopf' + (i < namen.length - 1 ? ' hell' : ''); b.textContent = n; b.onclick = () => { RadlTon.tipp(); antworten.replaceChildren(); gut(i); }; return b; })); leisteMessen(0.35); });
   }
   let tipp = null;
   buehne.addEventListener('click', e => { if (!tipp) return; const r = buehne.getBoundingClientRect(), wo = s.treffer(e.clientX - r.left, e.clientY - r.top), w = wo && tipp.pruefen(wo); if (w) { if (w === 'rechts') haken(e.clientX - r.left, e.clientY - r.top, document.body); const g = tipp.gut; tipp = null; g(w); } });
@@ -92,7 +92,7 @@
     const bilder = mischen([...karten.children]); karten.replaceChildren(...bilder); bilder.forEach((b, i) => { b.querySelector('b').textContent = 'ABC'[i]; b.classList.remove('gewaehlt'); });
     for (;;) {
       karten.hidden = false; sagen(TEXTE.raten); leisteMessen(0.5);
-      const wahl = await new Promise(gut => { for (const b of karten.children) b.onclick = () => gut(b); });
+      const wahl = await new Promise(gut => { for (const b of karten.children) b.onclick = () => { RadlTon.tipp(); gut(b); }; });
       for (const b of karten.children) { b.onclick = null; b.classList.toggle('gewaehlt', b === wahl); } await pause(0.45);
       karten.hidden = true; merken(wahl.querySelector('img').src, 'Deine Vermutung'); sagen(TEXTE.kippen); neigen(8); kipp.hidden = false; kippbar = true;
       await new Promise(gut => { ganzOben = gut; });
@@ -150,10 +150,19 @@
   }
   // Nach dem Blättern alles abräumen. Der verlassene Schritt wartet danach für immer und wird vergessen
   function abbrechen() { laeufe.clear(); tipp = ganzOben = null; kippbar = false; kipp.hidden = karten.hidden = true; merken(); s.ringStand(0); s.pfeilDeckung(0); s.seite('rechts', 0, 0); s.seite('links', 0, 0); antworten.replaceChildren(); $('startseite').hidden = true; leisteMessen(); }
-  async function ablauf() { for (;;) await blaettern(planen(), abbrechen); }
+  // Startbild: Die Kamera steht so weit weg, dass Fuchs, Haus und Auto in das runde Fenster passen. Beim Öffnen fährt sie heran
+  function fensterKamera() {
+    const k = gekippt(8), links = s.fuchs.position.x - 1.3, rechts = s.auto.position.x + 2.6; k.x = (links + rechts) / 2; s.sehen(k, 0);
+    const px = x => new THREE.Vector3(x, 0, 0).project(s.kamera).x * s.b / 2, breite = parseFloat(getComputedStyle($('startbild'), '::before').width) - 28, f = (px(rechts) - px(links)) / (breite * 0.86); k.halb *= f; k.breit *= f; return k;
+  }
+  async function ablauf() {
+    kam = fensterKamera(); malen(); const neuStellen = () => { kam = fensterKamera(); neu = true; }; addEventListener('resize', neuStellen); await start(); removeEventListener('resize', neuStellen);
+    const von = fensterKamera(), nach = gekippt(8); lauf(1.4, t => { if (kippbar) return; const e = weich(t); kam = Object.assign({}, nach); for (const n of ['x', 'halb', 'breit']) kam[n] = misch(von[n], nach[n], e); });
+    for (;;) await blaettern(planen(), abbrechen);
+  }
 
   try {
     s = new RadlStrasse(buehne); kam = gekippt(8); groesse(); new ResizeObserver(() => { groesse(); leisteMessen(); }).observe(buehne);
     window.radlPerspektive = { s, schritt, malen, neigen, get kam() { return kam; }, get verdeckt() { return verdeckt; } }; ablauf(); leisteMessen(); if (!window.radlFilm) requestAnimationFrame(bild);
-  } catch (e) { console.error(e); titel.textContent = 'Die Übung lässt sich auf diesem Gerät nicht anzeigen.'; text.textContent = 'Bitte Safari oder Chrome aktualisieren.'; karten.hidden = true; }
+  } catch (e) { console.error(e); document.body.classList.remove('amstart'); $('startbild').hidden = true; titel.textContent = 'Die Übung lässt sich auf diesem Gerät nicht anzeigen.'; text.textContent = 'Bitte Safari oder Chrome aktualisieren.'; karten.hidden = true; }
 })();
