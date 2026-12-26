@@ -21,6 +21,16 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Stationen 7 und 8:** In der Nahansicht kommt regelmäßig ein Auto und biegt ab, `abbieger` in `js/stationen.js`
 - **`werkzeuge/karte.py`:** zeichnet `app/bilder/stadtplan.svg`. Nie die SVG von Hand ändern
 - **`werkzeuge/verkehr-pruefen.js`:** nach jeder Änderung an `verkehr.js` laufen lassen, `node werkzeuge/verkehr-pruefen.js 30 1` (Minuten, Startzahl), mehrere Startzahlen
+- **`app/ampelkreuzung.html`:** Prototyp der bewegten Szene, Branch `claude/project-thread-793csf`, noch nicht auf `main`, von Thomas abgenommen am 25.12.2026. Auf einem echten iPad noch nicht getestet
+  - **`js/kreuzung.js`:** Regeln der Ampelkreuzung, baut auf `verkehr.js` auf. **`js/szene.js`** zeichnet Landschaft, Ampeln und Auto, **`js/fuchsrad.js`** den Fuchs auf dem Rad
+  - **`werkzeuge/kreuzung-pruefen.js`:** vergleicht den Ablauf mit der Tabelle unten, nach jeder Änderung an `kreuzung.js` oder `verkehr.js` laufen lassen
+  - **`js/szenenseite.js`:** Knöpfe, Kamerafahrt und Statuszeile für alle bewegten Szenen
+  - **`js/pfeile.js`:** türkise Richtungspfeile, gut 2 Sekunden vor dem Einfahren in die Kreuzung. Sie zeigen nur, wohin jemand fährt, nicht die Vorfahrt (von Thomas freigegeben am 25.12.2026)
+  - **`bibliothek/drei.js`:** three.js, Herstellung in `werkzeuge/drei.md`
+- **`app/rechts-vor-links.html`:** zweite Szene, gleicher Baukasten, Vorschau
+  - **`js/rechts-vor-links.js`:** die drei Fälle und wohin der Fuchs schaut. **`js/rvl-seite.js`:** Auswahl der Fälle und Texte
+  - **`js/rvl-hinweise.js`:** Haltepunkte, Fragen und Hinweistexte. **`js/hinweise.js`:** hält das Bild an und zeigt das Feld, für jede Szene nutzbar
+  - **`werkzeuge/rechts-vor-links-pruefen.js`:** vergleicht mit der Tabelle, nach jeder Änderung an `verkehr.js` mitlaufen lassen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Kleine Übungen (entschieden 26.12.2026):** Banner auf der Startseite, darunter die Übungen als Karten zum Wischen, mit Pfeil ab drei Karten. Nur auf der Startseite, nicht im Stadtplan
   - **Karten:** in `app/index.html`. „Wird noch gebaut“ bleibt, bis die Übung spielbar ist, dann wird die Karte zum Link
@@ -30,6 +40,45 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 ## Erstes Teilziel (entschieden 25.12.2026)
 
 Kleiner Prototyp: eine Kreuzung mit Ampel, ein Auto und der Fuchs. Erst wenn Verkehrslogik und Optik stimmen, wird aus Bausteinen mehr gebaut.
+
+### Ablauf der Ampelkreuzung (abgenommen 25.12.2026)
+
+| Nr. | Ampel Fuchs | Ampel Auto | Fuchs | Auto |
+|---|---|---|---|---|
+| 1 | Grün | Rot | fährt | wartet an der Haltlinie |
+| 2 | Gelb | Rot | hält an, wenn das noch sicher geht, sonst fährt er durch | wartet |
+| 3 | Rot | Rot | wartet | wartet |
+| 4 | Rot | Rot und Gelb | wartet | macht sich bereit, steht noch |
+| 5 | Rot | Grün | wartet | fährt |
+| 6 | Rot | Gelb | wartet | hält an, wenn das noch sicher geht, sonst fährt es durch |
+| 7 | Rot | Rot | wartet | wartet |
+| 8 | Rot und Gelb | Rot | macht sich bereit, steht noch | wartet |
+
+Nie haben beide zugleich Grün, Gelb dauert 3 Sekunden. Danach: abbiegen mit querenden Fußgängern.
+
+### Ablauf Rechts vor Links (gebaut 25.12.2026)
+
+Kreuzung ohne Schilder, Ampeln und Linien wie in einer Tempo-30-Zone (StVO § 8 Absatz 1, § 45 Absatz 1c).
+
+| Fall | Schritt | Fuchs | Auto |
+|---|---|---|---|
+| Auto von rechts | 1 | bremst, schaut nach links und rechts | kommt, wird langsamer |
+| | 2 | hält vor der Kreuzung | fährt zuerst |
+| | 3 | schaut noch einmal, fährt dann | ist vorbei |
+| Auto von links | 1 | bremst, schaut nach links und rechts | bremst |
+| | 2 | sieht, dass das Auto wartet, und fährt zuerst | steht vor der Kreuzung |
+| | 3 | ist vorbei | fährt dann |
+| Kein Auto | 1 | bremst, schaut nach links und rechts | |
+| | 2 | fährt ohne anzuhalten weiter | |
+
+**Haltepunkte (gebaut 25.12.2026, die vier Stellen hat Thomas freigegeben, die genauen Texte noch nicht):** An diesen Stellen hält das Bild an, bis jemand auf „Weiter“ tippt. Ein heller Fächer zeigt, wohin der Fuchs schaut. Das Prüfskript vergleicht jeden Text mit dem, was gerade passiert.
+
+| Haltepunkt | Auto von rechts | Auto von links | Kein Auto |
+|---|---|---|---|
+| Was gilt hier? | ja | ja | ja |
+| Langsam heran | ja | | |
+| Wer darf zuerst? (Frage) | das Auto | der Fuchs | muss nicht warten |
+| Noch ein Blick | nach dem Warten | wartet das Auto wirklich? | |
 
 ## Leitideen (besprochen 25.12.2026, noch nicht im Einzelnen entschieden)
 
