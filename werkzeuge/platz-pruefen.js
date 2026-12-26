@@ -66,6 +66,7 @@ const beschreibe = d => `${d.typ} ${ARME[d.arm] || ''} ${d.seite || ''} ${d.art 
 // ---------- feste Fälle: [Name, aufstellen, Reihenfolge]
 const FAELLE = [
   ['Rechts vor links', p => [auf(p, 'auto', SUED, 80), auf(p, 'auto', OST, 80)], [1, 0]],
+  ...[55, 78, 90, 110, 150].map(r => ['Rechts vor links, Fuchs steht näher, Auto bei ' + r, p => [auf(p, 'fuchs', SUED, 51), auf(p, 'auto', OST, r)], [1, 0]]),
   ['Rechts vor links, von links', p => [auf(p, 'auto', SUED, 80), auf(p, 'auto', WEST, 80)], [0, 1]],
   ['Rechts vor links gilt auch für das Rad', p => [auf(p, 'auto', SUED, 80), auf(p, 'fuchs', OST, 60)], [1, 0]],
   ['Vorfahrt gewähren', p => { schild(p, '205', OST); schild(p, '205', WEST); schild(p, '306', SUED); schild(p, '306', NORD); return [auf(p, 'auto', OST, 60), auf(p, 'auto', SUED, 90)]; }, [1, 0]],
@@ -120,6 +121,24 @@ for (const [name, bau, soll] of FAELLE) {
   if (f.tore.length !== 2 || g.tore.length !== 2) melden('Kreisverkehr', 'Abschnitte', f.tore, g.tore);
   lauf(p, 'Kreisverkehr mit Fußgängern', 60, () => { if (a.stand === 'faehrt' && a.y < 150 && a.y > 100 && f.tore.length === 2) vorbei = true; }); if (vorbei) melden('Kreisverkehr', 'Auto fährt vor dem Fußgänger');
   for (const typ of ['auto', 'fuchs', 'lkw']) for (const w of [-1, 0, 1]) { const q = new Platz({ zufall, szene: 'kreisverkehr' }), d = q.neu(typ, 12, 200); q.wuenschen(d, w); q.alleLos(); let ort; lauf(q, 'Ausfahrt', 60, () => { if (d.stand === 'faehrt') ort = [d.x, d.y]; }); const [hx, hy] = HINAUS[(SUED + (w < 0 ? 1 : w ? 3 : 2)) % 4]; if (ort[0] * hx + ort[1] * hy < 400) melden('Kreisverkehr', typ, 'falsche Ausfahrt', w, ort); }
+}
+{ // Vorfahrt behalten: Wer sie hat, kommt so schnell durch, als wäre er allein. Alle starten gemeinsam aus dem Stand
+  const durch = (szene, schilder, teile) => {
+    const p = new Platz({ zufall, szene }); for (const [nr, arm] of schilder) schild(p, nr, arm);
+    const d = teile.map(([typ, arm, r, wunsch]) => auf(p, typ, arm, r, wunsch)), letzter = d[d.length - 1]; p.alleLos();
+    for (let i = 0; i < 3600; i++) { p.schritt(dt); const u = letzter.u, t = u.weg.tore.find(t => t.knoten === 'S'); if (letzter.stand !== 'faehrt' || u.s - u.typ.laenge / 2 > t.ende) return i * dt; }
+    return Infinity;
+  };
+  const LAGEN = [ // Szene, Schilder, wer warten muss (Arm, Wunsch), wer Vorfahrt hat
+    ['rechts vor links', 'kreuzung', [], SUED, GERADE, OST, GERADE], ['rechts vor links, Linksabbieger', 'kreuzung', [], SUED, LINKS, OST, GERADE],
+    ['Vorfahrt gewähren', 'kreuzung', [['205', SUED], ['306', OST]], SUED, GERADE, WEST, GERADE], ['Linksabbieger und Gegenverkehr', 'kreuzung', [], SUED, LINKS, NORD, GERADE],
+    ['Einmündung, rechts vor links', 'einmuendung', [], WEST, GERADE, SUED, LINKS], ['Einmündung, Vorfahrt gewähren', 'einmuendung', [['205', SUED]], SUED, LINKS, WEST, GERADE]
+  ], typen = ['fuchs', 'rad', 'auto', 'transporter', 'lkw']; let faelle = 0;
+  for (const [name, szene, schilder, armA, wA, armB, wB] of LAGEN) for (const b of typen) for (let q = 45; q <= 230; q += 15) {
+    const allein = durch(szene, schilder, [[b, armB, q, wB]]);
+    for (const a of typen) for (const r of [45, 65, 90, 120]) { faelle++; const mehr = durch(szene, schilder, [[a, armA, r, wA], [b, armB, q, wB]]) - allein; if (mehr > 1) melden('Vorfahrt genommen', name, a, 'bei', r, 'bremst', b, 'bei', q, 'um', mehr.toFixed(1), 's'); }
+  }
+  console.log(`Vorfahrt behalten: ${faelle} Aufstellungen geprüft`);
 }
 console.log(`feste Fälle fertig, Fehler bisher ${fehler}`);
 

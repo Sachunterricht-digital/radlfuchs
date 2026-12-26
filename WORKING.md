@@ -35,7 +35,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Vier Straßen:** Kreuzung, Einmündung, Kreisverkehr, gerade Straße, von Thomas ausgewählt am 25.12.2026. `SZENEN` in `js/platz.js` legt fest, was es wo gibt, `STRASSEN` in `js/freies-feld.js` Bodenbild und Name
   - **`js/platz.js`:** Schilder, Ampel, Fußgänger und Fahrzeuge, die Fahrregeln kommen aus `verkehr.js`. **`js/freies-feld.js`:** Zeichnen und Bedienen, **`js/figuren.js`:** Figuren von oben
   - **`werkzeuge/platz.py`:** zeichnet die Kreuzung `app/bilder/platz.svg`, **`werkzeuge/platz-szenen.py`** die drei anderen Straßen
-  - **`werkzeuge/platz-pruefen.js`:** feste Fälle nach der Tabelle unten, dann alle vier Straßen zufällig besetzt, mit Umbauten während der Fahrt. Nach jeder Änderung an `platz.js` oder `verkehr.js`: `node werkzeuge/platz-pruefen.js 600 1` (Anzahl, Startzahl, dahinter wahlweise eine Straße), mehrere Startzahlen
+  - **`werkzeuge/platz-pruefen.js`:** feste Fälle nach der Tabelle unten, dann alle vier Straßen zufällig besetzt, mit Umbauten während der Fahrt. Dazu 7.800 Aufstellungen aus dem Stand: Wer Vorfahrt hat, wird nicht gebremst. Nach jeder Änderung an `platz.js` oder `verkehr.js`: `node werkzeuge/platz-pruefen.js 600 1` (Anzahl, Startzahl, dahinter wahlweise eine Straße), mehrere Startzahlen
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
 - **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 

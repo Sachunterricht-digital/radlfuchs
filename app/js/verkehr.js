@@ -393,8 +393,8 @@
         if (!konflikt(t, ut)) continue;
         if (drin) return false;
         const d = ut.s - (u.s + u.typ.laenge / 2);
-        const reichweite = u.typ.v * (v.typName === 'fuchs' ? 1.9 : 2.3) + 14;
-        if (d > reichweite || u.v < 5 && d > 24) continue;
+        const reichweite = u.typ.v * (v.typName === 'fuchs' ? 1.9 : v.typName === 'lkw' ? 3 : 2.3) + 14; // ein Lkw braucht länger über die Kreuzung
+        if (d > reichweite || u.v < 5 && d > 24 && u.wartet > 0.5) continue; // wer weiter hinten aufgehalten wird, zählt nicht. Wer gerade erst losfährt, schon
         const hu = kurs(RICHTUNG[ut.von], true), kreuz = he.dx * hu.dy - he.dy * hu.dx, entgegen = he.dx * hu.dx + he.dy * hu.dy < -0.5;
         const linksGegen = t.wende < 0 && entgegen && ut.wende >= 0;
         let vorrang = false;
