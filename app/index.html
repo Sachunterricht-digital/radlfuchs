@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Radlfuchs</title>
-<meta name="claude:search" content="Radlfuchs, eine Lern-App zur Verkehrserziehung mit dem Fahrrad für die 4. Klasse. Startseite mit Fuchs und Fahrrad, eine kleine Übung zu rechts vor links und ein lebendiger Stadtplan mit 13 Stationen.">
+<meta name="claude:search" content="Radlfuchs, eine Lern-App zur Verkehrserziehung mit dem Fahrrad für die 4. Klasse. Startseite mit Fuchs und Fahrrad, Kleinen Übungen, Arbeitsblättern und einem lebendigen Stadtplan mit 13 Stationen.">
 <meta name="description" content="Verkehrserziehung mit dem Fahrrad für die 4. Klasse">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
@@ -43,7 +43,7 @@
 
 <section class="uebungen" id="uebungen">
   <div class="ukopf">
-    <div><h2>Kleine Übungen</h2><p>Kurze Übungen für zwischendurch</p></div>
+    <div><small class="art">digital</small><h2>Kleine Übungen</h2><p>Kurze Übungen für zwischendurch</p></div>
     <img src="bilder/thema-uebungen.webp" alt="Der Radlfuchs zeigt auf ein Stoppschild und das Schild Vorfahrt gewähren" width="1080" height="906">
   </div>
   <div class="reihe">
@@ -58,21 +58,17 @@
   </div>
 </section>
 
-<section class="abschnitt" id="so">
-  <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 4h16L12 17zM12 17v4"/></svg></div>
-  <div class="inhalt probe">
-    <div class="frage">
-      <h2>Wer darf zuerst fahren?</h2>
-      <p id="ansage" aria-live="polite">Tippe auf die 4 und probiere es aus.</p>
-      <button id="nochmal" type="button" hidden>Noch einmal</button>
-    </div>
-    <div class="szene"><div id="szene"></div></div>
-  </div>
+<section class="uebungen" id="arbeitsblaetter">
+  <a class="ukopf blaetter" href="arbeitsblaetter.html">
+    <div class="stapel"><img src="bilder/blatt-links-abbiegen.webp" alt="" width="640" height="905"><img src="bilder/blatt-hindernisse.webp" alt="Arbeitsblatt Hindernisse" width="640" height="905"></div>
+    <div><small class="art">analog</small><h2>Arbeitsblätter</h2><p>Zum Ausdrucken oder Bearbeiten auf dem iPad</p><span class="knopf">Ansehen</span></div>
+  </a>
 </section>
 
 <section class="abschnitt" id="stadtplan">
   <div class="rand"><svg class="zeichen" viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg></div>
   <div class="inhalt breit">
+    <small class="art">digital</small>
     <h2>Der Stadtplan</h2>
     <div class="vorschau"><div class="mini">
       <div class="mliste"><a class="mkopf" href="stadtplan.html"><i></i><b>Radlfuchs</b></a><ul id="mliste"></ul></div>

@@ -3,7 +3,9 @@
    const f = RadlFuchsRaum(); szene.add(f); f.userData.rollen(weg) dreht Räder, Kurbel und Beine passend zum Weg in Metern
    RadlFuchsRaum({ lose: true }) lässt Kopf, Schwanz, Lampe und Klingel einzeln beweglich, für kleine Geschichten:
      userData.kopf, .schwanz, .lampe, .klingel   Gruppen, .staunen(0 bis 1)   Augen und Mund, .fuss(0 bis 1)   rechter Fuß vom Pedal auf den Boden
-   RadlFuchsRaum({ arme: true }) macht beide Arme beweglich: userData.arme(links, rechts), 0 = Hand am Lenker, 1 = Handzeichen */
+   RadlFuchsRaum({ arme: true }) macht beide Arme beweglich: userData.arme(links, rechts), 0 = Hand am Lenker, 1 = Handzeichen
+   RadlFuchsRaum({ lose: true, arme: true, schiebt: true }) kann dazu absteigen und das Rad schieben: userData.zuFuss(ab, weit, gang)
+     ab 0 = sitzt, 1 = steht links neben dem Rad. weit = gegangene Meter, gang 0 bis 1 = Füße nebeneinander bis voller Schritt. Danach rollen() und arme() aufrufen */
 window.RadlFuchsRaum = (function () {
   'use strict';
   const T = window.THREE, TINTE = '#12303f', FELL = '#fb930f', WEISS = '#ffffff', GELB = '#ffd21a', BLAU = '#2f93d6', GRAU = '#cfd8dd', DUNKEL = '#39464f';
@@ -96,12 +98,14 @@ window.RadlFuchsRaum = (function () {
   }
   function pedal() { const p = new T.Group(); quader(.11, .03, .09, DUNKEL, p, [0, 0, 0], .01); for (const x of [-.052, .052]) quader(.012, .022, .06, '#ffc414', p, [x, 0, 0], .003, .004); return p; }
 
-  const bauen = function ({ lose = false, arme = false } = {}) {
-    const g = new T.Group(), fest = new T.Group(); g.add(fest); rahmen(fest, lose);
-    const l = new T.LatheGeometry([[0, 0], [.13, .005], [.185, .07], [.2, .17], [.185, .29], [.15, .4], [.1, .48], [0, .51]].map(p => new T.Vector2(...p)), 32), b = teil(l, FELL, fest); b.position.set(-.24, .87, 0); b.rotation.z = -.3;
-    kugel(.18, WEISS, fest, [-.085, 1.08, 0], [.66, 1.05, .68], 0).rotation.z = -.3;
+  const SITZT = [-.24, .87, 0], STEHT = [-.04, .665, -.47], SCHRITT = .52, weich = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, misch = (a, b, t) => a + (b - a) * t; // Leib auf dem Sattel und neben dem Rad, Schrittlänge
+  const bauen = function ({ lose = false, arme = false, schiebt = false } = {}) {
+    const g = new T.Group(), fest = new T.Group(), leib = schiebt ? new T.Group() : fest; g.add(fest); rahmen(fest, lose);
+    const ab = { t: 0, weit: 0, gang: 0, kurbel: 0, z: new T.Vector3(...SITZT), dreh: -.3 }, amLeib = (x, y, z) => { const c = Math.cos(ab.dreh), n = Math.sin(ab.dreh); return V(ab.z.x + x * c - y * n, ab.z.y + x * n + y * c, ab.z.z + z); }; // Punkt am Leib, der sich beim Absteigen bewegt
+    const l = new T.LatheGeometry([[0, 0], [.13, .005], [.185, .07], [.2, .17], [.185, .29], [.15, .4], [.1, .48], [0, .51]].map(p => new T.Vector2(...p)), 32), b = teil(l, FELL, leib); b.position.set(-.24, .87, 0); b.rotation.z = -.3;
+    kugel(.18, WEISS, leib, [-.085, 1.08, 0], [.66, 1.05, .68], 0).rotation.z = -.3;
     if (!arme) for (const s of [-1, 1]) arm(fest, V(-.12, 1.25, s * .12), V(.02, 1.07, s * .27), V(.135, 1.025, s * .265));
-    if (!lose) { schwanz(fest, [-.38, .98, 0], 0, .8); kopf(fest).position.set(-.06, 1.6, 0); } verschmelzen(fest); let boden = 0;
+    if (!lose) { schwanz(fest, [-.38, .98, 0], 0, .8); kopf(fest).position.set(-.06, 1.6, 0); } verschmelzen(fest); let boden = 0; if (schiebt) g.add(verschmelzen(leib));
     if (lose) {
       const u = g.userData, einzeln = (name, p, bau) => { const e = new T.Group(); bau(e); verschmelzen(e); e.position.set(...p); g.add(e); return u[name] = e; };
       einzeln('schwanz', [-.38, .98, 0], e => schwanz(e, [0, 0, 0], 0, .8)); einzeln('lampe', LAMPE, e => { lampe(e, [0, 0, 0]); teil(new T.CylinderGeometry(.05, .05, .012, 24).rotateZ(Math.PI / 2), '#ffe98a', e, 0).position.x = .046; }); einzeln('klingel', KLINGEL, e => { kugel(.045, GRAU, e, [0, 0, 0], [1, .8, 1]); kugel(.012, WEISS, e, [0, .036, 0]); });
@@ -116,19 +120,28 @@ window.RadlFuchsRaum = (function () {
     const legen = (e, a, c) => { const d = c.clone().sub(a), n = d.length(); e.position.copy(a).addScaledVector(d, .5); e.scale.y = n / e.userData.laenge; e.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); };
     if (arme) { // Hände am Lenker (0) oder zur Seite gestreckt (1)
       const paar = [-1, 1].map(s => { const h = new T.Group(); kugel(.075, FELL, h, [0, 0, 0]); g.add(verschmelzen(h)); return { s, h, oben: glied(.26, .066), unten: glied(.2, .06) }; });
-      g.userData.arme = (links, rechts) => { for (const { s, h, oben, unten } of paar) { const t = s < 0 ? links : rechts, sch = V(-.12, 1.25, s * .12), ell = V(.02, 1.07, s * .27).lerp(V(-.11, 1.28, s * .36), t), hand = V(.135, 1.025, s * .265).lerp(V(-.1, 1.3, s * .62), t); legen(oben, sch, ell); legen(unten, ell, hand); h.position.copy(hand).addScaledVector(hand.sub(ell).normalize(), .07); } };
+      g.userData.arme = (links, rechts) => { for (const { s, h, oben, unten } of paar) { const t = s < 0 ? links : rechts, sch = V(-.12, 1.25, s * .12), ell = V(.02, 1.07, s * .27).lerp(V(-.11, 1.28, s * .36), t), hand = V(.135, 1.025, s * .265).lerp(V(-.1, 1.3, s * .62), t); if (ab.t) { sch.copy(amLeib(.002, .4, s * .12)); const griff = s < 0 ? V(.12, 1.03, -.3) : V(.2, 1.03, -.08); ell.lerp(sch.clone().lerp(griff, .5).add(V(-.05, -.13, s * .04)), ab.w); hand.lerp(griff, ab.w); } legen(oben, sch, ell); legen(unten, ell, hand); h.position.copy(hand).addScaledVector(hand.sub(ell).normalize(), .07); } };
       g.userData.arme(0, 0);
     }
     const beine = [1, -1].map(s => { const f = new T.Group(); kugel(.075, FELL, f, [0, 0, 0], [1.65, .62, .95]); const p = pedal(); g.add(verschmelzen(f), verschmelzen(p)); return { s, f, p, oben: glied(.33, .09), unten: glied(.36, .072) }; });
     g.userData.rollen = weg => {
-      for (const w of raeder) w.rotation.z = -weg / R; const w = -.5 - weg / R / 2.1; k.rotation.z = w;
+      for (const w of raeder) w.rotation.z = -weg / R; if (!ab.t) ab.kurbel = weg; const w = -.5 - ab.kurbel / R / 2.1; k.rotation.z = w; // beim Schieben stehen die Pedale still
       for (const { s, f, p, oben, unten } of beine) {
         const x = TRETLAGER.x + s * Math.cos(w) * KURBEL, y = TRETLAGER.y + s * Math.sin(w) * KURBEL, hu = V(-.2, .95, s * .1), kn = V(x, y + .085, s * .13), d = kn.clone().sub(hu);
         const an = s > 0 ? boden : 0, ort = V(x + .035, y + .05, s * .14); if (an) { ort.lerp(V(.02, .05, .3), an); kn.set(ort.x - .035, ort.y + .035, ort.z - .01); d.copy(kn).sub(hu); }
+        if (ab.t) { // vom Pedal auf den Boden. Der rechte Fuß schwingt hinten über das Rad
+          const q = ab.weit / (2 * SCHRITT) + (s > 0 ? 0 : .5), f = q - Math.floor(q), steht = f < .5, schwung = weich((f - .5) * 2), x = STEHT[0] + .03 + ab.gang * SCHRITT * (steht ? .5 - 2 * f : schwung - .5), y = .05 + (steht ? 0 : .1 * ab.gang * Math.sin(Math.PI * (f - .5) * 2)), ziel = V(x, y, STEHT[2] + s * .11);
+          if (s < 0) ort.lerp(ziel, weich(ab.t / .4)); else { const t = weich((ab.t - .25) / .65), a = ort.clone(), m = V(-1.5, 2.05, -.06).sub(a.clone().add(ziel).multiplyScalar(.5)); ort.multiplyScalar((1 - t) ** 2).addScaledVector(m, 2 * t * (1 - t)).addScaledVector(ziel, t * t); }
+          hu.copy(amLeib(.015, .088, s * .1)); kn.set(ort.x - .035, ort.y + .035, ort.z - s * .01); d.copy(kn).sub(hu);
+        }
         const L = d.length(), k = Math.max(1, L / .672), a = .33 * k, c = .36 * k; // am Boden streckt sich das Bein
-        const u = Math.atan2(d.y, d.x) + Math.acos(Math.max(-1, Math.min(1, (a * a + L * L - c * c) / (2 * a * L)))), knie = V(hu.x + a * Math.cos(u), hu.y + a * Math.sin(u), s * .15);
+        const u = Math.atan2(d.y, d.x) + Math.acos(Math.max(-1, Math.min(1, (a * a + L * L - c * c) / (2 * a * L)))), knie = V(hu.x + a * Math.cos(u), hu.y + a * Math.sin(u), ab.t ? misch(s * .15, (hu.z + kn.z) / 2 + s * .02, ab.w) : s * .15);
         legen(oben, hu, knie); legen(unten, knie, kn); f.position.copy(ort); p.position.set(x, y, s * .155);
       }
+    };
+    if (schiebt) g.userData.zuFuss = (t, weit = 0, gang = 0) => {
+      const w = weich((t - .1) / .85), auf = V(...SITZT).lerp(V(...STEHT), w); auf.y += .1 * Math.sin(Math.PI * w) + (t < 1 ? 0 : .018 * gang * Math.cos(weit / SCHRITT * 2 * Math.PI)); Object.assign(ab, { t, w, weit, gang, dreh: -.3 * (1 - w) - .05 * w }); ab.z.copy(auf);
+      leib.rotation.z = ab.dreh + .3; leib.position.copy(amLeib(0, 0, 0)).sub(V(-.24, .87, 0).applyAxisAngle(V(0, 0, 1), ab.dreh + .3)); const u = g.userData; u.kopf.position.copy(amLeib(-.044 + .05 * w, .751, 0)); u.schwanz.position.copy(amLeib(-.166, .064, 0)); u.schwanz.rotation.z = ab.dreh + .3;
     };
     g.userData.rollen(0); return g;
   };

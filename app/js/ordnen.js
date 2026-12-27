@@ -32,8 +32,8 @@
       this.weg(); ort = o; const felder = neu('div', 'plaetze', ort), vorrat = neu('div', 'vorrat', ort);
       karten.forEach((_, i) => { const p = neu('div', 'platz', felder); p.dataset.nr = i; p.tabIndex = 0; p.setAttribute('role', 'button'); p.setAttribute('aria-label', `Feld ${i + 1}`); neu('b', '', p).textContent = i + 1; });
       for (const i of gemischt(karten.length)) { const h = neu('div', 'halter', vorrat), k = neu('button', 'bildkarte', h); k.dataset.nr = i; k.append(karten[i].bild); neu('span', '', k).textContent = karten[i].text; }
-      ort.hidden = false; ort.onpointerdown = beginn; ort.onpointermove = ziehen; ort.onpointerup = ort.onpointercancel = loslassen;
-      ort.onclick = e => { if (e.target.closest('.bildkarte')) { if (!e.detail && karteVon(e)) tippen(0, 0, karteVon(e)); } else if (e.detail) tippen(e.clientX, e.clientY); }; // detail 0: Tastatur
+      ort.classList.toggle('drei', karten.length === 3); ort.hidden = false; ort.onpointerdown = beginn; ort.onpointermove = ziehen; ort.onpointerup = ort.onpointercancel = loslassen;
+      ort.onclick = e => { if (e.target.closest('.bildkarte')) { if (!e.detail && karteVon(e)) tippen(0, 0, karteVon(e)); } else { const p = e.target.closest('.platz'); if (p) tippen(...mitte(p)); else if (e.detail) tippen(e.clientX, e.clientY); } }; // detail 0: Tastatur oder Bildschirmleser, dann fehlt die Stelle des Tipps
       ort.onkeydown = e => { const p = e.target.closest('.platz'); if (p && gewaehlt && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tippen(...mitte(p)); } };
       return new Promise(gut => {
         let offen = karten.length;
