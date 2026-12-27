@@ -28,6 +28,12 @@ Kleiner Prototyp: eine Kreuzung mit Ampel, ein Auto und der Fuchs. Erst wenn Ver
 - Die Themen ergeben sich aus der Schnittmenge mehrerer Hefte und weiterer Quellen, nicht aus einem einzelnen Heft
 - Gliederung, Überschriften, Texte, Aufgaben und Bilder entstehen eigenständig
 
+## Fotos, die Thomas noch macht
+
+Bis dahin steht im Material ein KI-Bild oder ein Platzhalter. Orte ohne Personen und Kennzeichen fotografieren, die Figur kommt später hinein. Fotos und Arbeitsblätter liegen im Projektordner, nie in diesem Repo.
+
+- **Losfahren (Station 2), Arbeitsblatt Bild H:** ruhige Straße, vom rechten Fahrbahnrand aus in Fahrtrichtung fotografiert, Bordstein rechts im Bild. So sind später der Blick über die linke Schulter und das Handzeichen nach links zu sehen. Auf dem vorhandenen Foto der Einfahrt verdeckt die Figur den linken Arm. Zurzeit steht dort ein KI-Bild
+
 ## Offene Fäden
 
 - Eigene Namen für die Stationen: Vorschlag liegt vor, noch nicht bestätigt
