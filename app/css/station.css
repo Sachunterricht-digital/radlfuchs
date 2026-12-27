@@ -1,0 +1,91 @@
+/* Rahmen und Aufgaben aller Stationen im Stadtplan, gehört zu js/station.js und js/ordnen.js. Knöpfe, Leiste und Pfeile kommen aus perspektivwechsel.css und uebung.css.
+   Zustände an body: einstieg, waehlt, uebt, steigt (Kamera fliegt gerade in die Übung) */
+.station{--liste:clamp(236px,26.8vw,340px)}
+#auflage{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.station .liste{position:absolute;left:0;top:0;bottom:0;width:var(--liste);transition:transform .5s cubic-bezier(.5,0,.3,1),visibility 0s}
+.stationsleiste{position:absolute;opacity:.999;left:var(--liste);right:0;bottom:0;min-height:102px;display:flex;align-items:center;gap:22px;padding:12px max(32px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) 32px;background:#fff;transition:transform .4s ease-in,visibility 0s}
+.stationsleiste .worte{margin-right:auto;min-width:0}
+.stationsleiste h1{font-size:26px;color:var(--p)}
+.stationsleiste p{font-size:17px;line-height:1.35;margin-top:4px;text-wrap:pretty}
+.stationsleiste .heft{flex:none;font-size:16px;line-height:1.3;color:var(--m);text-align:right;margin:0}
+.stationsleiste .knopf{flex:none;min-height:58px}
+.stationsleiste .rund{box-shadow:none}
+/* Wegweiser: jedes Brett ist ein Knopf */
+.wegweiser{position:absolute;right:max(30px,env(safe-area-inset-right));top:calc(50% - 264px);width:262px;aspect-ratio:256/330;transform-origin:50% 100%;transition:transform .35s ease-in,opacity .25s,visibility 0s}
+.wegweiser>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wegweiser button{position:absolute;left:0;width:98.4%;height:22.5%;top:4%;transform:rotate(-2deg);font:700 30px/1 Poppins,sans-serif;color:var(--tinte);padding:0 5% 0 0;transition:transform .12s}
+.wegweiser button+button{top:31%;transform:rotate(1.5deg)}
+.wegweiser button svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.wegweiser button{isolation:isolate}.wegweiser button:active{transform:rotate(-2deg) scale(.97)}.wegweiser button+button:active{transform:rotate(1.5deg) scale(.97)}
+.waehlt .wegweiser{animation:aufstellen .55s cubic-bezier(.2,.9,.3,1) both}
+@keyframes aufstellen{0%{transform:translateY(60px) scale(.7);opacity:0}60%{transform:translateY(-6px) scale(1.03);opacity:1}100%{transform:none}}
+.einstieg .wegweiser,.uebt .wegweiser,.liest .wegweiser{opacity:0;visibility:hidden;pointer-events:none}
+.uebt .wegweiser{transform:translateX(120%);transition:transform .4s ease-in,opacity .3s .1s,visibility 0s .4s}
+.zettel{position:absolute;right:max(22px,env(safe-area-inset-right));top:24px;width:366px;background:#fff;border-radius:16px;padding:22px 26px 24px;box-shadow:0 4px 0 rgba(18,48,63,.22);animation:einblenden .25s ease-out;user-select:text;-webkit-user-select:text}
+.zettel h2{font-size:28px;line-height:44px;color:var(--p)}.zettel p{font-size:23px;line-height:1.5;margin-top:8px}
+.zettel button{position:absolute;right:12px;top:14px;width:56px;height:56px;border-radius:50%;background:var(--hh);display:grid;place-items:center}
+.zettel svg{width:24px;fill:none;stroke:var(--p);stroke-width:3;stroke-linecap:round}
+/* In der Übung verschwinden Liste und Stationsleiste, vorher fehlen Leiste und Knöpfe der Übung */
+.uebt .liste{transform:translateX(-102%);visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.3,1),visibility 0s .5s}
+.uebt .stationsleiste{transform:translateY(102%);visibility:hidden;transition:transform .4s ease-in,visibility 0s .4s}
+.station .leiste{transition:transform .5s ease-out}.station .oben{transition:opacity .3s}
+.einstieg .leiste,.waehlt .leiste,.steigt .leiste{transform:translateY(102%);visibility:hidden}
+.einstieg .oben,.waehlt .oben,.steigt .oben{opacity:0;visibility:hidden}
+.frage small{display:block;font:600 17px/1.2 Lexend,sans-serif;color:var(--p);margin-bottom:5px}
+/* Auf dem Bild: Haken, Tippstellen, Blick nach hinten, Maße */
+.feld{position:absolute;width:120px;height:90px;margin:-45px -60px}
+.abc{position:absolute;pointer-events:auto;width:60px;height:60px;margin:-30px;border-radius:50%;background:var(--p);border:3px solid #fff;color:#fff;font:700 25px/1 Poppins,sans-serif;transition:opacity .2s,transform .12s}
+.abc:active{transform:scale(.93)}.abc.blass{opacity:.4}
+.fenster{position:absolute;left:max(24px,env(safe-area-inset-left));top:max(104px,calc(env(safe-area-inset-top) + 92px));width:min(474px,42vw);border-radius:14px;box-shadow:0 3px 0 rgba(18,48,63,.2)}
+.fenster i{display:block;aspect-ratio:456/280;border:9px solid #fff;border-bottom:0;border-radius:14px 14px 0 0;background:#fff;background-clip:padding-box}
+.fenster figcaption{background:#fff;border-radius:0 0 14px 14px;padding:9px 14px 11px;font:700 20px/1.3 Poppins,sans-serif;color:var(--p)}
+.masslinien{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.masslinien path{fill:none;stroke:var(--tinte);stroke-width:11}.masslinien path+path{stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.mass{position:absolute;transform:translateY(-50%);background:#fff;border-radius:9px;padding:4px 12px;font:700 20px/1.3 Poppins,sans-serif;color:var(--p);white-space:nowrap}
+/* Antworten */
+.spaeter{visibility:hidden}
+.antworten .knopf{min-width:112px}
+.wahl{gap:16px;min-width:0}
+.wahl button{position:relative;width:176px;min-width:0;flex:0 1 auto;border:4px solid var(--l);border-radius:14px;background:#fff;transition:opacity .2s,border-color .2s,transform .12s}
+.wahl button:active{transform:scale(.97)}
+.wahl canvas{display:block;width:100%;border-radius:10px 10px 0 0}
+.wahl span{display:block;font:600 17px/1.2 Lexend,sans-serif;color:var(--p);padding:8px 4px 9px}
+.wahl .blass{opacity:.35;pointer-events:none}.wahl .richtig{border-color:var(--richtig);pointer-events:none}
+.wahl .richtig::after{content:"";position:absolute;right:-12px;top:-12px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M3 10.5l6 6L21 3.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/58% no-repeat var(--richtig)}
+/* Ordnen: oben die Felder, unten die Karten. --kb, --kh: Breite und Höhe einer Karte */
+.ordnen{--spalten:4;--luecke:18px;--kb:min(254px,calc((100vw - 48px - 3*var(--luecke))/4));--kh:min(262px,calc((100vh - var(--unten,160px) - 88px - 18px - 3*var(--luecke))/2));position:absolute;inset:0 0 var(--unten,160px);background:var(--hh);display:flex;flex-direction:column;justify-content:center;gap:calc(1.6*var(--luecke));padding:84px 0 12px;animation:einblenden .3s ease-out;touch-action:none}
+.plaetze,.vorrat{display:grid;grid-template-columns:repeat(var(--spalten),var(--kb));gap:var(--luecke);justify-content:center}
+.platz,.halter{position:relative;height:var(--kh)}
+.platz{border-radius:16px;border:3px dashed #7fa9b6;background:rgba(255,255,255,.45)}
+.platz>b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 74px/1 Poppins,sans-serif;color:#9cc3cf}
+.platz.nah,.sucht .platz:not(.voll){border-color:var(--p);background:#fff}.platz.nah{border-style:solid;background:#fff3b8}
+.platz.voll{border:0;background:none}
+.voll>b{z-index:1;left:-8px;top:-8px;transform:none;width:46px;height:46px;border-radius:50%;background:var(--richtig);border:3px solid #fff;color:#fff;font-size:21px;line-height:40px;text-align:center}
+.bildkarte{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;border-radius:16px;background:#fff;box-shadow:0 3px 0 rgba(18,48,63,.2);padding:9px;cursor:grab;touch-action:none}
+.bildkarte canvas{flex:1;min-height:0;width:100%;object-fit:cover;border-radius:9px;pointer-events:none}
+.bildkarte span{flex:none;display:grid;place-items:center;height:66px;font:600 19px/1.22 Lexend,sans-serif;color:var(--p);text-align:center;text-wrap:balance;pointer-events:none}
+.bildkarte.gewaehlt{box-shadow:0 0 0 5px var(--g)}
+.bildkarte.zieht{z-index:3;box-shadow:0 16px 30px rgba(18,48,63,.34);cursor:grabbing}
+.bildkarte.heim{z-index:3;transition:transform .3s ease-out}
+.bildkarte.nein{animation:nein .4s}@keyframes nein{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.bildkarte.fest{cursor:default;animation:richtig .4s ease-out}
+@media(max-width:1000px){.stationsleiste .heft{display:none}}
+@media(max-width:1000px) and (min-width:760px){.wegweiser{width:210px;right:20px;top:calc(50% - 230px)}.wegweiser button{font-size:25px}.bildkarte span{font-size:17px}}
+@media(max-aspect-ratio:1/1),(max-width:759px),(max-height:499px){.station{--liste:0px}.station .liste{display:none}}
+@media(max-aspect-ratio:1/1){.ordnen{--luecke:16px}.wahl{justify-content:center!important}.zeile{padding-bottom:4px}}
+@media(max-width:520px){
+  .stationsleiste{flex-wrap:wrap;gap:8px 12px;padding:12px 20px max(14px,env(safe-area-inset-bottom))}.stationsleiste .worte{flex:1 1 60%}.stationsleiste h1{font-size:23px}.stationsleiste p{font-size:16px}.stationsleiste .knopf{flex:1 1 100%;min-height:52px;order:3}
+  .wegweiser{width:158px;right:8px;top:14px}.wegweiser button{font-size:19px}.zettel{left:12px;right:12px;top:12px;width:auto;padding:14px 18px 16px}.zettel h2{font-size:23px}.zettel p{font-size:18px;line-height:1.42}
+  .station .frage{flex:1 1 100%;order:-1}.station .zeile{justify-content:space-between}.station .antworten{flex:1 1 0;order:0;min-width:0}.station .antworten.wahl{flex:1 1 100%;order:-1}.antworten .knopf{min-width:0}.station .blaettern{order:0}
+  .fenster{left:12px;top:72px;width:58vw}.fenster i{border-width:6px 6px 0}.fenster figcaption{font-size:14px;padding:6px 8px 7px}.frage small{font-size:15px}
+  .wahl{gap:8px}.wahl button{flex:1 1 0;border-width:3px}.wahl span{font-size:14px}.abc{width:52px;height:52px;margin:-26px}.mass{font-size:17px}
+  .ordnen{--spalten:2;--luecke:9px;--kb:calc((100vw - 40px)/2);--kh:calc((100vh - var(--unten,160px) - 68px - 8px - 5*var(--luecke))/4);padding:64px 0 8px}.bildkarte{padding:5px;border-radius:12px}.bildkarte span{font-size:14px;line-height:1.15;height:36px}.platz>b{font-size:44px}.voll>b{font-size:17px;width:36px;height:36px;line-height:30px;left:-5px;top:-5px}
+}
+@media(max-height:520px){
+  .stationsleiste{min-height:66px;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}.stationsleiste h1{font-size:20px}.stationsleiste p{font-size:15px;margin-top:0}.stationsleiste .knopf{min-height:48px;padding:10px 20px;font-size:17px}
+  .wegweiser{width:190px;top:10px;right:max(20px,env(safe-area-inset-right))}.wegweiser button{font-size:22px}.zettel{top:10px;width:46vw;padding:10px 18px 12px}.zettel h2{font-size:21px}.zettel p{font-size:17px;line-height:1.4;margin-top:4px}
+  .fenster{top:72px;width:min(300px,34vw)}.fenster i{border-width:6px 6px 0}.fenster figcaption{font-size:14px;padding:5px 9px 6px}.frage small{font-size:14px;margin-bottom:2px}
+  .wahl button{width:112px;border-width:3px}.wahl span{font-size:13px;padding:4px 2px 5px}.wahl{gap:10px}.abc{width:48px;height:48px;margin:-24px}.mass{font-size:16px}
+  .ordnen{--luecke:10px;--kb:min(190px,calc((100vw - 170px - 30px)/4));--kh:calc((100vh - var(--unten,90px) - 38px)/2);padding:8px 0 8px 130px;gap:10px}.bildkarte{padding:5px;border-radius:12px}.bildkarte span{font-size:13px;line-height:1.15;height:32px}.platz>b{font-size:40px}.voll>b{font-size:16px;width:34px;height:34px;line-height:28px;left:-6px;top:-4px}
+}
+@media(prefers-reduced-motion:reduce){.station *{transition:none!important}.waehlt .wegweiser,.zettel,.ordnen{animation:none}}

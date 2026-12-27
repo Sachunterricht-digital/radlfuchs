@@ -2,12 +2,13 @@
    (steht bei fx, fy; blick -1 = zeigt nach links) und Haltepunkt auf der Straße.
    abbieger: wer in der Nahansicht vorbeikommt und abbiegt: [Fahrzeug, Weg, x, y des Starts außerhalb des Bildes].
    nah: eigener Ausschnitt [x, y, Breite, Höhe] für die Nahansicht, sonst wird er berechnet.
+   seite: eigene Seite der Station, „Ansehen“ öffnet sie. Fehlt sie, steht dort „Wird noch gebaut“.
    text: neutrale Zeile zum Thema. Die Inhalte der Übungen sind noch nicht bestimmt, hier nichts vorwegnehmen. */
 (function (global) {
   'use strict';
   global.RadlStationen = [
     { nr: 1, name: 'Freies Feld', text: 'Hier übst du frei', x: 178, y: 170, fx: 228, fy: 226, blick: -1, halt: [['feld+', 200, 249]], fertig: true },
-    { nr: 2, name: 'Losfahren', text: 'Sicher auf die Straße', x: 249, y: 622, fx: 287, fy: 652, blick: -1, halt: [['kw-', 252, 590], ['kw+', 232, 590]] },
+    { nr: 2, name: 'Losfahren', text: 'Sicher auf die Straße', x: 249, y: 622, fx: 287, fy: 652, blick: -1, halt: [['kw-', 252, 590], ['kw+', 232, 590]], seite: 'losfahren.html' },
     { nr: 3, name: 'Hindernisse', text: 'Sicher daran vorbei', x: 460, y: 564, fx: 508, fy: 572, blick: -1, halt: [['k2+', 382, 590], ['k2-', 486, 590]] },
     { nr: 4, name: 'Rechts vor Links', text: 'Kreuzungen ohne Schilder', x: 360, y: 552, fx: 405, fy: 572, blick: -1, halt: [['k2-', 372, 590], ['k2+', 353, 590]] },
     { nr: 5, name: 'Straßenschilder', text: 'Diese Schilder sind wichtig', x: 292, y: 436, fx: 225, fy: 480, blick: 1, halt: [['m2+', 282, 395], ['m2-', 284, 395]] },

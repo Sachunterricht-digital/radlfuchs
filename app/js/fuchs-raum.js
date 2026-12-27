@@ -2,7 +2,8 @@
    Vorn ist +x, oben +y, rechts +z, Maße in Metern. Alles Unbewegte wird zu zwei Netzen verschmolzen.
    const f = RadlFuchsRaum(); szene.add(f); f.userData.rollen(weg) dreht Räder, Kurbel und Beine passend zum Weg in Metern
    RadlFuchsRaum({ lose: true }) lässt Kopf, Schwanz, Lampe und Klingel einzeln beweglich, für kleine Geschichten:
-     userData.kopf, .schwanz, .lampe, .klingel   Gruppen, .staunen(0 bis 1)   Augen und Mund, .fuss(0 bis 1)   rechter Fuß vom Pedal auf den Boden */
+     userData.kopf, .schwanz, .lampe, .klingel   Gruppen, .staunen(0 bis 1)   Augen und Mund, .fuss(0 bis 1)   rechter Fuß vom Pedal auf den Boden
+   RadlFuchsRaum({ arme: true }) macht beide Arme beweglich: userData.arme(links, rechts), 0 = Hand am Lenker, 1 = Handzeichen */
 window.RadlFuchsRaum = (function () {
   'use strict';
   const T = window.THREE, TINTE = '#12303f', FELL = '#fb930f', WEISS = '#ffffff', GELB = '#ffd21a', BLAU = '#2f93d6', GRAU = '#cfd8dd', DUNKEL = '#39464f';
@@ -95,11 +96,11 @@ window.RadlFuchsRaum = (function () {
   }
   function pedal() { const p = new T.Group(); quader(.11, .03, .09, DUNKEL, p, [0, 0, 0], .01); for (const x of [-.052, .052]) quader(.012, .022, .06, '#ffc414', p, [x, 0, 0], .003, .004); return p; }
 
-  return function ({ lose = false } = {}) {
+  const bauen = function ({ lose = false, arme = false } = {}) {
     const g = new T.Group(), fest = new T.Group(); g.add(fest); rahmen(fest, lose);
     const l = new T.LatheGeometry([[0, 0], [.13, .005], [.185, .07], [.2, .17], [.185, .29], [.15, .4], [.1, .48], [0, .51]].map(p => new T.Vector2(...p)), 32), b = teil(l, FELL, fest); b.position.set(-.24, .87, 0); b.rotation.z = -.3;
     kugel(.18, WEISS, fest, [-.085, 1.08, 0], [.66, 1.05, .68], 0).rotation.z = -.3;
-    for (const s of [-1, 1]) arm(fest, V(-.12, 1.25, s * .12), V(.02, 1.07, s * .27), V(.135, 1.025, s * .265));
+    if (!arme) for (const s of [-1, 1]) arm(fest, V(-.12, 1.25, s * .12), V(.02, 1.07, s * .27), V(.135, 1.025, s * .265));
     if (!lose) { schwanz(fest, [-.38, .98, 0], 0, .8); kopf(fest).position.set(-.06, 1.6, 0); } verschmelzen(fest); let boden = 0;
     if (lose) {
       const u = g.userData, einzeln = (name, p, bau) => { const e = new T.Group(); bau(e); verschmelzen(e); e.position.set(...p); g.add(e); return u[name] = e; };
@@ -113,6 +114,11 @@ window.RadlFuchsRaum = (function () {
     // Beine: Oberschenkel, Unterschenkel und Fuß folgen dem Pedal
     const glied = (laenge, r) => { const e = new T.Group(); kapsel(V(0, -laenge / 2, 0), V(0, laenge / 2, 0), r, FELL, e); e.userData.laenge = laenge; g.add(verschmelzen(e)); return e; };
     const legen = (e, a, c) => { const d = c.clone().sub(a), n = d.length(); e.position.copy(a).addScaledVector(d, .5); e.scale.y = n / e.userData.laenge; e.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); };
+    if (arme) { // Hände am Lenker (0) oder zur Seite gestreckt (1)
+      const paar = [-1, 1].map(s => { const h = new T.Group(); kugel(.075, FELL, h, [0, 0, 0]); g.add(verschmelzen(h)); return { s, h, oben: glied(.26, .066), unten: glied(.2, .06) }; });
+      g.userData.arme = (links, rechts) => { for (const { s, h, oben, unten } of paar) { const t = s < 0 ? links : rechts, sch = V(-.12, 1.25, s * .12), ell = V(.02, 1.07, s * .27).lerp(V(-.11, 1.28, s * .36), t), hand = V(.135, 1.025, s * .265).lerp(V(-.1, 1.3, s * .62), t); legen(oben, sch, ell); legen(unten, ell, hand); h.position.copy(hand).addScaledVector(hand.sub(ell).normalize(), .07); } };
+      g.userData.arme(0, 0);
+    }
     const beine = [1, -1].map(s => { const f = new T.Group(); kugel(.075, FELL, f, [0, 0, 0], [1.65, .62, .95]); const p = pedal(); g.add(verschmelzen(f), verschmelzen(p)); return { s, f, p, oben: glied(.33, .09), unten: glied(.36, .072) }; });
     g.userData.rollen = weg => {
       for (const w of raeder) w.rotation.z = -weg / R; const w = -.5 - weg / R / 2.1; k.rotation.z = w;
@@ -126,5 +132,6 @@ window.RadlFuchsRaum = (function () {
     };
     g.userData.rollen(0); return g;
   };
+  bauen.verschmelzen = verschmelzen; return bauen;
   function verschmelzenAnOrt(e) { const p = e.position.clone(); e.position.set(0, 0, 0); verschmelzen(e); e.position.copy(p); return e; }
 })();

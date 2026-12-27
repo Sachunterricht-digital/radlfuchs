@@ -67,11 +67,11 @@ img,svg{display:block}
 .kopf b{font:700 clamp(23px,2.45vw,29px)/1.1 Poppins,sans-serif;color:var(--p)}
 .liste ul{list-style:none;flex:1;min-height:572px;display:flex;flex-direction:column}
 .liste li{flex:1 1 49px;min-height:44px;max-height:54px;display:flex}
-.liste li button{flex:1;display:flex;align-items:center;text-align:left;padding:0 12px 0 28px;border-left:6px solid transparent;font-size:18px;line-height:1.2;transition:background .15s,border-color .15s}
+.liste li :is(button,a){flex:1;display:flex;align-items:center;text-align:left;padding:0 12px 0 28px;border-left:6px solid transparent;font-size:18px;line-height:1.2;transition:background .15s,border-color .15s}
 .liste li b{width:42px;flex:none;font:700 18px Poppins,sans-serif;color:var(--p)}
-.liste li button:active{background:#d3eaf2}
-.liste li button[aria-current]{background:#fff;border-color:var(--g);font-weight:600}
-.liste li button:focus-visible{outline-offset:-3px}
+.liste li :is(button,a):active{background:#d3eaf2}
+.liste li :is(button,a)[aria-current]{background:#fff;border-color:var(--g);font-weight:600}
+.liste li :is(button,a):focus-visible{outline-offset:-3px}
 .plan .karte{grid-area:karte}
 .leiste{grid-area:leiste;min-height:102px;display:flex;align-items:center;gap:22px;padding:12px 32px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:#fff}
 .leiste .worte{margin-right:auto;min-width:0}
@@ -86,11 +86,11 @@ img,svg{display:block}
 @keyframes einblenden{from{opacity:0;transform:translateY(6px)}}
 
 /* iPad hochkant: Karte oben, Liste in Spalten darunter */
-@media(min-width:760px) and (max-width:1120px) and (min-aspect-ratio:1/1){.liste li button{padding:0 4px 0 20px}.liste li b{width:36px}}
+@media(min-width:760px) and (max-width:1120px) and (min-aspect-ratio:1/1){.liste li :is(button,a){padding:0 4px 0 20px}.liste li b{width:36px}}
 @media(min-width:760px) and (max-aspect-ratio:1/1){
   .plan{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"liste" "karte" "leiste"}
   .liste{overflow:visible;padding:14px 20px 12px}.kopf{padding:0 8px 8px}.kopf i{width:48px}
-  .liste ul{display:grid;grid-template-columns:repeat(3,1fr);min-height:0}.liste li button{border-radius:0;padding:0 0 0 8px;font-size:clamp(16px,2.1vw,18px)}.liste li b{width:31px}
+  .liste ul{display:grid;grid-template-columns:repeat(3,1fr);min-height:0}.liste li :is(button,a){border-radius:0;padding:0 0 0 8px;font-size:clamp(16px,2.1vw,18px)}.liste li b{width:31px}
 }
 /* niedriges Fenster, zum Beispiel iPad quer mit Safari-Leiste */
 @media(min-width:760px) and (min-aspect-ratio:1/1) and (max-height:760px){.liste{padding-top:10px;padding-bottom:6px}.kopf{padding-bottom:6px}.kopf i{width:50px}.leiste{min-height:92px}}

@@ -82,11 +82,11 @@
     ringStand(d, puls = 0) { this.ring.visible = d > 0.01; this.ring.material.opacity = d; this.ring.scale.setScalar(1 + puls * 0.06); }
 
     // ---------- Kamera: Ziel x, y, z, az = Himmelsrichtung der Kamera (0 Süden, 90 Osten), el = Höhe in Grad, halb = halbe Bildhöhe am Ziel
-    // unten: so viele Pixel verdeckt die Leiste
-    sehen(k, unten = 0) {
-      const c = this.kamera, h = Math.max(120, this.h - unten), seite = this.b / h, halb = k.halb * Math.max(1, k.breit / seite), a = k.az * G, e = k.el * G, d = halb / Math.tan(k.fov * G / 2);
+    // unten, links: so viele Pixel verdecken die Leiste und die Liste der Stationen
+    sehen(k, unten = 0, links = 0) {
+      const c = this.kamera, h = Math.max(120, this.h - unten), b = Math.max(120, this.b - links), seite = b / h, halb = k.halb * Math.max(1, k.breit / seite), a = k.az * G, e = k.el * G, d = halb / Math.tan(k.fov * G / 2);
       const x = Math.sin(a), z = Math.cos(a); c.up.set(-Math.sin(e) * x, Math.cos(e), -Math.sin(e) * z); c.position.set(k.x + d * Math.cos(e) * x, k.y + d * Math.sin(e), k.z + d * Math.cos(e) * z); c.lookAt(k.x, k.y, k.z);
-      c.fov = k.fov; c.aspect = seite; c.near = Math.max(0.5, d - 60); c.far = d + 420; c.setViewOffset(this.b, h, 0, 0, this.b, this.h); c.updateMatrixWorld();
+      c.fov = k.fov; c.aspect = seite; c.near = Math.max(0.5, d - 60); c.far = d + 420; c.setViewOffset(b, h, -links, 0, this.b, this.h); c.updateMatrixWorld();
     }
     // Wo liegt der Fingertipp vom Auto aus gesehen? vor und rechts in Metern
     treffer(px, py) {
