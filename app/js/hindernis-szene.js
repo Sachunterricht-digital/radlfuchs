@@ -50,7 +50,8 @@
     schild123() { // Gefahrzeichen Arbeitsstelle, steht vor der Baustelle auf dem Gehweg
       const g = new T.Group(), b = new Image(); g.position.set(-1.6, 0.13, R + 0.42); this.rohr(0.035, 0.035, 2.75, '#a9b4bc', 0.014, g).position.y = 1.37; this.fertigGruppe(g); this.arten.baustelle.add(g);
       this.schildDa = new Promise(gut => { b.onload = () => { const c = document.createElement('canvas'); c.width = 384; c.height = Math.round(384 * 743.623 / 847.159); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-        const m = new T.Mesh(new T.PlaneGeometry(0.9, 0.79), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.4 })); m.rotation.y = -Math.PI / 2; m.position.set(-0.05, 2.35, 0); g.add(m); gut(); }; b.onerror = gut; b.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(global.RadlSchilderBilder['123']); });
+        const m = new T.Mesh(new T.PlaneGeometry(0.9, 0.79), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.4 })); m.rotation.y = -Math.PI / 2; m.position.set(-0.05, 2.35, 0); g.add(m);
+        const f = new T.Shape([[-0.44, -0.375], [0.44, -0.375], [0, 0.385]].map(p => new T.Vector2(...p))), r = new T.Mesh(new T.ShapeGeometry(f), new T.MeshBasicMaterial({ color: '#a9b4bc' })); r.rotation.y = Math.PI / 2; r.position.set(-0.045, 2.35, 0); g.add(r); gut(); }; /* graue Rückseite */ b.onerror = gut; b.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(global.RadlSchilderBilder['123']); });
     }
 
     // ---------- Lieferwagen, 5,4 m lang, 2 m breit, 2,4 m hoch, parkt am rechten Fahrbahnrand. Vorn ist +x

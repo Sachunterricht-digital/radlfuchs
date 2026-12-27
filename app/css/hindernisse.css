@@ -1,6 +1,5 @@
 /* Station 3 Hindernisse. Alles Gemeinsame steht in station.css.
    selbst: Schlussaufgabe, unter der Frage liegen fünf Bildknöpfe in einer eigenen Reihe */
-.blende{position:absolute;inset:0;background:var(--hh)}
 .selbst .zeile{flex-wrap:wrap;row-gap:12px}
 .selbst .frage{flex:1 1 0}
 .selbst .antworten.wahl{order:3;flex:1 1 100%;max-width:none;display:grid;grid-template-columns:repeat(5,minmax(0,172px));gap:14px;justify-content:center}

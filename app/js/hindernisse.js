@@ -1,5 +1,5 @@
 /* Station 3 Hindernisse. Hier stehen Texte und Ablauf. Der Motor ist gefuehrt.js, der Rahmen station.js, die Straße mit Baustelle und Lieferwagen hindernis-szene.js.
-   Ablauf: Einstieg (ein Maulwurf mit Schutzhelm gräbt in der Baustelle), dann über den Wegweiser zur geführten Übung an der Baustelle:
+   Ablauf: Beim Öffnen steht das Bild der Baustelle mit Wegweiser (ein Maulwurf mit Schutzhelm schaut aus dem Loch). „Übung“ startet eine kurze Kamerafahrt zum Fuchs, dann beginnt die geführte Übung:
    Stopp 1 Blick zurück, Stopp 2 Ist hinten frei? (mal kommt ein Auto, mal nicht), Stopp 3 Gegenverkehr, Stopp 4 nach dem Warten noch einmal nach hinten schauen,
    Stopp 5 Abstand, Stopp 6 Handzeichen rechts. Zum Schluss führen die SuS den Fuchs selbst an einem Lieferwagen vorbei. Der Verkehr wechselt, darum gibt es keine feste Reihenfolge.
    Fachlich: StVO § 6 (Gegenverkehr durchlassen, auf den nachfolgenden Verkehr achten, Ausscheren und Wiedereinordnen ankündigen), Leitfaden zur Radfahrausbildung Rheinland-Pfalz 2023
@@ -7,7 +7,7 @@
    Eine falsche Antwort endet nie im Unfall: Der Fuchs bleibt rechts oder wartet. */
 (function () {
   'use strict';
-  const MAULWURF = !/[?&]maulwurf=aus\b/.test(location.search); // false: Einstieg ohne Maulwurf. In der Übung selbst kommt er nie vor
+  const MAULWURF = !/[?&]maulwurf=aus\b/.test(location.search); // false: Bild ohne Maulwurf. In der Übung selbst kommt er nie vor
   const { VORN, KANTE, VORBEI, WARTET, FAEHRT: F } = RadlHindernis.MASSE;
 
   // ---------- Texte
@@ -53,14 +53,14 @@
 
   // ---------- Kamera: x, y, z Ziel, az Richtung (-90 = genau hinter dem Fuchs), el Höhe in Grad, halb = halbe Bildhöhe in Metern
   const K = {
-    station: { x: 4.7, y: 0.9, z: 1.7, az: -205, el: 15, halb: 2.9, fov: 44, breit: 1.75 },
+    station: { x: 5.5, y: 0.35, z: 0.9, az: 100, el: 19, halb: 2.8, fov: 46, breit: 1.5 },
     folge: { x: 4.2, y: 0, z: 0.5, az: -90, el: 28, halb: 4.9, fov: 34, breit: 0.86 },     // x zählt ab dem Fuchs
     weit: { x: 5.2, y: 0, z: 0.2, az: -90, el: 26, halb: 4.3, fov: 34, breit: 0.9 },        // Gegenverkehr im Blick
     spur: { x: 6.4, y: 0, z: 0.1, az: -90, el: 50, halb: 4.7, fov: 28, breit: 0.86 },
     hand: { x: 0.05, y: 1.1, z: 0, az: -90, el: 20, halb: 1.18, fov: 24, breit: 1 }
   };
   const s = new RadlHindernis(document.getElementById('buehne')), U = RadlGefuehrt({ szene: s, kamera: K.station, texte: TEXT }), { lauf, bewege, flug, sagen, weich, misch, klemm, strecke, antworten, auflage } = U;
-  const ab = (k, x) => ({ ...k, x: k.x + x }), BLICK = -122, FELD = -150, START = -7, WARTEN = { ...WARTET, blick: 0, fuss: 1, dreh: 0 };
+  const ab = (k, x) => ({ ...k, x: k.x + x }), UEBER = { x: 0, y: 0, z: 0, az: 190, el: 58, halb: 7, fov: 40, breit: 1 }, BLICK = -122, FELD = -150, START = -7, WARTEN = { ...WARTET, blick: 0, fuss: 1, dreh: 0 };
 
   // ---------- Fahren: der Fuchs rollt nach x, z und dreht das Rad dabei passend zum Bogen
   function fahre(sek, x1, z1 = s.haltung.z, { an = 0.01, aus = 0.01, k = null, tun = () => {} } = {}) {
@@ -86,7 +86,7 @@
   const mitteFeld = g => s.aufSchirm(s.haltung.x + Math.cos(g * Math.PI / 180) * 2, 0.2, s.haltung.z + Math.sin(g * Math.PI / 180) * 2);
   const nah = () => U.hochkant() ? { ...K.folge, x: 3.2, z: 1.2, breit: 0.72 } : K.folge;
   async function zurueck() {
-    const T = TEXT.zurueck, FELDER = [[FELD, 'gut', 'links nach hinten'], [0, 'vorn', 'nach vorn'], [150, 'rechts', 'rechts nach hinten']]; U.beginn('zurueck', { x: START - 5, z: F, fuss: 0 }); U.sicht = { ...U.sicht, k: ab(K.weit, START - 5) }; flug(ab(nah(), START), 2.1); await fahre(2.1, START, F, { aus: 0.5 }); for (const [g] of FELDER) s.faecher(g);
+    const T = TEXT.zurueck, FELDER = [[FELD, 'gut', 'links nach hinten'], [0, 'vorn', 'nach vorn'], [150, 'rechts', 'rechts nach hinten']]; U.beginn('zurueck', { x: START, z: F, fuss: 0 }); await flug(ab(nah(), START), 0.8); for (const [g] of FELDER) s.faecher(g);
     await new Promise(gut => {
       const antwort = wie => { if (wie !== 'gut') { sagen(T[wie]); return; } U.beiTipp(null); sagen(T.gut, true); gut(); };
       U.beiTipp((x, y) => { const p = s.wohin(x, y); if (!p || p.weit < 0.7 || p.weit > 3.3) return; const f = FELDER.find(([g]) => Math.abs((p.grad - g + 540) % 360 - 180) < 32); if (f) antwort(f[1]); });
@@ -201,15 +201,11 @@
     await fahre(0.4, DANACH + 1.2, VORBEI, { k, tun: t => ({ rechts: weich(t) }) }); await fahre(0.8, DANACH + 3.6, VORBEI, { k }); await fahre(0.4, DANACH + 4.8, VORBEI, { k, tun: t => ({ rechts: 1 - weich(t) }) }); await fahre(2, DANACH + 10.8, F, { k }); await fahre(2.6, DANACH + 16, F, { aus: 0.8, k });
   }
 
-  // ---------- Station: Einstieg und Standbild
-  async function einstieg() {
-    s.stelle({ x: -2.4, z: WARTET.z, fuss: 0, blick: 0 }); if (MAULWURF) lauf(1.7, t => { s.maulwurf(0, 0, t); });
-    await fahre(2, WARTET.x, WARTET.z, { aus: 0.6, tun: t => ({ fuss: weich((t - 0.8) * 5) }) });
-    if (MAULWURF) { await lauf(0.55, t => { s.maulwurf(weich(t) * 1.06 - 0.06 * weich(t * 3 - 2), 90 + 90 * weich(t)); }); await bewege(0.2, { staunen: 1 }); await lauf(1.5, t => { s.maulwurf(1, 180 + 10 * Math.sin(t * 9) * (1 - t), t); }); await lauf(0.4); } else await lauf(0.6);
-  }
-  function standbild() { s.stelle({ ...RadlStationsSzene.RUHE, ...WARTEN, weg: WARTET.x, staunen: 0 }); if (MAULWURF) s.maulwurf(1, 180); }
-  async function hinein() { // weich überblenden: Die Übung beginnt weiter hinten, bevor der Fuchs an der Baustelle ist
-    U.aufsBild('<div class="blende"></div>'); const b = auflage.firstChild; b.style.opacity = 0; await lauf(0.35, t => { b.style.opacity = t; }); s.maulwurf(0);
+  // ---------- Station: Das Bild beim Öffnen zeigt die Baustelle, der Fuchs kommt erst angefahren. Der Vorspann fliegt zu ihm und endet beim Bild der ersten Frage
+  function standbild() { s.stelle({ ...RadlStationsSzene.RUHE, x: START - 2, z: F, fuss: 0, weg: 0 }); if (MAULWURF) s.maulwurf(1, 20); }
+  async function vorspann() {
+    if (MAULWURF) lauf(0.7, t => { s.maulwurf(1, 20 + 160 * weich(t)); }).then(() => lauf(0.4, t => { s.maulwurf(1 - weich(t), 180); })); // der Maulwurf sieht den Fuchs und verschwindet im Loch
+    lauf(3.4, t => { const x = START - 2 * (1 - klemm(strecke(t, 0.2, 0.4))); s.stelle({ x, weg: x - START + 2 }); }); await flug({ ...ab(nah(), START), az: 270 }, 3.4, UEBER); U.sicht = { ...U.sicht, k: ab(nah(), START) };
   }
   const mitRaeumen = tun => async n => { document.body.classList.remove('selbst'); s.hindernis('baustelle'); await tun(n); };
 
@@ -220,5 +216,5 @@
   s.hindernis('baustelle');
 
   if (window.radlFilm) window.radlHindernisse = { schritt: U.schritt, zeichnen: U.zeichnen, s, TEXT, HILFE, SPUREN, mitteFeld, get sicht() { return U.sicht; }, get anzahl() { return U.anzahl; }, vorgabe: null }; // für die Prüfung
-  U.starten({ einstieg, standbild, hinein, schritte: Object.fromEntries(Object.entries({ zurueck, ausweichen, gegen, nochmal, abstand, zeichen, selbst, ende: n => U.ende(n, fahrt) }).map(([n, tun]) => [n, mitRaeumen(tun)])) }); s.schildDa.then(U.zeichnen);
+  U.starten({ einstieg: async () => {}, hinein: vorspann, standbild, vorspann, schritte: Object.fromEntries(Object.entries({ zurueck, ausweichen, gegen, nochmal, abstand, zeichen, selbst, ende: n => U.ende(n, fahrt) }).map(([n, tun]) => [n, mitRaeumen(tun)])) }); s.schildDa.then(U.zeichnen);
 })();

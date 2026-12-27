@@ -35,8 +35,8 @@ const soll = (gut, was) => { if (!gut) { fehler.push(was); console.error('FEHLER
   const nein = async (w, hilfe) => { await klick(w); await vor(0.6); await steht(['Schau noch einmal genau hin.', hilfe], 'Hinweis bei ' + w); };
 
   // Station
-  await bild('einstieg'); soll(await p.isHidden('#zuruebung'), 'Wegweiser steht zu früh'); await vor(2.6); await bild('maulwurf'); await vor(3); await p.waitForTimeout(600); await passt('Station'); await imBild('Station'); await bild('station');
-  soll((await lage()).maul, 'Maulwurf fehlt'); soll((await lage()).offen === 0, 'Bild steht nicht'); await p.click('#zummerksatz'); await passt('Merksatz'); await bild('merksatz'); await p.click('#merksatzzu'); await p.waitForTimeout(700); await p.click('#zuruebung'); await vor(0.6); soll(!(await lage()).maul, 'Maulwurf in der Übung'); await vor(2.4);
+  await vor(0.3); await p.waitForTimeout(600); await passt('Station'); await bild('station');
+  soll((await lage()).maul, 'Maulwurf fehlt'); soll((await lage()).offen === 0, 'Bild steht nicht'); await p.click('#zummerksatz'); await passt('Merksatz'); await bild('merksatz'); await p.click('#merksatzzu'); await p.waitForTimeout(700); await p.click('#zuruebung'); await vor(1.5); await bild('vorspann'); await vor(3.4); soll(!(await lage()).maul, 'Maulwurf in der Übung');
   // Stopp 1
   await steht(TEXT.zurueck.frage, 'Stopp 1'); await passt('Stopp 1'); await imBild('Stopp 1'); await bild('stopp1');
   const feld = async g => { const q = await p.evaluate(g => radlHindernisse.mitteFeld(g), g); await p.mouse.click(q.x, q.y); }; await feld(0); await steht(TEXT.zurueck.vorn, 'nach vorn'); await feld(150); await steht(TEXT.zurueck.rechts, 'rechts'); await feld(-150); await vor(0.7); soll(Math.abs((await steht(TEXT.zurueck.gut, 'links', true)).h.blick + 122) < 1, 'Fuchs schaut nicht zurück'); await bild('stopp1-gut'); await weiter('Stopp 1');
