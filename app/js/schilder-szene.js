@@ -10,6 +10,12 @@
   'use strict';
   const T = global.THREE, W = global.RadlSchilderwelt, KR = W.Kreuzung.prototype, { R } = global.RadlVorfahrt.MASSE;
 
+  let zeichen = null; // das Fragezeichen auf allen Säcken, einmal gemalt
+  function fragezeichen() {
+    if (zeichen) return zeichen; const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 256; x.fillStyle = '#12303f'; x.font = '700 210px Poppins, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 128, 138);
+    zeichen = new T.CanvasTexture(c); zeichen.colorSpace = T.SRGBColorSpace; return zeichen;
+  }
+
   class Szene extends global.RadlVorfahrt {
     inTafeln(tun) { const e = this.extra; this.extra = this.tafeln; try { return tun(); } finally { this.extra = e; } } // was hier entsteht, räumt tafelnWeg() wieder ab
     streifen(...p) { KR.streifen.call(this, ...p); }
@@ -25,8 +31,7 @@
     haltlinien(arme) { for (const [a, n] of Object.entries(arme)) if (n[0] === '206') { const v = { s: [R / 2, 5.95], n: [-R / 2, -5.95], o: [5.95, -R / 2], w: [-5.95, R / 2] }[a], quer = a === 's' || a === 'n'; this.streifen(quer ? R - 0.12 : 0.5, quer ? 0.5 : R - 0.12, ...v); } }
     huelle(g) { // Sack über dem Schild, wie auf einer Baustelle. Er verdeckt auch die Form
       const h = new T.Group(), weg = g.children.filter(m => m.geometry && m.geometry.type === 'PlaneGeometry'); for (const m of weg) m.visible = false; h.position.y = 2.6; g.add(h);
-      this.quader(1.08, 1.18, 0.16, '#d8c49a', 0.018, h, 0.07, '#8a6f3f'); const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#12303f'; x.font = '700 210px Poppins, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 128, 138);
-      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const z = new T.Mesh(new T.PlaneGeometry(0.86, 0.86), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); z.position.z = 0.09; h.add(z); this.huellen.push({ h, weg });
+      this.quader(1.08, 1.18, 0.16, '#d8c49a', 0.018, h, 0.07, '#8a6f3f'); const z = new T.Mesh(new T.PlaneGeometry(0.86, 0.86), new T.MeshBasicMaterial({ map: fragezeichen(), transparent: true, depthWrite: false })); z.position.z = 0.09; h.add(z); this.huellen.push({ h, weg });
     }
     enthuellen() { for (const { h, weg } of this.huellen || []) { h.visible = false; for (const m of weg) m.visible = true; } this.huellen = []; this.inTafeln(() => this.haltlinien(this.arme || {})); this.schatten(); }
     umriss(name, x, z) {
