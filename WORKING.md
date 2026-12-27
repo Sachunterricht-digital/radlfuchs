@@ -67,6 +67,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Fachlich:** StVO § 10, Radfahrausbildung der Polizei. Reifen 80 cm neben dem Bordstein (erlaubt sind in der Übung 50 bis 100 cm), das Auto fährt mit mehr als 1,5 m Abstand vorbei (§ 5 Absatz 4)
   - **Nur für diese Station:** `js/losfahren.js` (Texte und Ablauf), `js/losfahren-szene.js` (Straße und Enten)
   - **Für alle Stationen:** `js/gefuehrt.js` (Motor: Bewegungen, Kamera, Fragen, Fenster nach hinten, Ende), `js/stations-szene.js` (Straße, Fuchs, Auto, helle Felder), `js/station.js` (Liste, Wegweiser, Merksatz), `js/ordnen.js`, `css/station.css`. Die Schnittstelle steht jeweils oben in der Datei
+  - **Bilder der Reihe nach antippen (Thomas, 27.12.2026):** Jeder richtige Schritt bekommt sofort einen grünen Kreis mit seiner Nummer (`U.nummer(knopf)`), ein falscher keinen. Wird ein Bild mehrmals gebraucht, stehen mehrere Nummern darauf
   - **Neue Station anschließen:** `seite: 'name.html'` in `js/stationen.js`, dann öffnet ein Tipp im Stadtplan die Station
   - **`werkzeuge/losfahren-pruefen.cjs`:** spielt alles durch, auch mit falschen Antworten und mit den Pfeilen, und misst die Abstände. Nach jeder Änderung an den gemeinsamen Dateien in mehreren Größen laufen lassen, etwa 1180 820, 820 1180, 390 844 und 844 390
   - **Fotos:** hier wird keines gebraucht
