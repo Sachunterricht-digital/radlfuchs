@@ -33,6 +33,7 @@ Kleiner Prototyp: eine Kreuzung mit Ampel, ein Auto und der Fuchs. Erst wenn Ver
 Bis dahin steht im Material ein KI-Bild oder ein Platzhalter. Orte ohne Personen und Kennzeichen fotografieren, die Figur kommt später hinein. Fotos und Arbeitsblätter liegen im Projektordner, nie in diesem Repo.
 
 - **Losfahren (Station 2), Arbeitsblatt Bild H:** ruhige Straße, vom rechten Fahrbahnrand aus in Fahrtrichtung fotografiert, Bordstein rechts im Bild. So sind später der Blick über die linke Schulter und das Handzeichen nach links zu sehen. Auf dem vorhandenen Foto der Einfahrt verdeckt die Figur den linken Arm. Zurzeit steht dort ein KI-Bild
+- **Hindernisse (Station 3), Arbeitsblatt Bild A:** Straße mit parkenden Autos oder einer Baustelle am rechten Rand, aus etwa 15 Metern Entfernung von der rechten Seite in Fahrtrichtung fotografiert. Links muss die Gegenspur zu sehen sein. Zurzeit steht dort ein KI-Bild
 
 ## Offene Fäden
 
