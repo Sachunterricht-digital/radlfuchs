@@ -20,7 +20,7 @@
     ausweichen: { stopp: 'Stopp 2 von 6', frage: ['Darf der Fuchs jetzt nach links fahren?', GENAUHIN],
       warten: [GENAU, 'Das Auto ist schon nah. Der Fuchs bleibt rechts, bis es vorbei ist. Dann schaut er noch einmal nach hinten.'],
       auto: ['Der Fuchs bleibt rechts.', 'Das Auto ist schon nah. Wenn es vorbei ist, schaut der Fuchs noch einmal nach hinten.'],
-      frei: [GENAU, 'Hinter dem Fuchs ist die Straße frei. Er gibt ein Handzeichen nach links und ordnet sich links ein.'], leer: LEER },
+      frei: [GENAU, 'Hinter dem Fuchs ist die Straße frei. Er gibt ein Handzeichen nach links und fährt in seiner Spur weiter nach links.'], leer: LEER },
     gegen: { stopp: 'Stopp 3 von 6', frage: ['Wer fährt zuerst an der Baustelle vorbei?', 'Dem Fuchs kommt ein blaues Auto entgegen.'],
       gut: [GENAU, 'Die Baustelle ist auf der Straßenseite des Fuchses. Deshalb wartet er und lässt den Gegenverkehr durch.'],
       fuchs: ['Der Fuchs wartet.', 'Die Baustelle ist auf seiner Straßenseite. Deshalb fährt das Auto zuerst.'] },
@@ -39,7 +39,7 @@
       links: [NOCHMAL, 'Der Fuchs möchte wieder auf die rechte Seite fahren.'],
       kein: [NOCHMAL, 'Die anderen müssen sehen können, wohin der Fuchs fährt.'] },
     selbst: { stopp: 'Zum Schluss', frage: ['Führe den Fuchs am Lieferwagen vorbei.', 'Was macht er zuerst? Tippe auf ein Bild.'],
-      schaut: ['Der Fuchs schaut nach hinten.', 'Was macht er als Nächstes?'], links: ['Der Fuchs hat sich links eingeordnet.', 'Was macht er als Nächstes?'], arm: ['Der Fuchs gibt ein Handzeichen nach links.', 'Was macht er als Nächstes?'],
+      schaut: ['Der Fuchs schaut nach hinten.', 'Was macht er als Nächstes?'], links: ['Der Fuchs steht jetzt links in seiner Spur.', 'Was macht er als Nächstes?'], arm: ['Der Fuchs gibt ein Handzeichen nach links.', 'Was macht er als Nächstes?'],
       gewartet: ['Das Auto ist vorbei.', 'Was macht der Fuchs als Nächstes?'], vorbei: ['Der Fuchs ist am Lieferwagen vorbei.', 'Was macht er als Nächstes?'],
       gut: [GENAU, 'Der Fuchs ist sicher am Lieferwagen vorbeigefahren.'] },
     ende: { frage: ['Geschafft', 'Du weißt jetzt, wie du an einem Hindernis vorbeifährst. Beim nächsten Mal kommen andere Autos.'] }
@@ -53,14 +53,14 @@
 
   // ---------- Kamera: x, y, z Ziel, az Richtung (-90 = genau hinter dem Fuchs), el Höhe in Grad, halb = halbe Bildhöhe in Metern
   const K = {
-    station: { x: 5.5, y: 0.35, z: 0.9, az: 100, el: 19, halb: 2.8, fov: 46, breit: 1.5 },
+    station: { x: 5.5, y: 0.35, z: innerWidth < innerHeight ? 0.1 : 0.9, az: 100, el: 19, halb: 2.8, fov: 46, breit: 1.5 },
     folge: { x: 4.2, y: 0, z: 0.5, az: -90, el: 28, halb: 4.9, fov: 34, breit: 0.86 },     // x zählt ab dem Fuchs
     weit: { x: 5.2, y: 0, z: 0.2, az: -90, el: 26, halb: 4.3, fov: 34, breit: 0.9 },        // Gegenverkehr im Blick
     spur: { x: 6.4, y: 0, z: 0.1, az: -90, el: 50, halb: 4.7, fov: 28, breit: 0.86 },
     hand: { x: 0.05, y: 1.1, z: 0, az: -90, el: 20, halb: 1.18, fov: 24, breit: 1 }
   };
   const s = new RadlHindernis(document.getElementById('buehne')), U = RadlGefuehrt({ szene: s, kamera: K.station, texte: TEXT }), { lauf, bewege, flug, sagen, weich, misch, klemm, strecke, antworten, auflage } = U;
-  const ab = (k, x) => ({ ...k, x: k.x + x }), UEBER = { x: 0, y: 0, z: 0, az: 190, el: 58, halb: 7, fov: 40, breit: 1 }, BLICK = -122, FELD = -150, START = -7, WARTEN = { ...WARTET, blick: 0, fuss: 1, dreh: 0 };
+  const ab = (k, x) => ({ ...k, x: k.x + x }), UEBER = { x: -6.5, y: 0, z: 1.2, az: 190, el: 62, halb: 5.6 }, BLICK = -122, FELD = -150, START = -7, WARTEN = { ...WARTET, blick: 0, fuss: 1, dreh: 0 };
 
   // ---------- Fahren: der Fuchs rollt nach x, z und dreht das Rad dabei passend zum Bogen
   function fahre(sek, x1, z1 = s.haltung.z, { an = 0.01, aus = 0.01, k = null, tun = () => {} } = {}) {
@@ -216,5 +216,5 @@
   s.hindernis('baustelle');
 
   if (window.radlFilm) window.radlHindernisse = { schritt: U.schritt, zeichnen: U.zeichnen, s, TEXT, HILFE, SPUREN, mitteFeld, get sicht() { return U.sicht; }, get anzahl() { return U.anzahl; }, vorgabe: null }; // für die Prüfung
-  U.starten({ einstieg: async () => {}, hinein: vorspann, standbild, vorspann, schritte: Object.fromEntries(Object.entries({ zurueck, ausweichen, gegen, nochmal, abstand, zeichen, selbst, ende: n => U.ende(n, fahrt) }).map(([n, tun]) => [n, mitRaeumen(tun)])) }); s.schildDa.then(U.zeichnen);
+  U.starten({ standbild, vorspann, schritte: Object.fromEntries(Object.entries({ zurueck, ausweichen, gegen, nochmal, abstand, zeichen, selbst, ende: n => U.ende(n, fahrt) }).map(([n, tun]) => [n, mitRaeumen(tun)])) }); s.schildDa.then(U.zeichnen);
 })();

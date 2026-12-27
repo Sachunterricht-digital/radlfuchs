@@ -17,6 +17,18 @@ img,svg{display:block}
 @media(hover:hover){.knopf:hover{background:var(--p2)}}
 .knopf.hell{background:var(--hh);color:var(--p)}
 
+/* Weg zurück: in jeder Übung derselbe Knopf an derselben Stelle, oben links, immer sichtbar und beschriftet.
+   Aus dem Stadtplan heraus „Zum Stadtplan“, von der Startseite aus „Zur Startseite“. Auf schmalen Bildschirmen fällt das erste Wort weg */
+.heim{display:inline-flex;align-items:center;gap:9px;flex:none;height:56px;padding:0 21px 0 15px;border-radius:28px;background:#fff;box-shadow:0 3px 0 rgba(18,48,63,.2);color:var(--p);white-space:nowrap;transition:background .15s,transform .12s;touch-action:manipulation}
+.heim b{font:700 19px/1 Poppins,sans-serif;white-space:pre}
+.heim svg{width:31px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.heim:active{transform:scale(.97);background:var(--hh)}
+.heim:focus-visible{outline:4px solid var(--tinte);outline-offset:3px;border-radius:28px}
+@media(hover:hover){.heim:hover{background:#f2fafd}}
+@media(max-width:1160px){.heim span{display:none}}
+@media(max-width:520px){.heim{gap:7px;padding:0 17px 0 12px}}
+@media(max-height:520px){.heim{height:48px}.heim b{font-size:18px}.heim svg{width:28px}}
+
 /* ---------- lebende Karte (js/karte.js) */
 .karte{position:relative;overflow:hidden;background:#a9d86a;user-select:none;-webkit-user-select:none;contain:strict}
 .kamera,.ebene{position:absolute;inset:0;transform-origin:0 0}
@@ -65,6 +77,8 @@ img,svg{display:block}
 .kopf{display:flex;align-items:center;gap:14px;padding:0 28px clamp(8px,2.2vh,18px);flex:none}
 .kopf i{width:clamp(48px,8vh,66px);aspect-ratio:1;border-radius:50%;background:var(--h) url(../bilder/fuchs.webp) 43% -9.4%/145% auto no-repeat;flex:none}
 .kopf b{font:700 clamp(23px,2.45vw,29px)/1.1 Poppins,sans-serif;color:var(--p)}
+.kopf small{display:flex;align-items:center;gap:6px;margin-top:5px;font:600 16px/1.1 Lexend,sans-serif;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.kopf svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .liste ul{list-style:none;flex:1;min-height:572px;display:flex;flex-direction:column}
 .liste li{flex:1 1 49px;min-height:44px;max-height:54px;display:flex}
 .liste li :is(button,a){flex:1;display:flex;align-items:center;text-align:left;padding:0 12px 0 28px;border-left:6px solid transparent;font-size:18px;line-height:1.2;transition:background .15s,border-color .15s}
@@ -78,7 +92,7 @@ img,svg{display:block}
 .leiste h1{font-size:26px;color:var(--p)}
 .leiste p{font-size:17px;line-height:1.35;margin-top:4px;text-wrap:pretty}
 .leiste .knopf{font-size:21px;padding:16px 40px;min-height:58px;flex:none}
-.leiste .offen{display:none;font-weight:600;color:var(--p)}
+.leiste .offen{flex:none;font-weight:600;color:var(--p)}
 .laut{width:58px;height:58px;flex:none;display:grid;place-items:center;color:var(--p);border-radius:50%;transition:background .15s}
 .laut:active{background:var(--hh)}
 .laut .stumm{display:none}.laut[aria-pressed=false] .welle{display:none}.laut[aria-pressed=false] .stumm{display:block}
@@ -97,10 +111,10 @@ img,svg{display:block}
 /* Handy: Liste statt Karte */
 @media(max-width:759px),(max-height:499px){
   .plan{height:auto;min-height:100dvh;overflow:visible;display:flex;flex-direction:column}
-  .plan .karte,.nurkarte{display:none}.leiste .nurkarte+.offen{display:block}
+  .plan .karte{display:none}
   .liste{flex:1;overflow:visible;padding-top:18px}.liste ul{min-height:0}.liste li{flex:0 0 52px}
-  .leiste{position:sticky;bottom:0;flex-wrap:wrap;gap:10px 14px;padding:14px 20px max(14px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--l);z-index:5}
-  .leiste .worte{flex:1 1 100%}.leiste h1{font-size:23px}.leiste .knopf{flex:1;padding:14px 20px}.leiste .laut{order:-1}.leiste .worte{order:-2}
+  .leiste{position:sticky;bottom:0;gap:10px 14px;padding:14px 20px max(14px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--l);z-index:5}
+  .leiste h1{font-size:23px}.leiste .knopf{flex:1;padding:14px 20px}.leiste .laut{order:1}
 }
-@media(min-width:600px) and (max-height:499px){.liste ul{display:grid;grid-template-columns:1fr 1fr;min-height:0}.leiste{flex-wrap:nowrap;padding-top:10px}.leiste .worte{flex:1;order:0}.leiste .laut{order:0}.leiste .knopf{flex:none;padding:14px 32px}.leiste h1{font-size:20px}.leiste p{font-size:15px}}
+@media(min-width:600px) and (max-height:499px){.liste ul{display:grid;grid-template-columns:1fr 1fr;min-height:0}.leiste{padding-top:10px}.leiste .knopf{flex:none;padding:14px 32px}.leiste h1{font-size:20px}.leiste p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}@view-transition{navigation:none}}

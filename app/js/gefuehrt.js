@@ -3,7 +3,7 @@
    const U = RadlGefuehrt({ szene, kamera, texte })
      kamera   Ansicht der Station: x, y, z Ziel, az Richtung (-90 = genau hinter dem Fuchs), el Höhe in Grad, halb = halbe Bildhöhe in Metern, breit = kleinstes Verhältnis Breite zu halb
      texte    je Schritt { stopp, frage: [Titel, Text], ... }. Alle Paare darin bestimmen die Höhe der Leiste. hilfen: Liste weiterer Hinweise
-   U.lauf(sek, t => ...)       Bewegung von 0 bis 1. U.bewege(sek, { blick: -122 }) bewegt den Fuchs, U.flug(kamera, sek) die Kamera
+   U.lauf(sek, t => ...)       Bewegung von 0 bis 1. U.bewege(sek, { blick: -122 }) bewegt den Fuchs, U.flug(kamera, sek, ueber) die Kamera, ueber: Ansicht, in deren Richtung sie einen Bogen macht
    U.beginn(name, haltung)     räumt auf, stellt den Fuchs hin und zeigt die Frage
    U.sagen(paar, richtig)      neuer Text in der Leiste. U.hinweis(text): falsche Antwort, nie „Falsch!“
    U.knoepfe(liste, tun)       Antworten [[Name, Wert]], U.bilder(liste, tun) Antworten mit Bild [[Name, Wert, Bild]], U.richtig(knopf)
@@ -12,9 +12,10 @@
    U.fensterAuf(text), fensterZu()   Fenster nach hinten, ohne text: „Das sieht der Fuchs hinter sich.“
    U.ordnen(name, karten)      Schlussaufgabe, U.ende(name, fahrt) letzter Schritt mit „Noch einmal“ und „Zum Stadtplan“
    U.geschafft(name)           Schritt gelöst, wartet auf den Pfeil weiter
-   U.starten({ einstieg, standbild, hinein, schritte })
-     einstieg()    kurze Szene beim Öffnen, ein Tipp überspringt sie. standbild(): so steht das Bild danach
-     hinein()      Weg vom Standbild zur ersten Frage, schritte: { name: Funktion, ... } der Reihe nach, der letzte ist das Ende */
+   U.starten({ standbild, vorspann, schritte })
+     standbild()   so steht das Bild beim Öffnen der Seite, Wegweiser und Knöpfe sind sofort da
+     vorspann()    kurze Kamerafahrt nach dem Tippen auf „Übung“, 3 bis 4 Sekunden, endet beim Bild der ersten Frage. Ein Tipp auf das Bild überspringt sie
+     schritte      { name: Funktion, ... } der Reihe nach, der letzte ist das Ende */
 (function (global) {
   'use strict';
   const klemm = t => Math.max(0, Math.min(1, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); }, misch = (a, b, t) => a + (b - a) * t;
@@ -23,11 +24,11 @@
   global.RadlGefuehrt = function ({ szene: s, kamera: anfang, texte: TEXT }) {
     const $ = id => document.getElementById(id), koerper = document.body, buehne = $('buehne'), auflage = $('auflage'), leiste = $('leiste'), frage = $('frage'), antworten = $('antworten'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
     const { blaettern, weiter, haken } = RadlUebung, NOCHMAL = 'Schau noch einmal genau hin.', laeufe = new Set();
-    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, ueberspringen = null, geloest = new Set(), noetig = 0;
+    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0;
 
     // ---------- Bewegungen
     const lauf = (dauer, tun = () => {}) => new Promise(fertig => { laeufe.add({ t: 0, dauer: ruhig.matches ? 0.01 : dauer, tun, fertig }); });
-    function schritt(dt) { for (const l of [...laeufe]) { if (!laeufe.has(l)) continue; l.t += dt / l.dauer; l.tun(klemm(l.t)); neu = true; if (l.t >= 1) { laeufe.delete(l); l.fertig(); } } }
+    function schritt(dt) { for (const l of [...laeufe]) { if (!laeufe.has(l)) continue; l.t += dt / (eilig ? 0.01 : l.dauer); l.tun(klemm(l.t)); neu = true; if (l.t >= 1) { laeufe.delete(l); l.fertig(); } } }
     function zeichnen() { s.sehen(sicht.k, sicht.unten, sicht.links); s.malen(); neu = false; }
     function bild(zeit) {
       const echt = (zeit - letzte) / 1000 || 0; letzte = zeit;
@@ -35,9 +36,9 @@
       schritt(Math.min(0.1, echt)); if (neu) zeichnen(); requestAnimationFrame(bild);
     }
     const kamera = (a, b, t) => Object.fromEntries(Object.keys(b).map(n => [n, misch(a[n], b[n], t)]));
-    function flug(k, sek = 1) { // Kamera fliegt zu k und macht dabei Platz für Liste und Leiste
+    function flug(k, sek = 1, ueber = null) { // Kamera fliegt zu k und macht dabei Platz für Liste und Leiste
       const a = sicht, r = RadlStation.rand(), z = { k, ...r }; if (a.links === z.links && a.unten === z.unten && Object.keys(k).every(n => a.k[n] === k[n])) return Promise.resolve();
-      return lauf(sek, t => { const w = weich(t); sicht = t < 1 ? { k: kamera(a.k, k, w), links: misch(a.links, z.links, w), unten: misch(a.unten, z.unten, w) } : { k, ...RadlStation.rand() }; });
+      return lauf(sek, t => { const w = weich(t); sicht = t < 1 ? { k: ueber ? kamera(kamera(a.k, { ...k, ...ueber }, w), kamera({ ...k, ...ueber }, k, w), w) : kamera(a.k, k, w), links: misch(a.links, z.links, w), unten: misch(a.unten, z.unten, w) } : { k, ...RadlStation.rand() }; });
     }
     const bewege = (sek, ziel) => { const a = Object.assign({}, s.haltung); return lauf(sek, t => { const w = weich(t), h = {}; for (const n in ziel) h[n] = misch(a[n], ziel[n], w); s.stelle(h); }); };
 
@@ -83,16 +84,15 @@
     function groesse() {
       s.groesse(innerWidth, innerHeight, dichte); if (RadlStation.uebt) messen(); if (!laeufe.size) sicht = { ...sicht, ...RadlStation.rand() }; zeichnen(); if (anlegen) { anlegen(); neu = true; }
     }
-    function starten({ einstieg, standbild, hinein, schritte }) {
-      const namen = Object.keys(schritte), steht = () => { ueberspringen = null; laeufe.clear(); standbild(); neu = true; RadlStation.bereit(); };
-      buehne.addEventListener('pointerdown', e => { if (ueberspringen) ueberspringen(); else if (tipp && !e.button) tipp(e.clientX, e.clientY); }); addEventListener('resize', groesse); if (document.fonts && document.fonts.ready) document.fonts.ready.then(groesse);
+    function starten({ standbild, vorspann, schritte }) {
+      const namen = Object.keys(schritte);
+      buehne.addEventListener('pointerdown', e => { if (koerper.classList.contains('steigt')) eilig = true; else if (tipp && !e.button) tipp(e.clientX, e.clientY); }); addEventListener('resize', groesse); if (document.fonts && document.fonts.ready) document.fonts.ready.then(groesse);
       noetig = namen.length - 1; sicht = { k: anfang, ...RadlStation.rand() };
       RadlStation.uebung(async () => {
-        RadlTon.melodie(true); laeufe.clear(); stopp(namen[0]); koerper.classList.add('steigt'); await hinein(); koerper.classList.remove('steigt');
+        RadlTon.melodie(true); laeufe.clear(); stopp(namen[0]); koerper.classList.add('steigt'); await vorspann(); koerper.classList.remove('steigt'); eilig = false;
         for (;;) await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen);
       });
-      if (ruhig.matches) steht(); else { ueberspringen = steht; einstieg().then(() => { if (ueberspringen) steht(); }); }
-      zeichnen(); if (!global.radlFilm) requestAnimationFrame(bild);
+      standbild(); zeichnen(); if (!global.radlFilm) requestAnimationFrame(bild);
     }
 
     s.groesse(innerWidth, innerHeight, dichte);
