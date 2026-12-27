@@ -1,5 +1,5 @@
-/* Schlussaufgabe „Zuordnen“ für die Stationen: Ein Bild nach dem anderen kommt auf eines von zwei Feldern, durch Ziehen oder durch Antippen des Feldes. Aussehen in css/vorfahrt.css.
-   RadlZuordnen.spielen({ ort, felder: [[Wert, Name], [Wert, Name]], karten: [{ bild, text, wert, sicht }], zeigen, falsch, richtig })
+/* Schlussaufgabe „Zuordnen“ für die Stationen: Ein Bild nach dem anderen kommt auf eines von zwei oder drei Feldern, durch Ziehen oder durch Antippen des Feldes. Aussehen in css/vorfahrt.css.
+   RadlZuordnen.spielen({ ort, felder: [[Wert, Name], ...], karten: [{ bild, text, wert, sicht }], zeigen, falsch, richtig })
      ort               leeres Element, hier hinein kommen die Felder und das Bild
      sicht             beschreibt das Bild für VoiceOver, ohne die Lösung zu verraten
      zeigen(karte)     ein neues Bild liegt da
@@ -26,9 +26,9 @@
   global.RadlZuordnen = {
     async spielen({ ort: o, felder: namen, karten, zeigen, falsch, richtig }) {
       this.weg(); ort = o; const platz = neu('div', 'mitte'); namen.forEach(([wert, name], i) => { const f = neu('button', 'sammelfeld'); f.dataset.wert = wert; neu('b', '', f).textContent = name; neu('i', 'gesammelt', f); ort.append(f); if (!i) ort.append(platz); f.onclick = () => { if (zug) return; if (legen && !legen(f)) { karte.classList.add('nein'); setTimeout(() => karte && karte.classList.remove('nein'), 450); } }; });
-      ort.hidden = false; ort.onpointerdown = beginn; ort.onpointermove = ziehen; ort.onpointerup = ort.onpointercancel = ort.onlostpointercapture = loslassen;
+      ort.classList.toggle('dreifach', namen.length > 2); ort.hidden = false; ort.onpointerdown = beginn; ort.onpointermove = ziehen; ort.onpointerup = ort.onpointercancel = ort.onlostpointercapture = loslassen;
       for (const [i, k] of karten.entries()) {
-        zug = null; karte = neu('div', 'ortskarte'); k.bild.setAttribute('role', 'img'); k.bild.setAttribute('aria-label', k.sicht || k.text); karte.append(k.bild); neu('span', '', karte).textContent = k.text; neu('small', '', karte).textContent = `${i + 1} von ${karten.length}`; platz.replaceChildren(karte); zeigen(k);
+        zug = null; karte = neu('div', 'ortskarte'); k.bild.setAttribute('role', 'img'); k.bild.setAttribute('aria-label', k.sicht || k.text); karte.append(k.bild); if (k.text) neu('span', '', karte).textContent = k.text; neu('small', '', karte).textContent = `${i + 1} von ${karten.length}`; platz.replaceChildren(karte); zeigen(k);
         const feld = await new Promise(gut => { legen = f => { if (f.dataset.wert !== k.wert) { falsch(k); return false; } legen = null; gut(f); return true; }; });
         if (ort !== o) return; const klein = neu('span', 'klein', feld.lastChild), c = document.createElement('canvas'); c.width = k.bild.width / 2; c.height = k.bild.height / 2; c.getContext('2d').drawImage(k.bild, 0, 0, c.width, c.height); klein.append(c);
         karte.classList.remove('zieht'); karte.style.transform = ''; karte.classList.add('gelegt'); const r = klein.getBoundingClientRect(); await richtig(k, r.right - 8, r.top + 10); if (ort !== o) return;

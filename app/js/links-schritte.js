@@ -1,4 +1,4 @@
-/* Station 8 Links abbiegen: die acht Schritte als ruhige Bilder, vor Teil 1 zum Einprägen. Wortlaut und Bilder sind dieselben wie auf dem Arbeitsblatt, Änderungen immer an beiden Stellen.
+/* Station 9 Links abbiegen: die acht Schritte als ruhige Bilder, vor Teil 1 zum Einprägen. Wortlaut und Bilder sind dieselben wie auf dem Arbeitsblatt, Änderungen immer an beiden Stellen.
    Die Reihe ist das vollständige Modell. In einer Lage kann ein Schritt wegfallen, etwa ohne Gegenverkehr, hier stehen trotzdem alle.
    RadlLinksSchritte.TEXTE              die acht Sätze
    RadlLinksSchritte.auf(s, auge, tun)  zeigt die Bilder, gemalt mit der Szene s beim ersten Mal. auge: Zeichen für den Blick nach hinten (Schritt 1 und 6). tun() läuft, wenn sich etwas auf- oder zudeckt

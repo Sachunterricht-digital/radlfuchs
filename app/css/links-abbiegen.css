@@ -1,4 +1,4 @@
-/* Station 8 Links abbiegen. Alles Gemeinsame steht in station.css.
+/* Station 9 Links abbiegen. Alles Gemeinsame steht in station.css.
    Wegweiser mit vier Brettern: drei Teile mit Zahl, dazu der Merksatz. fertig: Dieser Teil ist gelöst, statt der Zahl steht ein Haken */
 .wegweiser{width:290px;aspect-ratio:256/400;top:calc(50% - 284px)}
 .wegweiser>svg{top:auto;bottom:0;height:82.5%}

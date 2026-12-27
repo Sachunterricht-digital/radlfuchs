@@ -12,11 +12,11 @@ let fuchs = null, station = 1, pause = 1, abfahrt = 0;
 const dt = 1 / 60, vorher = new Map();
 for (let i = 0; i < minuten * 3600; i++) {
   vk.schritt(dt); stadt.schritt();
-  if (i % 7200 >= 3600) stadt.vorfuehren(i % 14400 < 7200 ? 7 : 8); // jede zweite Minute eine Nahansicht
+  if (i % 7200 >= 3600) stadt.vorfuehren(i % 14400 < 7200 ? 8 : 9); // jede zweite Minute eine Nahansicht
   if (!fuchs) {
     pause -= dt;
     if (pause <= 0) {
-      let ziel; do ziel = 1 + Math.floor(zufall() * 13); while (ziel === station);
+      let ziel; do ziel = 1 + Math.floor(zufall() * 14); while (ziel === station);
       const r = V.fahrplan(station, ziel);
       if (!r) { console.log('KEIN WEG', station, ziel); process.exit(1); }
       if (V.startFrei(vk, r)) {
@@ -28,7 +28,7 @@ for (let i = 0; i < minuten * 3600; i++) {
   if (fuchs) { // Sprünge messen und ab und zu mitten in der Fahrt umplanen
     const o = fuchs.ort; if (fuchs.zuletzt) { const d = Math.hypot(o.x - fuchs.zuletzt[0], o.y - fuchs.zuletzt[1]); if (d > 4) { f.sprung++; if (f.sprung < 6) console.log('SPRUNG', d.toFixed(1), fuchs.zuletzt.map(Math.round), Math.round(o.x), Math.round(o.y), fuchs.weg.stuecke.map(s => s.kante).join(' ')); } }
     fuchs.zuletzt = [o.x, o.y];
-    if (zufall() < 0.002) { const neu = 1 + Math.floor(zufall() * 13), alt = fuchs.ort; if (V.umplanen(fuchs, neu)) { f.umgeplant++; vk.ortsbestimmung(fuchs); const amZiel = fuchs.amZiel; fuchs.amZiel = u => { amZiel(u); station = neu; }; } else f.nichtUmgeplant++; }
+    if (zufall() < 0.002) { const neu = 1 + Math.floor(zufall() * 14), alt = fuchs.ort; if (V.umplanen(fuchs, neu)) { f.umgeplant++; vk.ortsbestimmung(fuchs); const amZiel = fuchs.amZiel; fuchs.amZiel = u => { amZiel(u); station = neu; }; } else f.nichtUmgeplant++; }
   }
   for (const u of vk.alle) {
     f.warten = Math.max(f.warten || 0, u.wartet);

@@ -5,7 +5,7 @@
    Kern: Rechts zählt vom Fahrzeug aus, nicht auf dem Bild. Bei einer falschen Antwort fährt die Kamera hinter das angetippte Fahrzeug, dort ist die Straße rechts davon gelb.
    FAELLE  je Kreuzung: wer aus welcher Straße kommt [Name, Straße, Ziel], platz, ohne (fehlende Straße) und die richtige Reihenfolge (folge). Die Prüfung rechnet sie nach
    ORTE    Schlussaufgabe. gilt: 'ja' oder 'nein'
-   Der Fuchs fährt hier immer geradeaus, links abbiegen lernen die SuS an Station 8. Eine falsche Antwort endet nie im Unfall.
+   Der Fuchs fährt hier immer geradeaus, links abbiegen lernen die SuS an Station 9. Eine falsche Antwort endet nie im Unfall.
    Fachlich: StVO § 8 Absatz 1 (rechts vor links, Ausnahmen Vorfahrtsschilder sowie Feld- und Waldweg), § 10 (Ausfahrt, abgesenkter Bordstein), § 11 Absatz 3 (sich verständigen, wenn alle warten müssen), Zeichen 102, 205, 306 */
 (function () {
   'use strict';
