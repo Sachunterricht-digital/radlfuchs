@@ -10,7 +10,7 @@
    RadlStation.rand()          Pixel, die Liste und Leiste gerade verdecken: { links, unten } */
 (function (global) {
   'use strict';
-  const $ = id => document.getElementById(id), b = document.body, nr = +b.dataset.station, liste = $('liste'), auf = $('zummerksatz'), SVG = 'http://www.w3.org/2000/svg', { blatt } = global.RadlStationen.find(st => st.nr === nr);
+  const $ = id => document.getElementById(id), b = document.body, nr = +b.dataset.station, liste = $('liste'), auf = $('zummerksatz'), SVG = 'http://www.w3.org/2000/svg', ort = global.RadlStationen.find(st => st.nr === nr), { blatt } = ort;
   for (const st of global.RadlStationen) { // gleiche Liste wie im Stadtplan
     const li = document.createElement('li'), a = document.createElement('a'), n = document.createElement('b'); a.href = st.seite || 'stadtplan.html#station-' + st.nr; n.textContent = st.nr; a.append(n, st.name); if (st.nr === nr) a.setAttribute('aria-current', 'page'); li.append(a); $('stationen').append(li);
   }
@@ -22,7 +22,7 @@
     z.id = 'blatt'; z.className = 'zettel'; z.hidden = true; z.setAttribute('aria-labelledby', 'blatttitel');
     z.innerHTML = '<button id="blattzu" aria-label="Arbeitsblatt schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h2 id="blatttitel">Arbeitsblatt</h2><div class="qr"></div><p>Scanne den Code oder öffne das Blatt gleich hier.</p><a class="knopf" id="blattauf" target="_blank" rel="noopener">Hier öffnen</a>';
     const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; // rundherum bleiben vier Punkte weiß, sonst findet die Kamera den Code nicht
-    z.querySelector('.qr').innerHTML = `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" role="img" aria-label="QR-Code zum Arbeitsblatt" shape-rendering="crispEdges"><path d="${d}"/></svg>`; z.querySelector('a').href = url; if (!global.RadlBlatt.online) { z.classList.add('muster'); z.querySelector('p').textContent = 'Muster: Das Blatt liegt noch nicht im Internet.'; z.querySelector('a').remove(); } $('stationsleiste').after(z);
+    z.querySelector('.qr').innerHTML = `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" role="img" aria-label="QR-Code zum Arbeitsblatt" shape-rendering="crispEdges"><path d="${d}"/></svg>`; z.querySelector('a').href = url; if (!global.RadlBlatt.da(ort)) { z.classList.add('muster'); z.querySelector('p').textContent = 'Muster: Das Blatt liegt noch nicht im Internet.'; z.querySelector('a').remove(); } $('stationsleiste').after(z);
   }
   const hoch = blatt ? 384 : 330; // mit drei Brettern ist der Pfahl höher
   $('wegweiser').prepend(holz(`0 0 256 ${hoch}`, `<path d="M108 2H132V${hoch - 8}H108Z" fill="#b97f42" stroke="#12303f" stroke-width="4" stroke-linejoin="round"/><path d="M80 ${hoch}q8-20 16-4q6-22 18-2q8-26 18 0q8-18 14 2q8-10 14 4z" fill="#78c043" stroke="#3f8a35" stroke-width="3"/>`));

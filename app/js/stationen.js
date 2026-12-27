@@ -4,12 +4,14 @@
    nah: eigener Ausschnitt [x, y, Breite, Höhe] für die Nahansicht, sonst wird er berechnet.
    seite: eigene Seite der Station, ein Tipp auf die Station öffnet sie. Fehlt sie, steht unten „Wird noch gebaut“.
    blatt: Name der PDF in app/blaetter, immer das Blatt. Die Lösung heißt genauso mit „Loesung“ statt „Arbeitsblatt“ und steht nur auf der Übersichtsseite. RadlBlatt.url(blatt) gibt die Adresse für Link und QR-Code.
+   blattKommt: true, solange die PDF noch nicht öffentlich liegt. Dann hängt das Brett schon da, der QR-Code ist ein blasses Muster und auf der Übersicht steht „Kommt bald“. Liegt die PDF auf main, die Angabe löschen.
    text: neutrale Zeile zum Thema. Die Inhalte der Übungen sind noch nicht bestimmt, hier nichts vorwegnehmen. */
 (function (global) {
   'use strict';
   const ADRESSE = 'https://sachunterricht-digital.github.io/radlfuchs/app/'; // Hier liegt die App öffentlich. Nach einem Umzug nur diese Zeile ändern
   global.RadlBlatt = {
     online: true, // Die Blätter liegen öffentlich. Bei false ist der QR-Code ein blasses Muster und „Hier öffnen“ fehlt
+    da(st) { return this.online && !st.blattKommt; }, // Ist das Blatt dieser Station schon öffentlich?
     url(datei) { // Liegt die Seite selbst im Netz, gilt ihre eigene Adresse. ADRESSE gilt für die Vorschau und beim Öffnen vom Rechner
       const imNetz = /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname); return new URL('blaetter/' + datei, imNetz ? location.href : ADRESSE).href;
     }
@@ -18,7 +20,7 @@
     { nr: 1, name: 'Freies Feld', text: 'Hier übst du frei', x: 178, y: 170, fx: 235, fy: 238, blick: -1, halt: [['feld+', 200, 249]], seite: 'freies-feld.html' },
     { nr: 2, name: 'Losfahren', text: 'Sicher auf die Straße', x: 249, y: 622, fx: 287, fy: 664, blick: -1, halt: [['kw-', 252, 590], ['kw+', 232, 590]], seite: 'losfahren.html', blatt: 'Losfahren-Arbeitsblatt.pdf' },
     { nr: 3, name: 'Hindernisse', text: 'Sicher daran vorbei', x: 460, y: 564, fx: 515, fy: 569, blick: -1, halt: [['k2+', 382, 590], ['k2-', 486, 590]], seite: 'hindernisse.html', blatt: 'Hindernisse-Arbeitsblatt.pdf' },
-    { nr: 4, name: 'Rechts vor Links', text: 'Kreuzungen ohne Schilder', x: 360, y: 552, fx: 408, fy: 569, blick: -1, halt: [['k2-', 372, 590], ['k2+', 353, 590]] },
+    { nr: 4, name: 'Rechts vor Links', text: 'Kreuzungen ohne Schilder', x: 360, y: 552, fx: 408, fy: 569, blick: -1, halt: [['k2-', 372, 590], ['k2+', 353, 590]], seite: 'rechts-vor-links.html', blatt: 'Rechts-vor-Links-Arbeitsblatt.pdf', blattKommt: true },
     { nr: 5, name: 'Straßenschilder', text: 'Diese Schilder sind wichtig', x: 292, y: 436, fx: 218, fy: 492, blick: 1, halt: [['m2+', 282, 395], ['m2-', 284, 395]] },
     { nr: 6, name: 'Ampel und Polizei', text: 'Diese Zeichen gelten', x: 652, y: 438, fx: 706, fy: 498, blick: -1, halt: [['ost1-', 662, 395], ['ost1+', 662, 395]] },
     { nr: 7, name: 'Rechts abbiegen', text: 'Richtig nach rechts', x: 626, y: 592, fx: 678, fy: 652, blick: -1, halt: [['lss-', 590, 640], ['lss+', 590, 632]], abbieger: ['auto', ['sl+', 'k2-', 'kw+'], 590, 452], nah: [470, 486, 290, 236] },

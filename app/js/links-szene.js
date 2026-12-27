@@ -45,7 +45,7 @@
   const bogenAb = wo => Weg([[WARTET[wo], MITTE], [RECHTS, MITTE], [RECHTS, HAELT[wo]]], 4.6); // großer Bogen auf die rechte Seite der neuen Straße
 
   class Links extends global.RadlStationsSzene {
-    constructor(ziel) { super(ziel, { ampel: true }); }
+    constructor(ziel, opt = { ampel: true }) { super(ziel, opt); } // Station 4 baut mit ampel: false darauf auf (vorfahrt-szene.js)
     // ---------- Zwei Orte bauen. Der Ablauf im Konstruktor von szene.js baut zuerst die Ampelkreuzung, schmelzen() hängt die Einmündung an
     strasse() { global.RadlSzene.prototype.strasse.call(this); }
     kulisse() { global.RadlSzene.prototype.kulisse.call(this); }
