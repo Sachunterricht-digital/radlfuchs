@@ -7,6 +7,7 @@
    U.beginn(name, haltung)     räumt auf, stellt den Fuchs hin und zeigt die Frage
    U.sagen(paar, richtig)      neuer Text in der Leiste. U.hinweis(text): falsche Antwort, nie „Falsch!“
    U.knoepfe(liste, tun)       Antworten [[Name, Wert]], U.bilder(liste, tun) Antworten mit Bild [[Name, Wert, Bild]], U.richtig(knopf)
+   U.nummer(knopf)             grüner Kreis mit der nächsten Zahl: das wievielte Bild war das? Für Aufgaben, in denen die SuS Bilder der Reihe nach antippen. Ein Bild kann mehrere Zahlen bekommen
    U.aufsBild(html, stellen)   Knöpfe und Zeichen auf dem Bild, stellen() rückt sie an ihren Platz, auch nach dem Drehen des iPads
    U.beiTipp(fn)               fn(x, y) bei jedem Tipp auf das Bild
    U.fensterAuf(text), fensterZu()   Fenster nach hinten, ohne text: „Das sieht der Fuchs hinter sich.“
@@ -57,6 +58,8 @@
     function blass(k) { for (const a of k ? [k] : antworten.children) a.classList.add('blass'); }
     function richtig(k) { for (const a of antworten.children) a.classList.add(a === k ? 'richtig' : 'blass'); RadlTon.richtig(); }
 
+    function nummer(k) { const n = antworten.querySelectorAll('.nummern b').length + 1; let r = k.querySelector('.nummern'); if (!r) { r = document.createElement('div'); r.className = 'nummern'; k.append(r); } const b = document.createElement('b'); b.textContent = n; r.append(b); }
+
     // ---------- Zeichen auf dem Bild
     const aufsBild = (html, stellen) => { auflage.innerHTML = html; anlegen = stellen; if (stellen) { zeichnen(); stellen(); } };
     const stelle = (e, p) => { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; };
@@ -96,7 +99,7 @@
     }
 
     s.groesse(innerWidth, innerHeight, dichte);
-    const U = { s, klemm, weich, misch, strecke, lauf, bewege, flug, sagen, hinweis, knoepfe, bilder, blass, richtig, haken: (x, y) => haken(x, y, auflage), aufsBild, stelle, fensterAuf, fensterZu, weiter, beginn, geschafft, ordnen, ende, starten, auflage, antworten,
+    const U = { s, klemm, weich, misch, strecke, lauf, bewege, flug, sagen, hinweis, knoepfe, bilder, blass, richtig, nummer, haken: (x, y) => haken(x, y, auflage), aufsBild, stelle, fensterAuf, fensterZu, weiter, beginn, geschafft, ordnen, ende, starten, auflage, antworten,
       beiTipp(fn) { tipp = fn; }, messen, hochkant: () => innerWidth < innerHeight * 1.05, get sicht() { return sicht; }, set sicht(v) { sicht = v; }, schritt, zeichnen, get anzahl() { return laeufe.size; } };
     return U;
   };
