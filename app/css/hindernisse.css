@@ -1,0 +1,16 @@
+/* Station 3 Hindernisse. Alles Gemeinsame steht in station.css.
+   selbst: Schlussaufgabe, unter der Frage liegen fünf Bildknöpfe in einer eigenen Reihe */
+.blende{position:absolute;inset:0;background:var(--hh)}
+.selbst .zeile{flex-wrap:wrap;row-gap:12px}
+.selbst .frage{flex:1 1 0}
+.selbst .antworten.wahl{order:3;flex:1 1 100%;max-width:none;display:grid;grid-template-columns:repeat(5,minmax(0,172px));gap:14px;justify-content:center}
+.selbst .wahl button{width:100%}
+.selbst .wahl canvas{height:clamp(64px,10.5vh,96px);object-fit:cover}
+.selbst .wahl span{padding:6px 4px 7px;text-wrap:balance}
+.selbst .wahl button:disabled{opacity:.55}
+@media(max-width:900px){.selbst .antworten.wahl{gap:10px}.selbst .wahl span{font-size:15px}}
+@media(max-width:520px){.selbst .zeile{row-gap:8px}.selbst .antworten.wahl{order:-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.selbst .wahl canvas{height:56px}.selbst .wahl span{font-size:13px;padding:4px 2px 5px}}
+@media(max-height:520px){
+  .fenster{width:min(300px,34vw,calc((100vh - var(--unten,160px) - 114px)*1.62))}.fenster figcaption{font-size:12px;padding:4px 6px 5px;white-space:nowrap}
+  .selbst .zeile{row-gap:4px}.selbst .antworten.wahl{grid-template-columns:repeat(5,minmax(0,150px));gap:8px}.selbst .wahl button{display:flex;align-items:center}.selbst .wahl canvas{flex:none;width:46px;height:44px;border-radius:10px 0 0 10px}.selbst .wahl span{flex:1;font-size:13px;padding:2px 3px;hyphens:auto}
+}

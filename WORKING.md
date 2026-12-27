@@ -68,6 +68,16 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Neue Station anschließen:** `seite: 'name.html'` in `js/stationen.js`, dann öffnet „Ansehen“ im Stadtplan die Station
   - **`werkzeuge/losfahren-pruefen.cjs`:** spielt alles durch, auch mit falschen Antworten und mit den Pfeilen, und misst die Abstände. Nach jeder Änderung an den gemeinsamen Dateien in mehreren Größen laufen lassen, etwa 1180 820, 820 1180, 390 844 und 844 390
   - **Fotos:** hier wird keines gebraucht
+- **`app/hindernisse.html`:** Station 3 Hindernisse, Vorschau, Branch `claude/project-thread-jxyng0`, noch nicht auf `main`. Baut auf Losfahren (PR 9) auf und nutzt dessen gemeinsame Dateien unverändert. Auf einem echten iPad noch nicht getestet
+  - **Kern:** Gefahr kommt von zwei Seiten, von vorn der Gegenverkehr, von hinten beim Ausweichen. Nach dem Warten ist der erste Blick veraltet, darum schaut der Fuchs noch einmal nach hinten
+  - **Ablauf:** 1. Blick zurück, 2. hinten frei? (null bis zwei Autos, jedes Mal anders), 3. Gegenverkehr zuerst, 4. nach dem Warten noch einmal schauen, 5. mindestens 1 Meter Abstand, 6. Handzeichen rechts und wieder einordnen
+  - **Zum Schluss:** Die SuS führen den Fuchs selbst an einem Lieferwagen vorbei. Fünf Bildknöpfe, vier verschiedene Verkehrslagen (`FAELLE`). Eine feste Reihenfolge zum Auswendiglernen gibt es nicht, der Verkehr entscheidet. Ein zu früher Schritt bringt einen Hinweis, der Fuchs bleibt stehen
+  - **Entschieden (Thomas, 27.12.2026):** Baustelle als Hindernis, Handzeichen rechts ist fester Schritt, kein Video
+  - **Maulwurf im Einstieg:** Idee von Claude, noch nicht abgenommen. Aus mit `MAULWURF = false` in `js/hindernisse.js`, zum Vergleichen `hindernisse.html?maulwurf=aus`. In der Übung selbst kommt er nie vor
+  - **Fachlich:** StVO § 6 und § 5 Absatz 4, Reihenfolge nach dem Leitfaden zur Radfahrausbildung Rheinland-Pfalz 2023. Autos fahren mit mindestens 1,5 m Abstand am Fuchs vorbei, der Fuchs mit gut 1 m an der Baustelle. Absperrschranke Zeichen 600, Leitkegel Zeichen 610, davor Gefahrzeichen 123
+  - **Dateien:** `js/hindernisse.js` (Texte und Ablauf), `js/hindernis-szene.js` (Baustelle, Lieferwagen, Gegenverkehr, Maulwurf), `css/hindernisse.css` (nur die Schlussaufgabe)
+  - **`werkzeuge/hindernisse-pruefen.cjs`:** spielt alles durch, auch mit falschen Schritten und mit den Pfeilen, und misst die Abstände. Autos und Verkehrslage lassen sich vorgeben, der Aufruf steht oben in der Datei
+  - **Fotowunsch an Thomas:** eine echte Baustelle auf einer Wohnstraße, vom Gehweg aus in Fahrtrichtung, ohne Personen und Kennzeichen
 - **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt, also in den Kleinen Übungen und im Stadtplan
 - **Banner (entschieden 26.12.2026):** Bewegt sind nur Wolken und Schwanz, sonst steht alles still. Kein fahrender Radfahrer. Die drei Bilder `banner-schwanz*.webp` macht `werkzeuge/banner-schwanz.py` aus `banner.webp`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
@@ -77,7 +87,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Gemeinsame Regeln (Thomas, 26.12.2026):** In jeder Kleinen Übung blättern Pfeile zurück und weiter, auch mitten in einer Aufgabe. Der Pfeil weiter wird voll, sobald eine Aufgabe gelöst ist. Richtige Lösungen werden grün mit Haken. Grün heißt nur „richtig gelöst“, Gelb zeigt, was erklärt wird (rechte Seite, Vorfahrtstraße). Beides steckt in `js/uebung.js` und `css/uebung.css`
   - **Startbild (Thomas, 26.12.2026):** ruhige Fläche mit „Aufgabe“ und „Ziel“, daneben ein rundes Fenster in die Szene. Nach „Los geht’s“ öffnet es sich, dazu spielt eine kurze Melodie. Bei Schilder erkennen und Perspektivwechsel eingebaut, gilt auch für neue Übungen
   - **Ton:** keine Dauermusik. Melodie beim Öffnen, danach still, kurze Klänge bei richtigen Lösungen, wichtigen Knöpfen und am Ende, kein Fehlerton. Im Stadtplan zwei kurze Töne beim Antippen einer Station. Alles in `js/ton.js` selbst berechnet. Der Lautsprecher (in den Übungen oben links, im Stadtplan unten) schaltet stumm, die Wahl bleibt auf dem Gerät gespeichert
-- **Lektionen 3 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
+- **Lektionen 4 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
 ## Erstes Teilziel (entschieden 25.12.2026)
 
