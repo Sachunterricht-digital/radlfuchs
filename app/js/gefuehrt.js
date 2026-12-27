@@ -16,7 +16,9 @@
    U.starten({ standbild, vorspann, schritte })
      standbild()   so steht das Bild beim Öffnen der Seite, Wegweiser und Knöpfe sind sofort da
      vorspann()    kurze Kamerafahrt nach dem Tippen auf „Übung“, 3 bis 4 Sekunden, endet beim Bild der ersten Frage. Ein Tipp auf das Bild überspringt sie
-     schritte      { name: Funktion, ... } der Reihe nach, der letzte ist das Ende */
+     schritte      { name: Funktion, ... } der Reihe nach, der letzte ist das Ende
+   U.starten({ standbild, teile: [{ knopf, vorspann, schritte }] })   Station mit mehreren Teilen (Muster: links-abbiegen.js). knopf: id des Bretts am Wegweiser. „Geschafft“ zählt je Teil
+   U.ende(name, fahrt, [[Name, tun]])   zusätzliche Knöpfe am Ende, etwa zum nächsten Teil. U.auswahl() führt zurück zum Wegweiser, U.fertig(i) ist wahr, wenn Teil i ganz gelöst wurde */
 (function (global) {
   'use strict';
   const klemm = t => Math.max(0, Math.min(1, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); }, misch = (a, b, t) => a + (b - a) * t;
@@ -25,7 +27,7 @@
   global.RadlGefuehrt = function ({ szene: s, kamera: anfang, texte: TEXT }) {
     const $ = id => document.getElementById(id), koerper = document.body, buehne = $('buehne'), auflage = $('auflage'), leiste = $('leiste'), frage = $('frage'), antworten = $('antworten'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
     const { blaettern, weiter, haken } = RadlUebung, NOCHMAL = 'Schau noch einmal genau hin.', laeufe = new Set();
-    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0;
+    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, lauft = 0; const ganzFertig = new Set();
 
     // ---------- Bewegungen
     const lauf = (dauer, tun = () => {}) => new Promise(fertig => { laeufe.add({ t: 0, dauer: ruhig.matches ? 0.01 : dauer, tun, fertig }); });
@@ -79,27 +81,29 @@
       beginn(name, {}, { hilfen: karten.map(k => k.hilfe) }); const T = texte;
       await RadlOrdnen.spielen({ ort: $('ordnen'), karten, falsch: hinweis, richtig: (x, y, offen) => { haken(x, y, koerper); sagen(offen ? T.frage : T.gut, !offen); } }); await geschafft(name);
     }
-    async function ende(name, fahrt) { // „Geschafft“ steht nur da, wenn alle Schritte gelöst sind
-      const ganz = geloest.size >= noetig, T = TEXT[name]; beginn(name, {}, ganz ? {} : { frage: ['Ende der Übung', T.frage[1]] }); if (ganz) RadlTon.ende();
-      const nochmal = new Promise(gut => { knoepfe([['Noch einmal', 1]], gut); const a = document.createElement('a'); a.className = 'knopf hell'; a.href = $('zumplan').href; a.textContent = 'Zum Stadtplan'; antworten.append(a); messen(); });
+    async function ende(name, fahrt, mehr = []) { // „Geschafft“ steht nur da, wenn alle Schritte gelöst sind
+      const ganz = geloest.size >= noetig, T = TEXT[name]; beginn(name, {}, ganz ? {} : { frage: ['Ende der Übung', T.frage[1]] }); if (ganz) { RadlTon.ende(); ganzFertig.add(teil); }
+      const nochmal = new Promise(gut => { knoepfe([['Noch einmal', 1]], gut); const a = document.createElement('a'); a.className = 'knopf hell'; a.href = $('zumplan').href; a.textContent = 'Zum Stadtplan'; for (const [n, tun] of mehr) { const k = knopf('knopf hell', n, tun); k.textContent = n; antworten.append(k); } if (!mehr.length) antworten.append(a); messen(); }); // mit eigenen Knöpfen wird es sonst zu eng, der Weg zum Stadtplan steht immer oben links
       fahrt(); await nochmal; geloest = new Set();
     }
+    let auswahl = () => {};
     function groesse() {
       s.groesse(innerWidth, innerHeight, dichte); if (RadlStation.uebt) messen(); if (!laeufe.size) sicht = { ...sicht, ...RadlStation.rand() }; zeichnen(); if (anlegen) { anlegen(); neu = true; }
     }
-    function starten({ standbild, vorspann, schritte }) {
-      const namen = Object.keys(schritte);
+    function starten({ standbild, vorspann, schritte, teile = [{ knopf: 'zuruebung', vorspann, schritte }] }) {
       buehne.addEventListener('pointerdown', e => { if (koerper.classList.contains('steigt')) eilig = true; else if (tipp && !e.button) tipp(e.clientX, e.clientY); }); addEventListener('resize', groesse); if (document.fonts && document.fonts.ready) document.fonts.ready.then(groesse);
-      noetig = namen.length - 1; sicht = { k: anfang, ...RadlStation.rand() };
-      RadlStation.uebung(async () => {
-        RadlTon.melodie(true); laeufe.clear(); stopp(namen[0]); koerper.classList.add('steigt'); await vorspann(); koerper.classList.remove('steigt'); eilig = false;
-        for (;;) await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen);
-      });
+      sicht = { k: anfang, ...RadlStation.rand() };
+      auswahl = () => { lauft++; raeumen(); koerper.classList.remove('steigt'); eilig = false; texte = null; RadlStation.zurueck(); standbild(); sicht = { k: anfang, ...RadlStation.rand() }; zeichnen(); };
+      teile.forEach(({ knopf: id, vorspann, schritte }, nr) => RadlStation.uebung(async () => {
+        const namen = Object.keys(schritte), ich = ++lauft; teil = nr; noetig = namen.length - 1; geloest = new Set();
+        RadlTon.melodie(true); laeufe.clear(); stopp(namen[0]); koerper.classList.add('steigt'); await vorspann(); if (ich !== lauft) return; koerper.classList.remove('steigt'); eilig = false;
+        while (ich === lauft) await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen);
+      }, id));
       standbild(); zeichnen(); if (!global.radlFilm) requestAnimationFrame(bild);
     }
 
     s.groesse(innerWidth, innerHeight, dichte);
-    const U = { s, klemm, weich, misch, strecke, lauf, bewege, flug, sagen, hinweis, knoepfe, bilder, blass, richtig, nummer, haken: (x, y) => haken(x, y, auflage), aufsBild, stelle, fensterAuf, fensterZu, weiter, beginn, geschafft, ordnen, ende, starten, auflage, antworten,
+    const U = { s, klemm, weich, misch, strecke, lauf, bewege, flug, sagen, hinweis, knoepfe, bilder, blass, richtig, nummer, haken: (x, y) => haken(x, y, auflage), aufsBild, stelle, fensterAuf, fensterZu, weiter, beginn, geschafft, ordnen, ende, starten, auswahl: () => auswahl(), fertig: i => ganzFertig.has(i), auflage, antworten,
       beiTipp(fn) { tipp = fn; }, messen, hochkant: () => innerWidth < innerHeight * 1.05, get sicht() { return sicht; }, set sicht(v) { sicht = v; }, schritt, zeichnen, get anzahl() { return laeufe.size; } };
     return U;
   };

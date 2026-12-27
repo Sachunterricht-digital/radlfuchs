@@ -59,7 +59,7 @@
     }
     malen() {
       super.malen(); const f = this.fenster; if (!f) return;
-      const c = this.hinten ||= new T.PerspectiveCamera(38, 1, 2, 500), da = this.fuchs.visible; c.aspect = f.b / f.h; this.hintenBlick(c); c.updateProjectionMatrix();
+      const c = this.rueckblick ||= new T.PerspectiveCamera(38, 1, 2, 500), da = this.fuchs.visible; c.aspect = f.b / f.h; this.hintenBlick(c); c.updateProjectionMatrix();
       const zu = this.zusatz.map(o => o.visible); this.zusatz.forEach(o => { o.visible = false; }); this.fuchs.visible = false; this.ausschnitt(f.x, this.h - f.y - f.h, f.b, f.h); this.r.render(this.szene, c);
       this.ausschnitt(); this.fuchs.visible = da; this.zusatz.forEach((o, i) => { o.visible = zu[i]; });
     }

@@ -5,6 +5,7 @@
    hinten, vorn, quer (x, z, grad)     Autos: fährt hinter dem Fuchs, kommt entgegen, steht oder fährt auf der Querstraße. Ohne Angabe verschwinden sie. grad 0 Osten, 90 Norden
    mensch(x, z, grad, weg, gang)       Fußgänger, weg = gegangene Meter
    stelle({ ab, weit, gang, y, neig }) zusätzlich zu stations-szene.js: absteigen und schieben (fuchs-raum.js), Höhe über der Straße, Neigung in Grad (minus = links)
+   platte(x, z, l, b), pfeilWeg(weg)   helles Feld und Pfeil zum Antippen. leer() räumt sie ab
    spur(punkte, breit, farbe)          Band auf der Straße entlang eines Wegs
    RadlLinks.Weg(punkte, rund)         Weg aus Punkten mit runden Ecken: lang, bei(meter) = { x, z, dreh } */
 (function (global) {
@@ -98,5 +99,18 @@
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: farbe, transparent: true, opacity: deckung, depthWrite: false, side: T.DoubleSide })); m.position.y = y; m.renderOrder = 1; return this.dazu(m);
     }
   }
+  Object.assign(Links.prototype, {
+    platte(x, z, l, b, art = 'wahl') { // helles Feld zum Antippen, l in x-Richtung
+      const wahl = art === 'wahl', r = 0.32, form = new T.Shape(), X = l / 2, Z = b / 2; form.moveTo(-X + r, -Z); for (const [a, c, d, e] of [[X, -Z, X, -Z + r], [X, Z, X - r, Z], [-X, Z, -X, Z - r], [-X, -Z, -X + r, -Z]]) { const vor = a === X && c === -Z ? [X - r, -Z] : a === X ? [X, Z - r] : c === Z ? [-X + r, Z] : [-X, -Z + r]; form.lineTo(...vor); form.quadraticCurveTo(a, c, d, e); }
+      const p = form.getSpacedPoints(160).map(v => [x + v.x, z + v.y]), g = new T.ShapeGeometry(form, 10); g.rotateX(Math.PI / 2); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: wahl ? '#ffffff' : '#35b565', transparent: true, opacity: wahl ? 0.62 : 0.85, depthWrite: false, side: T.DoubleSide })); m.position.set(x, 0.05, z); m.renderOrder = 1; this.dazu(m);
+      if (wahl) for (let i = 0; i < 160; i += 8) this.spur(p.slice(i, i + 5), 0.08, '#1f5b69', 1, 0.07); else this.spur([...p, p[0]], 0.08, '#ffffff', 1, 0.07);
+    },
+    pfeilWeg(weg, ab = 0, farbe = '#11b4c8') { // breiter Pfeil entlang eines Wegs, ab = Meter, die am Anfang frei bleiben
+      const p = [], n = 40, ende = weg.lang - 0.9; for (let i = 0; i <= n; i++) { const q = weg.bei(ab + (ende - ab) * i / n); p.push([q.x, q.z]); }
+      const e = weg.bei(weg.lang), a = e.dreh * G, v = [Math.cos(a), -Math.sin(a)], w = [Math.sin(a), Math.cos(a)], spitze = (r, f, y) => { const o = weg.bei(ende), P = (l, q) => new T.Vector3(o.x + v[0] * l + w[0] * q, 0, o.z + v[1] * l + w[1] * q), g = new T.BufferGeometry().setFromPoints([P(-r, -0.72 - r * 1.6), P(1.05 + r * 1.7, 0), P(-r, 0.72 + r * 1.6)]), m = new T.Mesh(g, new T.MeshBasicMaterial({ color: f, side: T.DoubleSide, transparent: true, depthWrite: false })); m.position.y = y; m.renderOrder = y > 0.1 ? 3 : 2; this.dazu(m); };
+      this.spur(p, 0.84, '#ffffff', 1, 0.07); spitze(0.13, '#ffffff', 0.08); const m = this.spur(p, 0.56, farbe, 1, 0.12); m.renderOrder = 3; spitze(0, farbe, 0.13);
+    },
+    faecherBei(mitte, dreh) { const g = this.faecher(mitte, 'blick', 50, 4.2); g.rotation.y = dreh * G; return g; } // Blickfeld, wenn der Fuchs nicht nach Osten schaut
+  });
   global.RadlLinks = Links; Object.assign(Links, { Weg, AMPEL, bogenAb, MASSE: { R, RECHTS, MITTE, WARTET, UEBERWEG, HAELT, SPUR, HALTLINIE } });
 })(window);

@@ -2,7 +2,7 @@
    Die Seite hat zwei Zustände (Klasse an body):
      waehlt     so öffnet sich die Seite: Bild steht, am Wegweiser hängen „Übung“ und „Merksatz“
      uebt       Liste und Wegweiser sind weg, die geführte Übung läuft
-   RadlStation.uebung(tun)     tun() läuft, sobald jemand auf „Übung“ tippt
+   RadlStation.uebung(tun, id) tun() läuft, sobald jemand auf „Übung“ tippt. id: anderes Brett am Wegweiser, für Stationen mit mehreren Teilen
    RadlStation.zurueck()       von der Übung zurück zur Station
    RadlStation.rand()          Pixel, die Liste und Leiste gerade verdecken: { links, unten } */
 (function (global) {
@@ -21,7 +21,7 @@
   function zustand(name) { b.classList.remove('waehlt', 'uebt'); b.classList.add(name); merksatz(false); }
   global.RadlStation = {
     nr, get uebt() { return b.classList.contains('uebt'); }, zurueck() { zustand('waehlt'); },
-    uebung(tun) { $('zuruebung').onclick = () => { zustand('uebt'); tun(); }; },
+    uebung(tun, id = 'zuruebung') { $(id).onclick = () => { zustand('uebt'); tun(); }; },
     rand() { return this.uebt ? { links: 0, unten: $('leiste').offsetHeight } : { links: liste.offsetWidth, unten: $('stationsleiste').offsetHeight }; }
   };
 })(window);

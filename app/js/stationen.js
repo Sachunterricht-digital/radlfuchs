@@ -14,7 +14,7 @@
     { nr: 5, name: 'Straßenschilder', text: 'Diese Schilder sind wichtig', x: 292, y: 436, fx: 218, fy: 492, blick: 1, halt: [['m2+', 282, 395], ['m2-', 284, 395]] },
     { nr: 6, name: 'Ampel und Polizei', text: 'Diese Zeichen gelten', x: 652, y: 438, fx: 706, fy: 498, blick: -1, halt: [['ost1-', 662, 395], ['ost1+', 662, 395]] },
     { nr: 7, name: 'Rechts abbiegen', text: 'Richtig nach rechts', x: 626, y: 592, fx: 678, fy: 652, blick: -1, halt: [['lss-', 590, 640], ['lss+', 590, 632]], abbieger: ['auto', ['sl+', 'k2-', 'kw+'], 590, 452], nah: [470, 486, 290, 236] },
-    { nr: 8, name: 'Links abbiegen', text: 'Richtig nach links', x: 110, y: 434, fx: 163, fy: 491, blick: -1, halt: [['m1+', 152, 395], ['m1-', 156, 395]], abbieger: ['auto', ['west+', 'rad+', 'oben+'], -120, 395], nah: [-20, 288, 300, 236] },
+    { nr: 8, name: 'Links abbiegen', text: 'Richtig nach links', x: 110, y: 434, fx: 163, fy: 491, blick: -1, halt: [['m1+', 152, 395], ['m1-', 156, 395]], abbieger: ['auto', ['west+', 'rad+', 'oben+'], -120, 395], nah: [-20, 288, 300, 236], seite: 'links-abbiegen.html' },
     { nr: 9, name: 'Fußgänger', text: 'Rücksicht nehmen', x: 440, y: 434, fx: 493, fy: 496, blick: -1, halt: [['m3-', 482, 395], ['m3+', 480, 395]] },
     { nr: 10, name: 'Kreisverkehr', text: 'Hinein und hinaus', x: 590, y: 122, fx: 701, fy: 95, blick: -1, halt: [['oben-', 690, 122], ['oben+', 684, 122]] },
     { nr: 11, name: 'Radwege', text: 'Schilder und Regeln', x: 87, y: 99, fx: 40, fy: 158, blick: 1, halt: [['rad-', 122, 160]], nah: [0, 20, 540, 300] },
