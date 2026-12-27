@@ -10,6 +10,10 @@
 .wegweiser .fertig b{font-size:1em;color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M3 10.5l6 6L21 3.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/58% no-repeat var(--richtig)}
 #merksatz{width:440px}#merksatz p{font-size:21px;line-height:1.45}#merksatz p+p{margin-top:12px}
 #merksatz ol{counter-reset:s;list-style:none;padding:0;margin-top:8px}#merksatz li{counter-increment:s;font-size:21px;line-height:1.62;padding-left:1.45em}#merksatz li::before{content:counter(s)'.';display:inline-block;margin-left:-1.45em;width:1.45em;font-weight:700;color:var(--p)}#merksatz ol+p{margin-top:12px}
+/* mit Arbeitsblatt: fünf Bretter. Merksatz und Arbeitsblatt sind kleiner, damit die drei Teile vorn stehen */
+.wegweiser.mitblatt{aspect-ratio:256/440;top:calc(50% - 306px)}.mitblatt>svg{height:87.3%}
+.mitblatt button,.mitblatt button+button{height:16.8%;top:0}.mitblatt button+button{top:18.5%}.mitblatt button:nth-of-type(3){top:37%}
+.mitblatt #zummerksatz,.mitblatt #zumblatt{left:9%;width:80%;height:13.6%;top:56%;font-size:19px;padding:0 12% 0 14%;justify-content:center}.mitblatt #zumblatt{top:71%}
 /* Die acht Schritte vor Teil 1: Karten wie beim Ordnen, aber fest. Blaue Zahl, denn Grün heißt gelöst. zu: Satz ist verdeckt */
 #schritte ol{list-style:none;padding:0;margin:0}.schritt,.schritt:disabled{cursor:default;color:inherit;opacity:1}
 .schritt>b{position:absolute;z-index:1;left:-8px;top:-8px;width:46px;height:46px;border-radius:50%;background:var(--p);border:3px solid #fff;color:#fff;font:700 21px/40px Poppins,sans-serif;text-align:center}
@@ -30,14 +34,16 @@
 .selbst .wahl span{padding:6px 4px 7px;text-wrap:balance}
 .selbst .wahl button:disabled :is(canvas,span){opacity:.55}
 @media(max-aspect-ratio:1/1) and (min-width:521px){#schritte{--spalten:3;--kb:min(254px,calc((100vw - 48px - 2*var(--luecke))/3));--kh:min(270px,calc((100vh - var(--unten,160px) - 122px - 2*var(--luecke))/3))}}
-@media(max-width:1000px) and (min-width:760px){.wegweiser{width:250px;top:calc(50% - 250px)}.wegweiser button,.wegweiser button+button{font-size:18.5px}}
+@media(max-width:1000px) and (min-width:760px){.wegweiser.mitblatt{top:calc(50% - 270px)}.mitblatt #zummerksatz,.mitblatt #zumblatt{font-size:17px}.wegweiser{width:250px;top:calc(50% - 250px)}.wegweiser button,.wegweiser button+button{font-size:18.5px}}
 @media(max-width:900px){.selbst .antworten.wahl{gap:10px}.selbst .wahl span{font-size:15px}}
 @media(max-width:520px){
+  .wegweiser.mitblatt{top:78px;width:206px}.mitblatt #zummerksatz,.mitblatt #zumblatt{font-size:14px}
   .wegweiser{width:206px;top:78px}.wegweiser button,.wegweiser button+button{font-size:15px;gap:6px}#merksatz{width:auto}#merksatz p,#merksatz li{font-size:17px;line-height:1.5}.schritt>b{left:-5px;top:-5px;width:34px;height:34px;font-size:16px;line-height:28px}.schritt canvas{object-position:50% 22%}.schritt .auge{right:9px;top:9px;width:34px}.schritt.zu span{height:30px;margin-top:6px}.augen{width:64px;margin:-42px 0 0 -32px}.fenster figcaption{gap:6px}.fenster .auge{width:36px}
   .station .antworten:not(.wahl):not(:empty){flex:1 1 100%;order:-1;flex-wrap:wrap}.leiste .antworten .knopf{flex:1 1 auto;min-height:52px;padding:10px 14px}
   .selbst .zeile{row-gap:8px}.selbst .antworten.wahl{order:-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.selbst .wahl canvas{height:56px}.selbst .wahl span{font-size:13px;padding:4px 2px 5px}
 }
 @media(max-height:520px){
+  .wegweiser.mitblatt{top:8px;max-height:340px}.mitblatt #zummerksatz,.mitblatt #zumblatt{font-size:14px}
   .wegweiser{width:auto;height:calc(100vh - 82px);max-height:330px;top:8px}.wegweiser button,.wegweiser button+button{font-size:15px;gap:6px}#merksatz{width:62vw}#merksatz p,#merksatz li{font-size:16px;line-height:1.35}#merksatz ol{columns:2;margin-top:4px;padding-right:44px}#merksatz li{break-inside:avoid}.schritt>b{left:-6px;top:-4px;width:32px;height:32px;font-size:15px;line-height:26px}.schritt .auge{right:9px;top:9px;width:32px}.schritt.zu span{height:38px;margin-top:8px}.augen{width:58px;margin:-38px 0 0 -29px}.fenster figcaption{gap:6px}.fenster .auge{width:32px}
   .fenster{width:min(300px,34vw,calc((100vh - var(--unten,160px) - 114px)*1.62))}.fenster figcaption{font-size:12px;padding:4px 6px 5px}
   .selbst .zeile{row-gap:4px}.selbst .antworten.wahl{grid-template-columns:repeat(5,minmax(0,150px));gap:8px}.selbst .wahl button{display:flex;align-items:center}.selbst .wahl canvas{flex:none;width:46px;height:44px;border-radius:10px 0 0 10px}.selbst .wahl span{flex:1;font-size:13px;padding:2px 3px;hyphens:auto}

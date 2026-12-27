@@ -11,7 +11,7 @@
    U.aufsBild(html, stellen)   Knöpfe und Zeichen auf dem Bild, stellen() rückt sie an ihren Platz, auch nach dem Drehen des iPads
    U.beiTipp(fn)               fn(x, y) bei jedem Tipp auf das Bild
    U.fensterAuf(text), fensterZu()   Fenster nach hinten, ohne text: „Das sieht der Fuchs hinter sich.“
-   U.ordnen(name, karten)      Schlussaufgabe, U.ende(name, fahrt) letzter Schritt mit „Noch einmal“ und „Zum Stadtplan“
+   U.ordnen(name, karten)      Schlussaufgabe, U.ende(name, fahrt) letzter Schritt mit „Noch einmal“ und „Zum Stadtplan“. Hat die Station ein Arbeitsblatt, steht im letzten Teil darüber „Weiter mit dem Arbeitsblatt“
    U.geschafft(name)           Schritt gelöst, wartet auf den Pfeil weiter. U.geschafft(name, true) geht von selbst weiter, für Schritte zum Zuschauen
    U.starten({ standbild, vorspann, schritte })
      standbild()   so steht das Bild beim Öffnen der Seite, Wegweiser und Knöpfe sind sofort da
@@ -29,7 +29,7 @@
   global.RadlGefuehrt = function ({ szene: s, kamera: anfang, texte: TEXT }) {
     const $ = id => document.getElementById(id), koerper = document.body, buehne = $('buehne'), auflage = $('auflage'), leiste = $('leiste'), frage = $('frage'), antworten = $('antworten'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
     const { blaettern, weiter, haken } = RadlUebung, NOCHMAL = 'Schau noch einmal genau hin.', laeufe = new Set();
-    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, lauft = 0, begonnen = false, runde = 0; const ganzFertig = new Set();
+    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, teilzahl = 1, lauft = 0, begonnen = false, runde = 0; const ganzFertig = new Set();
 
     // ---------- Bewegungen
     const lauf = (dauer, tun = () => {}) => new Promise(fertig => { laeufe.add({ t: 0, dauer: ruhig.matches ? 0.01 : dauer, tun, fertig }); });
@@ -77,7 +77,7 @@
 
     // ---------- Ablauf
     function raeumen() { // alles anhalten und wegräumen, auch mitten in einer Bewegung
-      laeufe.clear(); eilig = begonnen = false; s.wegraeumen(); auflage.replaceChildren(); antworten.replaceChildren(); antworten.className = 'antworten'; anlegen = tipp = null; RadlOrdnen.weg(); neu = true;
+      laeufe.clear(); eilig = begonnen = false; s.wegraeumen(); RadlStation.zettelZu(); auflage.replaceChildren(); antworten.replaceChildren(); antworten.className = 'antworten'; anlegen = tipp = null; RadlOrdnen.weg(); neu = true;
     }
     const beginn = (name, haltung, mehr) => { raeumen(); s.stelle({ ...RadlStationsSzene.RUHE, ...haltung }); stopp(name, mehr); };
     const geschafft = async (name, gleich) => { geloest.add(name); if (gleich) await lauf(0.5); else await weiter(); };
@@ -87,7 +87,7 @@
     }
     async function ende(name, fahrt, mehr = []) { // „Geschafft“ steht nur da, wenn alle Schritte gelöst sind
       const ganz = geloest.size >= noetig, T = TEXT[name]; beginn(name, {}, ganz ? {} : { frage: ['Ende der Übung', T.frage[1]] }); if (ganz) { RadlTon.ende(); ganzFertig.add(teil); }
-      const nochmal = new Promise(gut => { knoepfe([['Noch einmal', 1]], gut); const a = document.createElement('a'); a.className = 'knopf hell'; a.href = $('zumplan').href; a.textContent = 'Zum Stadtplan'; for (const [n, tun] of mehr) { const k = knopf('knopf hell', n, tun); k.textContent = n; antworten.append(k); } if (!mehr.length) antworten.append(a); messen(); }); // mit eigenen Knöpfen wird es sonst zu eng, der Weg zum Stadtplan steht immer oben links
+      const nochmal = new Promise(gut => { knoepfe([['Noch einmal', 1]], gut); const a = document.createElement('a'); a.className = 'knopf hell'; a.href = $('zumplan').href; a.textContent = 'Zum Stadtplan'; for (const [n, tun] of mehr) { const k = knopf('knopf hell', n, tun); k.textContent = n; antworten.append(k); } if (!mehr.length) antworten.append(a); if (RadlStation.hatBlatt && teil === teilzahl - 1) { const k = knopf('knopf', 'blatt', () => RadlStation.blatt(k)); k.textContent = 'Weiter mit dem Arbeitsblatt'; antworten.prepend(k); antworten.classList.add('mitblatt'); } messen(); }); // mit eigenen Knöpfen wird es sonst zu eng, der Weg zum Stadtplan steht immer oben links
       fahrt(); await nochmal; geloest = new Set();
     }
     async function steigen(fahrt) { const ich = lauft; koerper.classList.add('steigt'); await fahrt(); if (ich !== lauft) return; koerper.classList.remove('steigt'); eilig = false; } // Kamerafahrt ohne Leiste, ein Tipp auf das Bild überspringt sie
@@ -97,6 +97,7 @@
       s.groesse(innerWidth, innerHeight, dichte); if (RadlStation.uebt) messen(); if (!laeufe.size) sicht = { ...sicht, ...RadlStation.rand() }; zeichnen(); if (anlegen) { anlegen(); neu = true; }
     }
     function starten({ standbild, vorspann, schritte, teile = [{ knopf: 'zuruebung', vorspann, schritte }] }) {
+      teilzahl = teile.length;
       buehne.addEventListener('pointerdown', e => { if (koerper.classList.contains('steigt')) eilig = true; else if (tipp && !e.button) tipp(e.clientX, e.clientY); }); addEventListener('resize', groesse); if (document.fonts && document.fonts.ready) document.fonts.ready.then(groesse);
       sicht = { k: anfang, ...RadlStation.rand() };
       auswahl = () => { lauft++; raeumen(); koerper.classList.remove('steigt'); eilig = false; texte = null; RadlStation.zurueck(); standbild(); sicht = { k: anfang, ...RadlStation.rand() }; zeichnen(); };

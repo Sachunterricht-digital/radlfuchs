@@ -60,14 +60,19 @@ const soll = (gut, was) => { if (!gut && !fehler.has(was)) { fehler.add(was); co
   const teil = async n => { await p.click('#teil' + n); for (const t of [0.5, 0.8, 1.2]) { await vor(t); await zurueckDa('Vorspann ' + n); } };
 
   // Station
-  const station = async () => { soll((await lage()).offen === 0, 'Bild steht nicht'); await passt('Station'); await bild('station'); await p.click('#zummerksatz'); await passt('Merksatz'); await bild('merksatz'); await p.click('#merksatzzu'); await p.waitForTimeout(600); };
+  // Arbeitsblatt: Brett oder Knopf zeigt den QR-Code, solange die Blätter nicht online sind als Muster ohne Link
+  const blatt = async (knopf, wo) => {
+    await p.click(knopf); await p.waitForTimeout(350); await bild(wo + '-blatt'); const q = await p.evaluate(() => { const r = e => e.getBoundingClientRect(), z = r(document.getElementById('blatt')), c = r(document.querySelector('.qr svg')), a = document.getElementById('blattauf'); const oben = (x, y) => document.elementFromPoint(x, y)?.closest('#blatt'); return { drin: z.left >= 0 && z.top >= 0 && z.right <= innerWidth && z.bottom <= innerHeight && !!oben(z.left + 30, z.top + 20) && !!oben(z.left + 30, z.bottom - 20), code: Math.min(c.width, c.height), link: a ? a.href : '', online: RadlBlatt.online, soll: RadlBlatt.url(RadlStationen.find(s => s.nr === +document.body.dataset.station).blatt) }; });
+    soll(q.drin, wo + ': Zettel zum Arbeitsblatt läuft aus dem Bild oder ist verdeckt'); soll(q.code >= 190, `${wo}: QR-Code ist nur ${q.code} Pixel groß`); soll(q.link === (q.online ? q.soll : ''), wo + ': Link zum Arbeitsblatt'); await p.click('#blattzu'); soll(await p.isHidden('#blatt'), wo + ': Arbeitsblatt geht nicht zu'); await p.waitForTimeout(450);
+  };
+  const station = async () => { soll((await lage()).offen === 0, 'Bild steht nicht'); await passt('Station'); await bild('station'); await p.click('#zummerksatz'); await passt('Merksatz'); await bild('merksatz'); await p.click('#merksatzzu'); await p.waitForTimeout(600); await blatt('#zumblatt', 'Station'); };
   // Pfeil weiter bis zum nächsten Schritt: Läuft noch etwas, springt der erste Tipp nur ans Ende der Bewegung
   const naechster = async () => { const wo = () => p.textContent('#stopp'), hier = await wo(); for (let i = 0; i < 4 && await wo() === hier; i++) { await p.click('#weiter'); await vor(0.6); } soll(await wo() !== hier, 'Pfeil weiter bleibt hängen bei ' + hier); };
   const blaettern = async folge => { // nur mit den Pfeilen, mitten in den Bewegungen
     for (let runde = 0; runde < 2; runde++) { for (const n of folge) { const l = await lage(); soll(l.titel === TEXT[n].frage[0] || n === 'ab', `Blättern: ${n} erwartet, dort steht ${l.titel}`); await vor([0.2, 1.7][runde]); await naechster(); await p.click('#zurueckblaettern'); await vor([0.4, 3.1][runde]); soll((await lage()).titel === TEXT[n].frage[0] || runde, `Blättern zurück: ${n}`); await naechster(); } if (!runde) await klick('1'); await vor(0.3); if (!runde && folge[0] === 'blick') await schritte(); }
     soll(await p.evaluate(() => !document.querySelector('.fenster,.augen,.blende,#auflage .feld') && !radlLinks.s.fenster && !document.body.classList.contains('selbst')), 'nach dem Blättern liegt noch etwas auf dem Bild');
   };
-  const ende = async (T, wo) => { await bis(T.frage, wo); await passt(wo); await vor(4); await bild(wo); if (T === TEXT.ende3) for (const n of [1, 2, 3, 4, 5, 6]) { await vor(6); await bild(wo + '-' + n); } await ruhe(wo); await bild(wo + '-schluss'); };
+  const ende = async (T, wo) => { await bis(T.frage, wo); await passt(wo); await vor(4); await bild(wo); if (T === TEXT.ende3) for (const n of [1, 2, 3, 4, 5, 6]) { await vor(6); await bild(wo + '-' + n); } await ruhe(wo); await bild(wo + '-schluss'); if (T === TEXT.ende3) await blatt('#antworten [data-wert="blatt"]', wo); else soll(await p.locator('#antworten [data-wert="blatt"]').count() === 0, wo + ': Arbeitsblatt kommt erst nach dem letzten Teil'); };
 
   // Fragen Ja oder Nein mit dem Fenster nach hinten: jedes Auto erst falsch, dann richtig beantworten
   const blicke = async (T, soviele, wo, frage) => {

@@ -26,6 +26,12 @@
 .zettel h2{font-size:28px;line-height:44px;color:var(--p)}.zettel p{font-size:23px;line-height:1.5;margin-top:8px}
 .zettel button{position:absolute;right:12px;top:14px;width:56px;height:56px;border-radius:50%;background:var(--hh);display:grid;place-items:center}
 .zettel svg{width:24px;fill:none;stroke:var(--p);stroke-width:3;stroke-linecap:round}
+/* Arbeitsblatt: kleineres drittes Brett, dahinter der Zettel mit dem QR-Code. Am Ende der Übung liegt er auch über der Leiste */
+.wegweiser.mitblatt{aspect-ratio:256/384;top:calc(50% - 292px)}.mitblatt button{height:19.4%;top:3.4%}.mitblatt button+button{top:26.6%}
+.mitblatt #zumblatt{left:9%;width:82%;height:16%;top:50.4%;font-size:23px;transform:rotate(-1deg)}.mitblatt #zumblatt:active{transform:rotate(-1deg) scale(.97)}
+#blatt{z-index:6;text-align:center}#blatt h2{text-align:left}#blatt p{font-size:20px;line-height:1.4;text-wrap:balance;margin:2px 0 0}#blatt .knopf{width:100%;min-height:58px;margin-top:14px;text-decoration:none}
+.qr svg{display:block;width:min(100%,calc(100vh - 420px));min-width:200px;margin:0 auto;fill:var(--tinte);stroke:none}.muster .qr{opacity:.3}
+.antworten.mitblatt{flex-wrap:wrap;max-width:460px}.antworten.mitblatt .knopf{flex:1 1 0;padding-left:16px;padding-right:16px;white-space:nowrap}.antworten.mitblatt .knopf:first-child{flex:1 1 100%}
 /* In der Übung verschwinden Liste und Stationsleiste, vorher fehlen Leiste und Knöpfe der Übung */
 .uebt .liste{transform:translateX(-102%);visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.3,1),visibility 0s .5s}
 .uebt .stationsleiste{transform:translateY(102%);visibility:hidden;transition:transform .4s ease-in,visibility 0s .4s}
@@ -102,4 +108,8 @@
 @media(max-height:520px){.ordnen.drei{--kb:min(200px,calc((100vw - 220px - 20px)/3))}.drei .bildkarte canvas{object-fit:contain}}
 /* Handy quer: Beim Ordnen stehen die Knöpfe oben untereinander, daneben liegen die Karten */
 @media(max-height:520px){body:has(.ordnen:not([hidden])) .oben{flex-direction:column}}
+/* Arbeitsblatt auf kleineren Geräten */
+@media(max-width:1000px) and (min-width:760px){.wegweiser.mitblatt{top:calc(50% - 250px)}.mitblatt #zumblatt{font-size:19px}}
+@media(max-width:520px){.wegweiser.mitblatt{top:78px;width:158px}.mitblatt #zumblatt{left:5%;width:88%;height:17.6%;font-size:14.5px}#blatt p{font-size:17px}.qr svg{width:min(100%,calc(100vh - 400px))}.antworten.mitblatt{flex:1 1 100%!important;max-width:none;order:-1}}
+@media(max-height:520px){.wegweiser.mitblatt{top:10px}.mitblatt #zumblatt{font-size:17px}#blatt{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:center;width:480px}#blatt[hidden]{display:none}#blatt .qr{grid-row:1/4}.qr svg{width:210px}#blatt p{font-size:17px;text-align:left;margin-top:16px}#blatt h2{align-self:end}.antworten.mitblatt{max-width:380px;gap:8px}.leiste .antworten.mitblatt .knopf{min-height:44px;padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){.station *{transition:none!important}.waehlt .wegweiser,.zettel,.ordnen,.nummern b{animation:none}}
