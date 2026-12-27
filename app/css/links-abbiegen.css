@@ -10,8 +10,8 @@
 .wegweiser .fertig b{font-size:1em;color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M3 10.5l6 6L21 3.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/58% no-repeat var(--richtig)}
 #merksatz{width:440px}#merksatz p{font-size:21px;line-height:1.45}#merksatz p+p{margin-top:12px}
 /* Der Blick nach hinten: Auge über dem Kopf, dazu das Fenster mit der Frage dieses Blicks */
-.augen{position:absolute;width:60px;height:60px;margin:-60px 0 0 -30px;pointer-events:none;animation:augen .45s cubic-bezier(.2,.9,.3,1.2) both}
-.augen svg{display:block;width:100%}
+.augen{position:absolute;width:88px;margin:-58px 0 0 -44px;pointer-events:none;animation:augen .45s cubic-bezier(.2,.9,.3,1.2) both}
+.auge{display:block;width:100%}.fenster figcaption{display:flex;align-items:center;gap:10px}.fenster .auge{flex:none;width:52px}
 @keyframes augen{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
 .blende{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}
 .platz3{width:96px;height:72px;margin:-36px -48px}
@@ -23,19 +23,20 @@
 .selbst .wahl canvas{height:clamp(64px,10.5vh,96px);object-fit:cover}
 .selbst .wahl span{padding:6px 4px 7px;text-wrap:balance}
 .selbst .wahl button:disabled :is(canvas,span){opacity:.55}
-@media(max-width:1000px) and (min-width:760px){.wegweiser{width:250px;top:calc(50% - 250px)}.wegweiser button,.wegweiser button+button{font-size:20px}}
+@media(max-width:1000px) and (min-width:760px){.wegweiser{width:250px;top:calc(50% - 250px)}.wegweiser button,.wegweiser button+button{font-size:18.5px}}
 @media(max-width:900px){.selbst .antworten.wahl{gap:10px}.selbst .wahl span{font-size:15px}}
 @media(max-width:520px){
-  .wegweiser{width:206px;top:78px}.wegweiser button,.wegweiser button+button{font-size:16px;gap:7px}#merksatz{width:auto}#merksatz p{font-size:17px;line-height:1.4}.augen{width:46px;height:46px;margin:-46px 0 0 -23px}
+  .wegweiser{width:206px;top:78px}.wegweiser button,.wegweiser button+button{font-size:15px;gap:6px}#merksatz{width:auto}#merksatz p{font-size:17px;line-height:1.4}.augen{width:64px;margin:-42px 0 0 -32px}.fenster figcaption{gap:6px}.fenster .auge{width:36px}
+  .station .antworten:not(.wahl):not(:empty){flex:1 1 100%;order:-1;flex-wrap:wrap}.leiste .antworten .knopf{flex:1 1 auto;min-height:52px;padding:10px 14px}
   .selbst .zeile{row-gap:8px}.selbst .antworten.wahl{order:-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.selbst .wahl canvas{height:56px}.selbst .wahl span{font-size:13px;padding:4px 2px 5px}
 }
 @media(max-height:520px){
-  .wegweiser{width:auto;height:calc(100vh - 82px);max-height:330px;top:8px}.wegweiser button,.wegweiser button+button{font-size:16px;gap:7px}#merksatz{width:62vw}#merksatz p{font-size:16px;line-height:1.35}.augen{width:42px;height:42px;margin:-42px 0 0 -21px}
+  .wegweiser{width:auto;height:calc(100vh - 82px);max-height:330px;top:8px}.wegweiser button,.wegweiser button+button{font-size:15px;gap:6px}#merksatz{width:62vw}#merksatz p{font-size:16px;line-height:1.35}.augen{width:58px;margin:-38px 0 0 -29px}.fenster figcaption{gap:6px}.fenster .auge{width:32px}
   .fenster{width:min(300px,34vw,calc((100vh - var(--unten,160px) - 114px)*1.62))}.fenster figcaption{font-size:12px;padding:4px 6px 5px}
   .selbst .zeile{row-gap:4px}.selbst .antworten.wahl{grid-template-columns:repeat(5,minmax(0,150px));gap:8px}.selbst .wahl button{display:flex;align-items:center}.selbst .wahl canvas{flex:none;width:46px;height:44px;border-radius:10px 0 0 10px}.selbst .wahl span{flex:1;font-size:13px;padding:2px 3px;hyphens:auto}
   .selbst .nummern{top:-14px}.selbst .nummern b{width:22px;height:22px;font-size:12px;line-height:18px}
 }
 @media(max-width:520px) and (max-height:740px){ /* kleine Handys: das Fenster nach hinten passt zwischen Kopfzeile und Frage */
-  .selbst .wahl canvas{height:44px}.selbst .fenster{top:76px;width:min(58vw,calc((100dvh - var(--unten,460px) - 124px)*1.6))}.selbst .fenster figcaption{font-size:12px;line-height:1.2;padding:3px 6px 4px}
+  .selbst .wahl canvas{height:44px}.selbst .fenster{top:76px;width:min(58vw,calc((100dvh - var(--unten,460px) - 124px)*1.6))}.selbst .fenster figcaption{font-size:12px;line-height:1.2;padding:3px 6px 4px}.selbst .fenster .auge,.selbst .augen{display:none}
 }
 @media(prefers-reduced-motion:reduce){.augen{animation:none}}
