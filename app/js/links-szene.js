@@ -83,7 +83,7 @@
       this.fuchs.rotation.order = 'YXZ'; this.ort('kreuzung'); this.phase(0);
     }
     fahr(name, x, z, grad = 0, brems = false) {
-      const a = this.autos[name]; a.g.visible = x != null; if (x != null) { const p = a.g.position, d = Math.hypot(x - p.x, z - p.z); a.weg = (a.weg || 0) + (d < 3 ? d : 0); p.set(x, 0.02, z); a.g.rotation.y = grad * G; for (const w of a.r) w.rotation.z = -a.weg / 0.36; for (const b of a.b) b.material.color.set(brems ? '#ff2f26' : '#a11d1c'); } this.schatten();
+      const a = this.autos[name]; a.g.visible = x != null; if (x != null) { const p = a.g.position, d = Math.hypot(x - p.x, z - p.z); a.weg = (a.weg || 0) + (d < 3 ? d : 0); p.set(x, 0.02, z); a.g.rotation.y = grad * G; for (const w of a.r) w.rotation.z = -a.weg / 0.36; for (const b of a.b) b.material.color.set(brems ? '#ff2f26' : '#a11d1c'); } else this.blinken(a.g); this.schatten();
     }
     hinten(...p) { this.fahr('hinten', ...p); } vorn(...p) { this.fahr('vorn', ...p); } quer(...p) { this.fahr('quer', ...p); }
     wartet(...p) { this.fahr('wartet', ...p); } // weiß, damit niemand es für das rote Auto hält, das den Fuchs vorher überholt hat

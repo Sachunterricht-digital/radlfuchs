@@ -29,7 +29,9 @@
       f.position.set(h.x, 0.03, h.z); f.rotation.y = h.dreh * G; u.kopf.rotation.y = -h.blick * G; u.staunen(h.staunen); u.arme(h.links, h.rechts); u.fuss(h.fuss); u.rollen(h.weg); this.schatten();
     }
     schatten() { if (this.sonne && Math.abs(this.sonne.target.position.x - this.haltung.x) > 4) this.beleuchten(this.haltung.x, 0); if (this.r) this.r.shadowMap.needsUpdate = true; }
-    wagen(x, z) { this.auto.visible = x != null; if (x != null) this.autoNach(x, z, 0); else this.schatten(); }
+    wagen(x, z) { this.auto.visible = x != null; if (x != null) this.autoNach(x, z, 0); else { this.blinken(this.auto); this.schatten(); } }
+    // Auto a an der Stelle x blinkt auf der Strecke links = [von, bis] nach links und auf rechts = [von, bis] nach rechts (§ 5 Absatz 4a StVO). halt: Hier bleibt das Bild stehen, dort leuchtet der Blinker
+    blinken(a, x, links, rechts, halt = 0) { const bei = w => !!w && x > w[0] && x < w[1], takt = (x - halt) / 5.5 + 0.25, an = takt - Math.floor(takt) < 0.5; for (const b of a.userData.blinker) b.visible = an && bei(b.userData.seite < 0 ? links : rechts); }
 
     // ---------- Helle Felder am Boden. mitte in Grad: 0 = vorn, minus = links
     faecher(mitte, art = 'wahl', weit = 50, r = 3, r0 = 0.95) {

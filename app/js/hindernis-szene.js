@@ -9,7 +9,7 @@
   'use strict';
   const T = global.THREE, R = 3.25;
   const VORN = 7, HINTEN = 12.5, KANTE = 1;                                   // das Hindernis reicht von x = 7 bis 12,5 und bis 1 m an die Straßenmitte
-  const LENKER = 0.32, VORBEI = KANTE - 1 - LENKER - 0.08, WARTET = { x: 2.6, z: 1.05 }, GEGEN = -1.65; // vorbei: gut 1 m zwischen Lenker und Hindernis
+  const LENKER = 0.32, VORBEI = KANTE - 1 - LENKER - 0.14, WARTET = { x: 2.6, z: 1.05 }, GEGEN = -1.65; // vorbei: gut 1 m zwischen Lenker und Hindernis
   const AUTO = 1.08;                                                          // halbe Breite samt Spiegel
   const klemm = t => Math.max(0, Math.min(1, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); }, misch = (a, b, t) => a + (b - a) * t;
 
@@ -66,7 +66,7 @@
         for (const x of [-1.72, 1.66]) { const z = s * (B / 2 - 0.12); for (const [r, d, f] of [[0.37, 0.24, '#2b343b'], [0.2, 0.27, '#d5dde2']]) { const w = new T.CylinderGeometry(r, r, d, 26); w.rotateX(Math.PI / 2); this.teil(w, f, 0.02, g).position.set(x, 0.37, z); } }
       }
       this.quader(0.02, 1.5, 0.03, '#6b7a84', 0, g, 0.004).position.set(-2.7, 1.35, 0); this.quader(0.05, 0.13, 0.54, '#ffffff', 0.014, g, 0.01).position.set(-2.72, 0.72, 0); this.quader(0.05, 0.13, 0.54, '#ffffff', 0.014, g, 0.01).position.set(2.7, 0.6, 0);
-      g.position.set((VORN + HINTEN) / 2, 0.02, KANTE + 0.14 + B / 2); this.szene.add(this.fertigGruppe(g)); return g;
+      g.position.set((VORN + HINTEN) / 2, 0.02, KANTE + 0.2 + B / 2); this.szene.add(this.fertigGruppe(g)); return g;
     }
 
     // ---------- Einstieg: ein Maulwurf mit Schutzhelm schaut aus dem Loch
@@ -90,7 +90,7 @@
     von_vorn(x) { if (x == null) { if (this.gegen) this.gegen.visible = false; this.schatten(); return; } this.faehrt(this.gegen, this.gegenRaeder, x, GEGEN, Math.PI, -x); }
     // Auto von hinten: weicht dem Fuchs und dem Hindernis aus und fährt danach wieder rechts. seite: Straßenmitte des Autos beim Vorbeifahren
     bahn(x, seite, ab) { return misch(misch(1.65, seite, weich((x - ab + 14) / 8)), 1.65, weich((x - HINTEN - 2.4) / 9)); }
-    von_hinten(x, seite, ab) { if (x == null) { this.wagen(null); return; } const z = this.bahn(x, seite, ab), z2 = this.bahn(x + 0.1, seite, ab); this.faehrt(this.auto, this.raeder, x, z, -Math.atan2(z2 - z, 0.1), x); }
+    von_hinten(x, seite, ab) { if (x == null) { this.wagen(null); return; } const z = this.bahn(x, seite, ab), z2 = this.bahn(x + 0.1, seite, ab); this.faehrt(this.auto, this.raeder, x, z, -Math.atan2(z2 - z, 0.1), x); this.blinken(this.auto, x, [ab - 27, ab - 6], [HINTEN - 1.5, HINTEN + 11], ab - 15); }
   }
   global.RadlHindernis = Hindernis; Hindernis.MASSE = { VORN, HINTEN, KANTE, LENKER, VORBEI, WARTET, GEGEN, AUTO, FAEHRT: R - 0.8, R };
 })(window);

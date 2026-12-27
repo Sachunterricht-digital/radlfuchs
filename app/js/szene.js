@@ -201,6 +201,8 @@
       }
       this.bremslicht = [];
       for (const s of [-1, 1]) { const b = this.quader(0.1, 0.2, 0.34, '#b3201f', 0.025, k); b.position.set(-2.06, 0.84, s * 0.62); this.bremslicht.push(b); this.quader(0.1, 0.18, 0.34, '#fff6cf', 0.025, k).position.set(2.02, 0.74, s * 0.6); this.quader(0.16, 0.14, 0.2, farbe, 0.025, k).position.set(0.62, 1.12, s * 0.98); }
+      g.userData.blinker = [];                                                   // Fahrtrichtungsanzeiger vorn und hinten. Zu sehen sind sie nur, wenn sie leuchten: blinken() in stations-szene.js
+      for (const s of [-1, 1]) for (const [x, y] of [[-2.07, 0.84], [2.03, 0.74]]) { const b = this.quader(0.14, 0.2, 0.16, '#ff9d1c', 0.025, k); b.position.set(x, y, s * 0.83); b.visible = false; b.userData.seite = s; g.userData.blinker.push(b); }
       const dritte = this.quader(0.05, 0.07, 0.5, '#8d1a1a', 0.012, k); dritte.position.set(-1.42, 1.57, 0); this.bremslicht.push(dritte);
       this.quader(0.05, 0.15, 0.56, '#ffffff', 0.018, k).position.set(-2.1, 0.6, 0); this.quader(0.05, 0.13, 0.54, '#ffffff', 0.018, k).position.set(2.07, 0.5, 0);
       this.autoWerte = { neigung: 0, v: 0 };

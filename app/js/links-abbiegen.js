@@ -29,6 +29,7 @@
       schauen: ['Fährt der Fuchs jetzt nach links oder wartet er?', GENAUHIN],
       warten: [GENAU, 'Das Auto ist schon nah. Der Fuchs bleibt rechts, bis es vorbei ist. Dann schaut er noch einmal nach hinten.'],
       auto: ['Der Fuchs bleibt rechts.', 'Das Auto ist schon nah. Wenn es vorbei ist, schaut der Fuchs noch einmal nach hinten.'],
+      vorbei: ['Das Auto ist vorbei.', 'Jetzt schaut der Fuchs noch einmal nach hinten.'],
       frei: [GENAU, 'Hinter dem Fuchs ist die Straße frei.'], leer: LEER },
     zeichen: { stopp: 'Stopp 2 von 8', frage: ['Welches Handzeichen gibt der Fuchs?', 'Er möchte nach links abbiegen. Tippe auf ein Bild.'],
       gut: [GENAU, 'Der Fuchs streckt den linken Arm aus. So sehen die anderen, wohin er fahren möchte.'],
@@ -124,11 +125,12 @@
 
   // ---------- Verkehr
   const lautlos = () => s.hinten();
-  const erst = x => [x, F - 0.32 - 1.55 - 1.08];                                // überholt den Fuchs am rechten Rand mit gut 1,5 m Abstand
-  const hintenKommt = (sek, auto) => { const x = s.haltung.x; return lauf(sek, t => { if (auto) s.hinten(x + NAH - TEMPO * sek * (1 - t), 1.65); }); };
+  const erst = x => [x, F - 0.32 - 1.75 - 1.08];                                // überholt den Fuchs am rechten Rand mit gut 1,5 m Abstand
+  const blinkt = (x, x0) => s.blinken(s.autos.hinten.g, x, [x0 - 27, x0 - 7], [x0 + 1, x0 + 15], x0 + NAH);
+  const hintenKommt = (sek, auto) => { const x = s.haltung.x; return lauf(sek, t => { if (auto) { const a = x + NAH - TEMPO * sek * (1 - t); s.hinten(a, 1.65); blinkt(a, x); } }); };
   async function hintenVorbei(rollt = 0) { // überholt den Fuchs am rechten Rand mit genug Abstand
     const x0 = s.haltung.x, von = x0 + NAH, bis = x0 + 30, sei = erst(0)[1], z = x => misch(misch(1.65, sei, weich((x - von) / 8)), 1.65, weich((x - x0 - 5) / 10));
-    await lauf((bis - von) / TEMPO, t => { const x = misch(von, bis, t), n = x - x0, dz = z(x + 0.1) - z(x - 0.1); s.hinten(x, z(x), -Math.atan2(dz, 0.2) * 180 / Math.PI); const r = x0 + rollt * weich(t * 1.6); s.stelle({ x: r, weg: r, blick: n < -4 ? BLICK : misch(BLICK, -8, weich((n + 4) / 9)) }); }); lautlos();
+    await lauf((bis - von) / TEMPO, t => { const x = misch(von, bis, t), n = x - x0, dz = z(x + 0.1) - z(x - 0.1); s.hinten(x, z(x), -Math.atan2(dz, 0.2) * 180 / Math.PI); blinkt(x, x0); const r = x0 + rollt * weich(t * 1.6); s.stelle({ x: r, weg: r, blick: n < -4 ? BLICK : misch(BLICK, -8, weich((n + 4) / 9)) }); }); lautlos();
   }
   const vornKommt = (sek, bis = 13) => lauf(sek, t => { s.vorn(bis + TEMPO * sek * (1 - t), -SPUR, 180); });
   const vornVorbei = (von = 13) => lauf((von + 30) / TEMPO, t => { const x = misch(von, -30, t), h = s.haltung.x; s.vorn(x, -SPUR, 180); s.stelle({ blick: -26 * weich((h + 9 - x) / 8) * (1 - weich((h - 1 - x) / 6)) }); }).then(() => s.vorn());
@@ -152,7 +154,7 @@
       const auto = noch > 0, x0 = s.haltung.x; if (rollt) await lauf(1.1, t => { const x = x0 + rollt * strecke(t, 0.2, 0.4); s.stelle({ x, weg: x }); }); await hintenAuf(frage); await hintenKommt(1.8, auto); U.vonHinten(auto);
       await new Promise(gut => { U.knoepfe(FAHREN, (wert, k) => { const passt = (wert === 'nein') === auto; if (!passt && !auto) { U.blass(k); sagen(T.leer); return; } if (passt) U.richtig(k); else U.blass(); sagen(passt ? auto ? T.warten : T.frei : T.auto, passt); gut(); }); });
       if (!auto) break;
-      await lauf(0.7); await hintenWeg(); flug(ab(K.folge, s.haltung.x + rollt), 0.8); await hintenVorbei(rollt); await U.weiter(); sagen(T.schauen); spaeter(FAHREN); await bewege(0.5, { blick: BLICK });
+      await lauf(0.7); await hintenWeg(); flug(ab(K.folge, s.haltung.x + rollt), 0.8); await hintenVorbei(rollt); sagen(T.vorbei); await U.weiter(); sagen(T.schauen); spaeter(FAHREN); await bewege(0.5, { blick: BLICK });
     }
     await lauf(0.9); await hintenWeg(); await bewege(0.4, { blick: 0 });
   }
@@ -169,10 +171,10 @@
   const mitteFeld = g => s.aufSchirm(s.haltung.x + Math.cos(g * Math.PI / 180) * 2, 0.2, s.haltung.z + Math.sin(g * Math.PI / 180) * 2);
   const nah = () => U.hochkant() ? { ...K.folge, x: 2.8, z: 1.5, breit: 0.84 } : K.folge;
   async function blick() {
-    const T = TEXT.blick, FELDER = [[FELD, 'gut', 'links nach hinten'], [0, 'vorn', 'nach vorn'], [150, 'rechts', 'rechts nach hinten']]; an('einmuendung'); U.beginn('blick', { x: START, z: F, fuss: 0, weg: START }); await flug(ab(nah(), START), 0.8); for (const [g] of FELDER) s.faecher(g);
+    const T = TEXT.blick, FELDER = [[FELD, 'gut', 'links nach hinten'], [0, 'vorn', 'nach vorn'], [150, 'rechts', 'rechts nach hinten']]; an('einmuendung'); U.beginn('blick', { x: START, z: F, fuss: 0, weg: START }); await flug(() => ab(nah(), START), 0.8); for (const [g] of FELDER) s.faecher(g);
     await new Promise(gut => {
       const antwort = wie => { if (wie !== 'gut') { sagen(T[wie]); return; } U.beiTipp(null); sagen(T.gut, true); gut(); };
-      U.beiTipp((x, y) => { const p = s.wohin(x, y); if (!p || p.weit < 0.7 || p.weit > 3.3) return; const f = FELDER.find(([g]) => Math.abs((p.grad - g + 540) % 360 - 180) < 32); if (f) antwort(f[1]); });
+      U.beiTipp((x, y) => { const p = s.wohin(x, y); if (!p || p.weit < 0.85 || p.weit > 3.1) return; const f = FELDER.find(([g]) => Math.abs((p.grad - g + 540) % 360 - 180) < 27); if (f) antwort(f[1]); });
       U.aufsBild(FELDER.map(([, , name]) => `<button class="feld" aria-label="${name}"></button>`).join(''), () => FELDER.forEach(([g], i) => U.stelle(auflage.children[i], mitteFeld(g)))); [...auflage.children].forEach((k, i) => { k.onclick = () => antwort(FELDER[i][1]); });
     });
     const p = mitteFeld(FELD); s.leer(); s.faecher(FELD, 'richtig'); U.aufsBild(''); U.haken(p.x, p.y); await bewege(0.55, { blick: BLICK }); await lauf(1.3); await U.weiter(); s.leer(); sagen(T.schauen); spaeter(FAHREN);
@@ -327,7 +329,7 @@
   }
   const LOS = { x: STEHT, z: -16, dreh: 90, fuss: 1, weg: 0 }, losK = { x: 1.2, y: 0, z: -18.4, az: 4, el: 30, halb: 4.4, fov: 34, breit: 0.95 };
   async function losfahren() { // wie in Station 2: schauen, Auto vorbeilassen, noch einmal schauen, Handzeichen, beide Hände, los
-    const T = TEXT.los; an('kreuzung', 6); U.beginn('los', LOS); s.vorn(13.1, -SPUR, 180, true); await flug(losK, 0.7); await bewege(0.5, { blick: BLICK }); s.faecherBei(-150, 90); augeAuf(); const X = STEHT - 0.32 - 1.55 - 1.08; await lauf(4.4, t => { const z = misch(12, -44, t), q = weich((8 - z) / 14) * (1 - weich((-22 - z) / 10)); s.hinten(misch(SPUR, X, q), z, 90 ); s.stelle({ blick: misch(BLICK, -20, weich((-12 - z) / 8) * (1 - weich((-26 - z) / 8))) }); }); lautlos();
+    const T = TEXT.los; an('kreuzung', 6); U.beginn('los', LOS); s.vorn(13.1, -SPUR, 180, true); await flug(losK, 0.7); await bewege(0.5, { blick: BLICK }); s.faecherBei(-150, 90); augeAuf(); const X = STEHT - 0.32 - 1.75 - 1.08; await lauf(4.4, t => { const z = misch(12, -44, t), q = weich((8 - z) / 14) * (1 - weich((-22 - z) / 10)); s.hinten(misch(SPUR, X, q), z, 90); s.blinken(s.autos.hinten.g, -z, [-12, 7], [20, 33]); s.stelle({ blick: misch(BLICK, -20, weich((-12 - z) / 8) * (1 - weich((-26 - z) / 8))) }); }); lautlos();
     await lauf(0.8); s.leer(); auge.remove(); sagen(T.frei); await bewege(0.4, { blick: 0 }); await bewege(0.4, { links: 1 }); await lauf(0.8); await bewege(0.4, { links: 0 }); await wegfahren(14, losK); await U.geschafft('los', true);
   }
   const wegfahren = (weit, k) => lauf(4.2, t => { const q = weit * strecke(t, 0.4, 0.2), e = klemm(q / 4); s.stelle({ z: LOS.z - q, x: misch(STEHT, F, weich(e)), dreh: 90 + Math.atan(6 * e * (1 - e) * (STEHT - F) / 4) * 180 / Math.PI, weg: q, fuss: 1 - weich(t * 5) }); U.sicht = { ...U.sicht, k: { ...k, z: k.z - q * 0.8 } }; });

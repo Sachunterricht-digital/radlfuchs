@@ -3,13 +3,15 @@
    const U = RadlGefuehrt({ szene, kamera, texte })
      kamera   Ansicht der Station: x, y, z Ziel, az Richtung (-90 = genau hinter dem Fuchs), el Höhe in Grad, halb = halbe Bildhöhe in Metern, breit = kleinstes Verhältnis Breite zu halb
      texte    je Schritt { stopp, frage: [Titel, Text], ... }. Alle Paare darin bestimmen die Höhe der Leiste. hilfen: Liste weiterer Hinweise
-   U.lauf(sek, t => ...)       Bewegung von 0 bis 1. U.bewege(sek, { blick: -122 }) bewegt den Fuchs, U.flug(kamera, sek, ueber) die Kamera, ueber: Ansicht, in deren Richtung sie einen Bogen macht
+   U.lauf(sek, t => ...)       Bewegung von 0 bis 1. U.bewege(sek, { blick: -122 }) bewegt den Fuchs, U.flug(kamera, sek, ueber) die Kamera, ueber: Ansicht, in deren Richtung sie einen Bogen macht. kamera als Funktion, wenn die Ansicht hochkant anders ist: Sie passt sich dann beim Drehen des iPads an
    U.beginn(name, haltung)     räumt auf, stellt den Fuchs hin und zeigt die Frage
    U.sagen(paar, richtig)      neuer Text in der Leiste. U.hinweis(text): falsche Antwort, nie „Falsch!“
    U.knoepfe(liste, tun)       Antworten [[Name, Wert]], U.bilder(liste, tun) Antworten mit Bild [[Name, Wert, Bild]], U.richtig(knopf)
    U.nummer(knopf)             grüner Kreis mit der nächsten Zahl: das wievielte Bild war das? Für Aufgaben, in denen die SuS Bilder der Reihe nach antippen. Ein Bild kann mehrere Zahlen bekommen
    U.aufsBild(html, stellen)   Knöpfe und Zeichen auf dem Bild, stellen() rückt sie an ihren Platz, auch nach dem Drehen des iPads
    U.beiTipp(fn)               fn(x, y) bei jedem Tipp auf das Bild
+   U.strich(x, y, liste)       welchen Strich am Boden trifft der Tipp? liste [[Name, x1, x2, z]], daneben zählt nicht
+   U.ansagen(text)             sagt dem Bildschirmleser etwas, das nur auf dem Bild zu sehen ist
    U.vonHinten(auto)           sagt dem Bildschirmleser (VoiceOver), was im Fenster zu sehen ist, sonst können blinde SuS die Frage nicht beantworten. Auf dem Bild steht davon nichts
    U.fensterAuf(text), fensterZu()   Fenster nach hinten, ohne text: „Das sieht der Fuchs hinter sich.“
    U.ordnen(name, karten)      Schlussaufgabe, U.ende(name, fahrt) letzter Schritt mit „Noch einmal“ und „Zum Stadtplan“. Hat die Station ein Arbeitsblatt, steht im letzten Teil darüber „Weiter mit dem Arbeitsblatt“
@@ -30,7 +32,7 @@
   global.RadlGefuehrt = function ({ szene: s, kamera: anfang, texte: TEXT }) {
     const $ = id => document.getElementById(id), koerper = document.body, buehne = $('buehne'), auflage = $('auflage'), leiste = $('leiste'), frage = $('frage'), antworten = $('antworten'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
     const { blaettern, weiter, haken } = RadlUebung, NOCHMAL = 'Schau noch einmal genau hin.', laeufe = new Set();
-    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, teilzahl = 1, lauft = 0, begonnen = false, runde = 0, uhr = 0, getippt = -1, gedreht = 0; const ganzFertig = new Set();
+    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, teilzahl = 1, lauft = 0, begonnen = false, runde = 0, uhr = 0, getippt = -1, gedreht = 0, ansicht = null; const ganzFertig = new Set();
 
     // ---------- Bewegungen
     const pause = () => {}, lauf = (dauer, tun = pause) => new Promise(fertig => { laeufe.add({ t: 0, dauer: !ruhig.matches ? dauer : tun === pause ? Math.min(dauer, 2.5) : 0.01, tun, fertig }); }); // „Bewegung reduzieren“: keine Fahrten, aber Zeit zum Lesen
@@ -43,8 +45,8 @@
     }
     const kamera = (a, b, t) => Object.fromEntries(Object.keys(b).map(n => [n, misch(a[n], b[n], t)]));
     function flug(k, sek = 1, ueber = null) { // Kamera fliegt zu k und macht dabei Platz für Liste und Leiste
-      let a = sicht, stand = gedreht; const r = RadlStation.rand(), z = { k, ...r }; if (a.links === z.links && a.unten === z.unten && Object.keys(k).every(n => a.k[n] === k[n])) return Promise.resolve();
-      return lauf(sek, t => { const w = weich(t); if (stand !== gedreht) { stand = gedreht; Object.assign(z, RadlStation.rand()); a = { ...a, links: z.links, unten: z.unten }; } sicht = t < 1 ? { k: ueber ? kamera(kamera(a.k, { ...k, ...ueber }, w), kamera({ ...k, ...ueber }, k, w), w) : kamera(a.k, k, w), links: misch(a.links, z.links, w), unten: misch(a.unten, z.unten, w) } : { k, ...RadlStation.rand() }; });
+      ansicht = typeof k === 'function' ? k : null; if (ansicht) k = ansicht(); let a = sicht, stand = gedreht; const r = RadlStation.rand(), z = { k, ...r }; if (a.links === z.links && a.unten === z.unten && Object.keys(k).every(n => a.k[n] === k[n])) return Promise.resolve();
+      return lauf(sek, t => { const w = weich(t); if (stand !== gedreht) { stand = gedreht; Object.assign(z, RadlStation.rand()); a = { ...a, links: z.links, unten: z.unten }; if (ansicht) k = ansicht(); } sicht = t < 1 ? { k: ueber ? kamera(kamera(a.k, { ...k, ...ueber }, w), kamera({ ...k, ...ueber }, k, w), w) : kamera(a.k, k, w), links: misch(a.links, z.links, w), unten: misch(a.unten, z.unten, w) } : { k, ...RadlStation.rand() }; });
     }
     const bewege = (sek, ziel) => { const a = Object.assign({}, s.haltung); return lauf(sek, t => { const w = weich(t), h = {}; for (const n in ziel) h[n] = misch(a[n], ziel[n], w); s.stelle(h); }); };
 
@@ -70,18 +72,19 @@
 
     // ---------- Zeichen auf dem Bild
     const ansage = document.createElement('p'); ansage.className = 'nurvorlesen'; ansage.setAttribute('aria-live', 'polite'); koerper.append(ansage);
-    const vonHinten = auto => { ansage.textContent = auto ? 'Von hinten kommt ein Auto. Es ist noch 15 Meter entfernt.' : 'Von hinten kommt kein Auto.'; };
+    const ansagen = text => { ansage.textContent = text; }, vonHinten = auto => ansagen(auto ? 'Von hinten kommt ein Auto. Es ist noch 15 Meter entfernt.' : 'Von hinten kommt kein Auto.'); // gilt, bis das Fenster zugeht
+    function strich(x, y, liste) { let wer = null, d0 = 18; for (const [name, x1, x2, z] of liste) { const a = s.aufSchirm(x1, 0.05, z), b = s.aufSchirm(x2, 0.05, z), l = Math.hypot(b.x - a.x, b.y - a.y), t = klemm(((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / l / l), d = Math.hypot(misch(a.x, b.x, t) - x, misch(a.y, b.y, t) - y); if (d < d0) { d0 = d; wer = name; } } return wer; }
     const aufsBild = (html, stellen) => { auflage.innerHTML = html; anlegen = stellen; if (stellen) { zeichnen(); stellen(); } };
     const stelle = (e, p) => { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; };
     async function fensterAuf(text = 'Das sieht der Fuchs hinter sich.') {
       auflage.innerHTML = '<figure class="fenster"><i></i><figcaption></figcaption></figure>'; const f = auflage.firstChild, i = f.firstChild; f.lastChild.textContent = text; f.style.opacity = 0; await lauf(0.25, t => { f.style.opacity = t; });
       anlegen = () => { const r = i.getBoundingClientRect(), rand = i.clientLeft; s.fenster = { x: Math.round(r.x + rand) - 1, y: Math.round(r.y + rand) - 1, b: Math.round(i.clientWidth) + 2, h: Math.round(i.clientHeight) + 2 }; }; anlegen(); await lauf(0.3, t => { i.style.backgroundColor = `rgba(255,255,255,${1 - t})`; });
     }
-    async function fensterZu() { const f = auflage.firstChild, i = f.firstChild; await lauf(0.2, t => { i.style.backgroundColor = `rgba(255,255,255,${t})`; }); s.fenster = anlegen = null; await lauf(0.2, t => { f.style.opacity = 1 - t; }); auflage.replaceChildren(); }
+    async function fensterZu() { ansagen(''); const f = auflage.firstChild, i = f.firstChild; await lauf(0.2, t => { i.style.backgroundColor = `rgba(255,255,255,${t})`; }); s.fenster = anlegen = null; await lauf(0.2, t => { f.style.opacity = 1 - t; }); auflage.replaceChildren(); }
 
     // ---------- Ablauf
     function raeumen() { // alles anhalten und wegräumen, auch mitten in einer Bewegung
-      laeufe.clear(); eilig = begonnen = false; s.wegraeumen(); RadlStation.zettelZu(); auflage.replaceChildren(); for (const h of document.querySelectorAll('.haken')) h.remove(); ansage.textContent = ''; antworten.replaceChildren(); offen(); antworten.className = 'antworten'; anlegen = tipp = null; RadlOrdnen.weg(); neu = true;
+      laeufe.clear(); eilig = begonnen = false; ansicht = null; s.wegraeumen(); RadlStation.zettelZu(); auflage.replaceChildren(); for (const h of document.querySelectorAll('.haken')) h.remove(); ansage.textContent = ''; antworten.replaceChildren(); offen(); antworten.className = 'antworten'; anlegen = tipp = null; RadlOrdnen.weg(); neu = true;
     }
     const beginn = (name, haltung, mehr) => { raeumen(); s.stelle({ ...RadlStationsSzene.RUHE, ...haltung }); stopp(name, mehr); };
     const geschafft = async (name, gleich) => { geloest.add(name); if (gleich) await lauf(0.5); else await weiter(); };
@@ -98,7 +101,7 @@
     const gezogen = {}, ziehen = (name, tun) => { const g = gezogen[name]; return g && g.runde === runde ? g.wert : (gezogen[name] = { runde, wert: tun() }).wert; };
     let auswahl = () => {};
     function groesse() {
-      s.groesse(innerWidth, innerHeight, dichte); gedreht++; if (RadlStation.uebt) messen(); sicht = { ...sicht, ...RadlStation.rand() }; zeichnen(); if (anlegen) { anlegen(); neu = true; }
+      s.groesse(innerWidth, innerHeight, dichte); gedreht++; if (RadlStation.uebt) messen(); sicht = { ...sicht, ...RadlStation.rand() }; if (ansicht && !laeufe.size) sicht.k = ansicht(); zeichnen(); if (anlegen) { anlegen(); neu = true; }
     }
     function starten({ standbild, vorspann, schritte, teile = [{ knopf: 'zuruebung', vorspann, schritte }] }) {
       teilzahl = teile.length;
@@ -117,7 +120,7 @@
 
     s.groesse(innerWidth, innerHeight, dichte);
     const U = { s, klemm, weich, misch, strecke, lauf, bewege, flug, sagen, hinweis, knoepfe, bilder, blass, richtig, nummer, haken: (x, y) => haken(x, y, auflage), aufsBild, stelle, fensterAuf, fensterZu, weiter, beginn, geschafft, ordnen, ende, starten, steigen, auswahl: () => auswahl(), fertig: i => ganzFertig.has(i), auflage, antworten,
-      beiTipp(fn) { tipp = fn; }, vonHinten, get ruhig() { return ruhig.matches; }, messen, ziehen, hochkant: () => innerWidth < innerHeight * 1.05, get sicht() { return sicht; }, set sicht(v) { sicht = v; }, schritt, zeichnen, get anzahl() { return laeufe.size; } };
+      beiTipp(fn) { tipp = fn; }, vonHinten, ansagen, strich, get ruhig() { return ruhig.matches; }, messen, ziehen, hochkant: () => innerWidth < innerHeight * 1.05, get sicht() { return sicht; }, set sicht(v) { sicht = v; ansicht = null; }, schritt, zeichnen, get anzahl() { return laeufe.size; } };
     return U;
   };
 })(window);

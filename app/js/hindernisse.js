@@ -20,6 +20,7 @@
     ausweichen: { stopp: 'Stopp 2 von 6', frage: ['Darf der Fuchs jetzt nach links fahren?', GENAUHIN],
       warten: [GENAU, 'Das Auto ist schon nah. Der Fuchs bleibt rechts, bis es vorbei ist. Dann schaut er noch einmal nach hinten.'],
       auto: ['Der Fuchs bleibt rechts.', 'Das Auto ist schon nah. Wenn es vorbei ist, schaut der Fuchs noch einmal nach hinten.'],
+      vorbei: ['Das Auto ist vorbei.', 'Jetzt schaut der Fuchs noch einmal nach hinten.'],
       frei: [GENAU, 'Hinter dem Fuchs ist die Straße frei. Er gibt ein Handzeichen nach links und fährt in seiner Spur weiter nach links.'], leer: LEER },
     gegen: { stopp: 'Stopp 3 von 6', frage: ['Wer fährt zuerst an der Baustelle vorbei?', 'Dem Fuchs kommt ein blaues Auto entgegen.'],
       gut: [GENAU, 'Die Baustelle ist auf der Straßenseite des Fuchses. Deshalb wartet er und lässt den Gegenverkehr durch.'],
@@ -29,12 +30,14 @@
       schauen: ['Ist die Straße hinter dem Fuchs frei?', GENAUHIN],
       warten: [GENAU, 'Ein Auto überholt den Fuchs. Er wartet und schaut danach noch einmal nach hinten.'],
       auto: ['Der Fuchs wartet noch.', 'Hinter ihm ist ein Auto schon nah. Wenn es vorbei ist, schaut er noch einmal nach hinten.'],
+      vorbei: ['Das Auto ist vorbei.', 'Jetzt schaut der Fuchs noch einmal nach hinten.'],
       frei: [GENAU, 'Hinter dem Fuchs ist die Straße frei. Er gibt noch einmal ein Handzeichen nach links.'], leer: LEER },
     abstand: { stopp: 'Stopp 5 von 6', frage: ['Wo fährt der Fuchs vorbei?', 'Achte auf den Abstand zur Baustelle. Tippe auf A, B oder C.'],
       gut: [GENAU, 'Der Fuchs hält mindestens 1 Meter Abstand zur Baustelle. Beide Hände sind am Lenker.'],
       A: [NOCHMAL, 'A ist zu weit links. Der Fuchs fährt nur so weit nach links, wie es nötig ist.'],
       C: [NOCHMAL, 'C ist zu nah an der Baustelle. Dort kann der Fuchs hängen bleiben.'] },
     zeichen: { stopp: 'Stopp 6 von 6', frage: ['Welches Handzeichen gibt der Fuchs jetzt?', 'Er ist an der Baustelle vorbei. Tippe auf ein Bild.'],
+      faehrt: ['Der Fuchs fährt an der Baustelle vorbei.', 'Beide Hände sind am Lenker.'],
       gut: [GENAU, 'Der Fuchs streckt den rechten Arm aus. Danach ordnet er sich wieder rechts ein.'],
       links: [NOCHMAL, 'Der Fuchs möchte wieder auf die rechte Seite fahren.'],
       kein: [NOCHMAL, 'Die anderen müssen sehen können, wohin der Fuchs fährt.'] },
@@ -46,7 +49,7 @@
   };
   const HILFE = {
     hinten: 'Der Fuchs weiß noch nicht, ob hinter ihm jemand kommt.', auto: 'Hinter dem Fuchs ist ein Auto schon nah.', gegen: 'Von vorn kommt ein Auto. Der Lieferwagen steht auf der Straßenseite des Fuchses.',
-    inzwischen: 'Der Fuchs hat gewartet. Inzwischen kann von hinten jemand gekommen sein.', zeigen: 'Die anderen müssen sehen können, dass der Fuchs nach links fahren möchte.', niemand: 'Der Fuchs muss nicht warten. Die Straße ist frei.',
+    inzwischen: 'Der Fuchs hat gewartet. Inzwischen kann von hinten jemand gekommen sein.', arm: 'Der Fuchs gibt das Handzeichen schon.', zeigen: 'Die anderen müssen sehen können, dass der Fuchs nach links fahren möchte.', niemand: 'Der Fuchs muss nicht warten. Die Straße ist frei.',
     rechts: 'Der Fuchs ist noch nicht am Lieferwagen vorbei.', einordnen: 'Der Fuchs ist schon vorbei. Er möchte wieder auf die rechte Seite fahren.'
   };
   TEXT.selbst.hilfen = Object.values(HILFE);
@@ -72,24 +75,25 @@
   }
   const TEMPO = 8.3, NAH = -15;                                                  // Autos fahren 30 km/h. Beim Anhalten des Bilds ist das Auto 15 m hinter dem Fuchs
   const hintenKommt = (sek, auto) => { const x = s.haltung.x; return lauf(sek, t => { if (auto) s.von_hinten(x + NAH - TEMPO * sek * (1 - t), seite(), x); }); };
-  const seite = () => s.haltung.z > 2 ? -0.6 : -1.95;                            // so weit links überholt das Auto: mindestens 1,5 m neben dem Lenker
+  const seite = () => s.haltung.z > 2 ? -0.7 : -2.1;                            // so weit links überholt das Auto: mindestens 1,5 m neben dem Fuchs
   async function hintenVorbei(rollt = 0) { // Auto überholt den Fuchs und das Hindernis
     const x0 = s.haltung.x, von = x0 + NAH, bis = x0 + 34, sei = seite();
     await lauf((bis - von) / TEMPO, t => { const x = misch(von, bis, t), n = x - x0; s.von_hinten(x, sei, x0); s.stelle({ x: x0 + rollt * weich(t * 1.6), weg: x0 + rollt * weich(t * 1.6), blick: n < -4 ? BLICK : misch(BLICK, -8, weich((n + 4) / 9)) }); }); s.von_hinten(null);
   }
   const vornKommt = (sek, bis = 19) => lauf(sek, t => { s.von_vorn(bis + TEMPO * sek * (1 - t)); });
   const vornVorbei = (von = 19) => lauf((von + 18) / TEMPO, t => { const x = misch(von, -18, t); s.von_vorn(x); s.stelle({ blick: -24 * weich((9 - x) / 8) * (1 - weich((-1 - x) / 6)) }); }).then(() => s.von_vorn(null));
+  const beschreiben = (was, die) => document.getElementById('buehne').setAttribute('aria-label', `Der Fuchs fährt mit dem Fahrrad auf ${was} zu, ${die} auf seiner Straßenseite steht`);
   const JANEIN = [['Ja', 'ja'], ['Nein', 'nein']], spaeter = liste => { U.knoepfe(liste); antworten.classList.add('spaeter'); U.messen(); }; // Knöpfe halten ihren Platz frei, bis das Bild steht
 
   // ---------- Stopp 1: Blick zurück
-  let einordnenAb = -3;
+  let einordnenAb = START + 1.1;
   const mitteFeld = g => s.aufSchirm(s.haltung.x + Math.cos(g * Math.PI / 180) * 2, 0.2, s.haltung.z + Math.sin(g * Math.PI / 180) * 2);
   const nah = () => U.hochkant() ? { ...K.folge, x: 3.2, z: 1.2, breit: 0.72 } : K.folge;
   async function zurueck() {
-    const T = TEXT.zurueck, FELDER = [[FELD, 'gut', 'links nach hinten'], [0, 'vorn', 'nach vorn'], [150, 'rechts', 'rechts nach hinten']]; U.beginn('zurueck', { x: START, z: F, fuss: 0 }); await flug(ab(nah(), START), 0.8); for (const [g] of FELDER) s.faecher(g);
+    const T = TEXT.zurueck, FELDER = [[FELD, 'gut', 'links nach hinten'], [0, 'vorn', 'nach vorn'], [150, 'rechts', 'rechts nach hinten']]; U.beginn('zurueck', { x: START, z: F, fuss: 0 }); await flug(() => ab(nah(), START), 0.8); for (const [g] of FELDER) s.faecher(g);
     await new Promise(gut => {
       const antwort = wie => { if (wie !== 'gut') { sagen(T[wie]); return; } U.beiTipp(null); sagen(T.gut, true); gut(); };
-      U.beiTipp((x, y) => { const p = s.wohin(x, y); if (!p || p.weit < 0.7 || p.weit > 3.3) return; const f = FELDER.find(([g]) => Math.abs((p.grad - g + 540) % 360 - 180) < 32); if (f) antwort(f[1]); });
+      U.beiTipp((x, y) => { const p = s.wohin(x, y); if (!p || p.weit < 0.85 || p.weit > 3.1) return; const f = FELDER.find(([g]) => Math.abs((p.grad - g + 540) % 360 - 180) < 27); if (f) antwort(f[1]); });
       U.aufsBild(FELDER.map(([, , name]) => `<button class="feld" aria-label="${name}"></button>`).join(''), () => FELDER.forEach(([g], i) => U.stelle(auflage.children[i], mitteFeld(g)))); [...auflage.children].forEach((k, i) => { k.onclick = () => antwort(FELDER[i][1]); });
     });
     const p = mitteFeld(FELD); s.leer(); s.faecher(FELD, 'richtig'); U.aufsBild(''); U.haken(p.x, p.y); await bewege(0.55, { blick: BLICK }); await U.geschafft('zurueck');
@@ -110,7 +114,7 @@
         });
       });
       if (!auto) break;
-      await lauf(0.7); s.leer(); await U.fensterZu(); await hintenVorbei(rollt * 0.6); await U.weiter(); sagen(T.schauen || T.frage); spaeter(JANEIN); await bewege(0.5, { blick: BLICK });
+      await lauf(0.7); s.leer(); await U.fensterZu(); await hintenVorbei(rollt * 0.6); sagen(T.vorbei); await U.weiter(); sagen(T.schauen || T.frage); spaeter(JANEIN); await bewege(0.5, { blick: BLICK });
     }
     await lauf(0.9); s.leer(); await U.fensterZu(); await bewege(0.4, { blick: 0 }); await bewege(0.4, { links: 1 }); await U.geschafft(name);
   }
@@ -137,17 +141,17 @@
   }
 
   // ---------- Stopp 5: Abstand zur Baustelle. Gemessen vom Lenker: A gut 3 m, B gut 1 m, C 10 cm
-  const SPUREN = [['A', VORBEI - 2.05], ['B', VORBEI], ['C', KANTE - 0.42]], spurbild = () => U.hochkant() ? { ...K.spur, breit: 0.71 } : K.spur, NEBEN = 9.4;
+  const SPUREN = [['A', VORBEI - 2.05, '3 Meter'], ['B', VORBEI, '1 Meter'], ['C', KANTE - 0.42, '10 Zentimeter']], spurbild = () => U.hochkant() ? { ...K.spur, breit: 0.71 } : K.spur, NEBEN = 9.4;
   const vorbeifahren = async (bis, k) => { await fahre(1.7, 6.3, VORBEI, { an: 0.5, k, tun: t => ({ fuss: 1 - weich(t * 4) }) }); await fahre((bis - 6.3) / 3.2, bis, VORBEI, { aus: 0.35, k }); };
   async function abstand() {
-    const T = TEXT.abstand; U.beginn('abstand', { ...WARTEN, links: 1 }); flug(spurbild(), 0.9); await lauf(0.4); await bewege(0.5, { links: 0 });
+    const T = TEXT.abstand; U.beginn('abstand', { ...WARTEN, links: 1 }); flug(spurbild, 0.9); await lauf(0.4); await bewege(0.5, { links: 0 });
     const L = VORN + 0.3; for (const [, z] of SPUREN) { s.band(L, L + 2.6, z - 0.075, z + 0.075, '#ffffff'); s.band(L + 0.03, L + 2.57, z - 0.042, z + 0.042, '#11b4c8', 1, 0.075); }
     const p = () => SPUREN.map(([n, z]) => s.aufSchirm(n === 'C' && innerHeight < 520 ? L + 3.4 : L - 0.45, 0.05, z)); // auf dem quer gehaltenen Handy steht C am anderen Ende, sonst berühren sich die Knöpfe
     await lauf(0.1);
     await new Promise(gut => {
       const antwort = n => { if (n !== 'B') { sagen(T[n]); U.blass(auflage.querySelector(`[data-wert="${n}"]`)); return; } U.beiTipp(null); sagen(T.gut, true); gut(); };
-      U.aufsBild(SPUREN.map(([n]) => `<button class="abc" data-wert="${n}" aria-label="Spur ${n}">${n}</button>`).join(''), () => p().forEach((q, i) => U.stelle(auflage.children[i], q))); for (const k of auflage.children) k.onclick = () => antwort(k.dataset.wert);
-      U.beiTipp((x, y) => { let wer = null, d0 = 40; for (const [n, z] of SPUREN) for (let i = 0; i <= 8; i++) { const q = s.aufSchirm(L + i * 0.32, 0.05, z), d = Math.hypot(q.x - x, q.y - y); if (d < d0) { d0 = d; wer = n; } } if (wer) antwort(wer); });
+      U.aufsBild(SPUREN.map(([n, , weit]) => `<button class="abc" data-wert="${n}" aria-label="Spur ${n}, ${weit} neben der Baustelle">${n}</button>`).join(''), () => p().forEach((q, i) => U.stelle(auflage.children[i], q))); for (const k of auflage.children) k.onclick = () => antwort(k.dataset.wert);
+      U.beiTipp((x, y) => { const n = U.strich(x, y, SPUREN.map(([n, z]) => [n, L, L + 2.6, z])); if (n) antwort(n); });
     });
     const b = p()[1]; s.leer(); U.aufsBild(''); U.haken(b.x, b.y); const gruen = s.band(VORN, 12.5, KANTE - 1, KANTE, '#35b565', 0); lauf(1.6, t => { gruen.material.opacity = 0.85 * weich(t * 2 - 1); }); await vorbeifahren(NEBEN, { ...spurbild(), x: spurbild().x - NEBEN + 1.2 });
     const mass = () => { const [i, a] = [KANTE - 1, KANTE].map(z => s.aufSchirm(NEBEN + (U.hochkant() && innerHeight < 740 ? -0.6 : 2.5), 0.08, z)), y = i.y; for (const w of auflage.querySelectorAll('path')) w.setAttribute('d', `M${i.x + 3} ${y}H${a.x - 3}M${i.x + 12} ${y - 8}L${i.x + 3} ${y}l9 8M${a.x - 12} ${y - 8}L${a.x - 3} ${y}l-9 8`); const m = auflage.querySelector('.mass'); m.style.left = i.x - 12 - m.offsetWidth + 'px'; m.style.top = y + 'px'; };
@@ -160,14 +164,15 @@
   async function zeichen() {
     const T = TEXT.zeichen; U.beginn('zeichen', { x: NEBEN, z: VORBEI, fuss: 0 });
     const wahl = new Promise(gut => U.bilder([['Linker Arm', 'links', BILDER.hand[0]], ['Rechter Arm', 'gut', BILDER.hand[1]], ['Kein Handzeichen', 'kein', BILDER.hand[2]]], (wie, k) => { if (wie !== 'gut') { U.blass(k); sagen(T[wie]); return; } U.richtig(k); sagen(T.gut, true); gut(); }));
-    await flug(ab(K.folge, NEBEN), 0.7); await fahre(1.8, DANACH, VORBEI, { an: 0.3, aus: 0.4, k: K.folge }); await wahl; await bewege(0.45, { rechts: 1 }); await lauf(0.5); await wiederRechts(K.folge); await U.geschafft('zeichen');
+    // gefragt wird erst, wenn der Fuchs wirklich vorbei ist
+    sagen(T.faehrt); antworten.classList.add('spaeter'); await flug(ab(K.folge, NEBEN), 0.7); await fahre(1.8, DANACH, VORBEI, { an: 0.3, aus: 0.4, k: K.folge }); sagen(T.frage); antworten.classList.remove('spaeter'); await wahl; await bewege(0.45, { rechts: 1 }); await lauf(0.5); await wiederRechts(K.folge); await U.geschafft('zeichen');
   }
 
   // ---------- Zum Schluss: Die SuS entscheiden jeden Schritt selbst. verkehr: Auto von hinten, Gegenverkehr, Auto von hinten nach dem Warten
   const FAELLE = [[0, 1, 1], [1, 1, 0], [1, 0, 0], [0, 1, 0]]; let fall = -1;
   function verkehrZiehen() { const v = window.radlFilm && radlHindernisse.vorgabe; if (v && v.fall) return v.fall.slice(); let n; do n = Math.floor(Math.random() * FAELLE.length); while (n === fall); fall = n; return FAELLE[n].slice(); }
   async function selbst() {
-    const T = TEXT.selbst, [h1, g, h2] = U.ziehen('fall', verkehrZiehen), z = { ort: 'rechts', hinten: !!h1, nah: false, frisch: false, gegen: !!g, gewartet: false, arm: false }; document.body.classList.add('selbst'); U.beginn('selbst', { x: START - 4, z: F, fuss: 0 }); s.hindernis('lieferwagen');
+    const T = TEXT.selbst, [h1, g, h2] = U.ziehen('fall', verkehrZiehen), z = { ort: 'rechts', hinten: !!h1, nah: false, frisch: false, gegen: !!g, gewartet: false, arm: false }; document.body.classList.add('selbst'); U.beginn('selbst', { x: START - 4, z: F, fuss: 0 }); s.hindernis('lieferwagen'); beschreiben('einen Lieferwagen', 'der');
     let fertig, frei = false; const ende = new Promise(gut => { fertig = gut; }), sperren = zu => { frei = !zu; for (const k of antworten.children) k.disabled = zu; }, zu = async () => { if (s.fenster) { s.leer(); await U.fensterZu(); } if (s.haltung.blick) await bewege(0.3, { blick: 0 }); };
     const TUN = {
       async schauen() { // schauen darf er immer, solange er noch nicht vorbei ist
@@ -175,11 +180,11 @@
       },
       async links() {
         if (z.ort === 'vorbei') return HILFE.einordnen; if (z.nah) return HILFE.auto; if (z.ort === 'mitte' && z.gegen) return HILFE.gegen; if (!z.frisch) return z.gewartet ? HILFE.inzwischen : HILFE.hinten; await zu();
-        if (z.ort === 'rechts') { await einordnen(z.gegen); z.ort = 'mitte'; sagen(T.links); } else { await bewege(0.4, { links: 1 }); z.arm = true; sagen(T.arm); }
+        if (z.ort === 'rechts') { await einordnen(z.gegen); z.ort = 'mitte'; sagen(T.links); U.ansagen(z.gegen ? 'Von vorn kommt ein blaues Auto.' : 'Von vorn kommt kein Auto.'); } else if (z.arm) return HILFE.arm; else { await bewege(0.4, { links: 1 }); z.arm = true; sagen(T.arm); }
       },
       async warten() {
         if (z.nah) { s.leer(); await U.fensterZu(); await hintenVorbei(z.ort === 'rechts' ? 0.5 : 0); z.nah = z.hinten = z.frisch = false; z.gewartet = z.ort === 'mitte'; sagen(T.gewartet); return; }
-        if (z.ort === 'mitte' && z.gegen) { await zu(); await vornVorbei(); z.gegen = z.frisch = false; z.gewartet = true; z.hinten = !!h2; sagen(T.gewartet); return; }
+        if (z.ort === 'mitte' && z.gegen) { await zu(); await vornVorbei(); U.ansagen(''); z.gegen = z.frisch = false; z.gewartet = true; z.hinten = !!h2; sagen(T.gewartet); return; }
         return z.ort === 'rechts' && !z.frisch ? HILFE.hinten : z.ort === 'mitte' && !z.frisch ? HILFE.inzwischen : z.ort === 'vorbei' ? HILFE.einordnen : HILFE.niemand;
       },
       async vorbei() {
@@ -196,7 +201,7 @@
 
   // ---------- Ende: noch einmal die ganze Vorbeifahrt ohne Stopp
   async function fahrt() {
-    const k = { ...K.folge, x: 2.6, el: 21, halb: 3.3, breit: 1 }; s.stelle({ x: START, z: F, fuss: 0 }); await flug(ab(k, START), 0.8); await fahre(0.8, START + 1.6, F, { an: 0.5, k, tun: t => ({ blick: BLICK * weich(t) }) }); await fahre(0.8, START + 3.4, F, { k, tun: t => ({ blick: BLICK * (1 - weich(t * 2 - 1)) }) });
+    const k = { ...K.folge, x: 2.6, el: 21, halb: 3.3, breit: 1 }; s.stelle({ x: START, z: F, fuss: 0 }); U.sicht = { ...U.sicht, k: ab(K.folge, START) }; await flug(ab(k, START), 0.8); await fahre(0.8, START + 1.6, F, { an: 0.5, k, tun: t => ({ blick: BLICK * weich(t) }) }); await fahre(0.8, START + 3.4, F, { k, tun: t => ({ blick: BLICK * (1 - weich(t * 2 - 1)) }) });
     await fahre(0.4, START + 4.4, F, { k, tun: t => ({ links: weich(t) }) }); await fahre(0.8, START + 6.4, F, { k }); await fahre(0.4, START + 7.4, F, { k, tun: t => ({ links: 1 - weich(t) }) }); await fahre(1.9, 6.4, VORBEI, { k }); await fahre(2.6, DANACH, VORBEI, { k });
     await fahre(0.4, DANACH + 1.2, VORBEI, { k, tun: t => ({ rechts: weich(t) }) }); await fahre(0.8, DANACH + 3.6, VORBEI, { k }); await fahre(0.4, DANACH + 4.8, VORBEI, { k, tun: t => ({ rechts: 1 - weich(t) }) }); await fahre(2, DANACH + 10.8, F, { k }); await fahre(2.6, DANACH + 16, F, { aus: 0.8, k });
   }
@@ -207,7 +212,7 @@
     if (MAULWURF) lauf(0.7, t => { s.maulwurf(1, 20 + 160 * weich(t)); }).then(() => lauf(0.4, t => { s.maulwurf(1 - weich(t), 180); })); // der Maulwurf sieht den Fuchs und verschwindet im Loch
     lauf(3.4, t => { const x = START - 2 * (1 - klemm(strecke(t, 0.2, 0.4))); s.stelle({ x, weg: x - START + 2 }); }); await flug({ ...ab(nah(), START), az: 270 }, 3.4, UEBER); U.sicht = { ...U.sicht, k: ab(nah(), START) };
   }
-  const mitRaeumen = tun => async n => { document.body.classList.remove('selbst'); s.hindernis('baustelle'); await tun(n); };
+  const mitRaeumen = tun => async n => { document.body.classList.remove('selbst'); s.hindernis('baustelle'); beschreiben('eine Baustelle', 'die'); await tun(n); };
 
   // ---------- Bilder für die Auswahl, einmal gemalt
   const pose = (o, k) => s.karte(() => s.stelle({ ...RadlStationsSzene.RUHE, z: 0, fuss: 0, ...o }), k), LEER_X = 40, nahe = { ...ab(K.hand, LEER_X), az: -112, el: 22, halb: 1.12, z: -0.05, y: 1.4 };
