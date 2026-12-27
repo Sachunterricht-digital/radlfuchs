@@ -11,8 +11,8 @@
   const KREIS = { aussen: 13, insel: 6.5, bahn: 9.75 };                    // Radien
   const TX = {};                                                           // Schilder als Texturen, für alle Orte
 
-  function laden() { // legt jedes Schild einmal auf eine Leinwand
-    return Promise.all(Object.entries(global.RadlSchilderBilder).map(async ([n, svg]) => {
+  function laden(nur) { // legt jedes Schild einmal auf eine Leinwand. nur: Liste der Nummern, die gebraucht werden, das spart Grafikspeicher
+    return Promise.all(Object.entries(global.RadlSchilderBilder).filter(([n]) => !nur || nur.includes(n)).map(async ([n, svg]) => {
       if (TX[n]) return; const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await i.decode();
       const v = svg.match(/viewBox="([\d.\- ]+)"/)[1].split(/\s+/).map(Number), c = document.createElement('canvas'), k = 512 / Math.max(v[2], v[3]); c.width = Math.round(v[2] * k); c.height = Math.round(v[3] * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
       const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; TX[n] = { t, hoch: c.height / c.width };
