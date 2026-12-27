@@ -10,6 +10,7 @@
    U.nummer(knopf)             grüner Kreis mit der nächsten Zahl: das wievielte Bild war das? Für Aufgaben, in denen die SuS Bilder der Reihe nach antippen. Ein Bild kann mehrere Zahlen bekommen
    U.aufsBild(html, stellen)   Knöpfe und Zeichen auf dem Bild, stellen() rückt sie an ihren Platz, auch nach dem Drehen des iPads
    U.beiTipp(fn)               fn(x, y) bei jedem Tipp auf das Bild
+   U.vonHinten(auto)           sagt dem Bildschirmleser (VoiceOver), was im Fenster zu sehen ist, sonst können blinde SuS die Frage nicht beantworten. Auf dem Bild steht davon nichts
    U.fensterAuf(text), fensterZu()   Fenster nach hinten, ohne text: „Das sieht der Fuchs hinter sich.“
    U.ordnen(name, karten)      Schlussaufgabe, U.ende(name, fahrt) letzter Schritt mit „Noch einmal“ und „Zum Stadtplan“. Hat die Station ein Arbeitsblatt, steht im letzten Teil darüber „Weiter mit dem Arbeitsblatt“
    U.geschafft(name)           Schritt gelöst, wartet auf den Pfeil weiter. U.geschafft(name, true) geht von selbst weiter, für Schritte zum Zuschauen
@@ -29,11 +30,11 @@
   global.RadlGefuehrt = function ({ szene: s, kamera: anfang, texte: TEXT }) {
     const $ = id => document.getElementById(id), koerper = document.body, buehne = $('buehne'), auflage = $('auflage'), leiste = $('leiste'), frage = $('frage'), antworten = $('antworten'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
     const { blaettern, weiter, haken } = RadlUebung, NOCHMAL = 'Schau noch einmal genau hin.', laeufe = new Set();
-    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, teilzahl = 1, lauft = 0, begonnen = false, runde = 0; const ganzFertig = new Set();
+    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, teilzahl = 1, lauft = 0, begonnen = false, runde = 0, uhr = 0, getippt = -1, gedreht = 0; const ganzFertig = new Set();
 
     // ---------- Bewegungen
-    const lauf = (dauer, tun = () => {}) => new Promise(fertig => { laeufe.add({ t: 0, dauer: ruhig.matches ? 0.01 : dauer, tun, fertig }); });
-    function schritt(dt) { if (!laeufe.size && !koerper.classList.contains('steigt')) eilig = false; for (const l of [...laeufe]) { if (!laeufe.has(l)) continue; l.t += dt / (eilig ? 0.01 : l.dauer); l.tun(klemm(l.t)); neu = true; if (l.t >= 1) { laeufe.delete(l); l.fertig(); } } }
+    const pause = () => {}, lauf = (dauer, tun = pause) => new Promise(fertig => { laeufe.add({ t: 0, dauer: !ruhig.matches ? dauer : tun === pause ? Math.min(dauer, 2.5) : 0.01, tun, fertig }); }); // „Bewegung reduzieren“: keine Fahrten, aber Zeit zum Lesen
+    function schritt(dt) { uhr += dt; if (!laeufe.size && !koerper.classList.contains('steigt')) eilig = false; for (const l of [...laeufe]) { if (!laeufe.has(l)) continue; l.t += dt / (eilig ? 0.01 : l.dauer); l.tun(klemm(l.t)); neu = true; if (l.t >= 1) { laeufe.delete(l); l.fertig(); } } }
     function zeichnen() { s.sehen(sicht.k, sicht.unten, sicht.links); s.malen(); neu = false; }
     function bild(zeit) {
       const echt = (zeit - letzte) / 1000 || 0; letzte = zeit;
@@ -42,8 +43,8 @@
     }
     const kamera = (a, b, t) => Object.fromEntries(Object.keys(b).map(n => [n, misch(a[n], b[n], t)]));
     function flug(k, sek = 1, ueber = null) { // Kamera fliegt zu k und macht dabei Platz für Liste und Leiste
-      const a = sicht, r = RadlStation.rand(), z = { k, ...r }; if (a.links === z.links && a.unten === z.unten && Object.keys(k).every(n => a.k[n] === k[n])) return Promise.resolve();
-      return lauf(sek, t => { const w = weich(t); sicht = t < 1 ? { k: ueber ? kamera(kamera(a.k, { ...k, ...ueber }, w), kamera({ ...k, ...ueber }, k, w), w) : kamera(a.k, k, w), links: misch(a.links, z.links, w), unten: misch(a.unten, z.unten, w) } : { k, ...RadlStation.rand() }; });
+      let a = sicht, stand = gedreht; const r = RadlStation.rand(), z = { k, ...r }; if (a.links === z.links && a.unten === z.unten && Object.keys(k).every(n => a.k[n] === k[n])) return Promise.resolve();
+      return lauf(sek, t => { const w = weich(t); if (stand !== gedreht) { stand = gedreht; Object.assign(z, RadlStation.rand()); a = { ...a, links: z.links, unten: z.unten }; } sicht = t < 1 ? { k: ueber ? kamera(kamera(a.k, { ...k, ...ueber }, w), kamera({ ...k, ...ueber }, k, w), w) : kamera(a.k, k, w), links: misch(a.links, z.links, w), unten: misch(a.unten, z.unten, w) } : { k, ...RadlStation.rand() }; });
     }
     const bewege = (sek, ziel) => { const a = Object.assign({}, s.haltung); return lauf(sek, t => { const w = weich(t), h = {}; for (const n in ziel) h[n] = misch(a[n], ziel[n], w); s.stelle(h); }); };
 
@@ -58,15 +59,18 @@
       let hoch = 0; const alle = Object.values(texte).filter(Array.isArray); for (const h of texte.hilfen || []) alle.push([NOCHMAL, h]);
       for (const [t, u] of alle) { m.children[1].textContent = t; m.children[2].textContent = u; hoch = Math.max(hoch, m.offsetHeight); } m.remove(); frage.style.minHeight = hoch + 'px'; koerper.style.setProperty('--unten', leiste.offsetHeight + 'px');
     }
-    const knopf = (klasse, wert, tun) => { const k = document.createElement('button'); k.className = klasse; k.dataset.wert = wert; k.onclick = () => tun(wert, k); return k; };
-    function knoepfe(liste, tun = () => {}) { antworten.className = 'antworten'; antworten.replaceChildren(...liste.map(([name, wert]) => { const k = knopf('knopf hell', wert, tun); k.textContent = name; return k; })); }
-    function bilder(liste, tun) { antworten.className = 'antworten wahl'; antworten.replaceChildren(...liste.map(([name, wert, bild]) => { const k = knopf('', wert, tun), n = document.createElement('span'); n.textContent = name; k.append(bild, n); return k; })); messen(); }
-    function blass(k) { if (!k) angefangen(); for (const a of k ? [k] : antworten.children) a.classList.add('blass'); }
-    function richtig(k) { for (const a of antworten.children) a.classList.add(a === k ? 'richtig' : 'blass'); RadlTon.richtig(); }
+    const knopf = (klasse, wert, tun) => { const k = document.createElement('button'); k.className = klasse; k.dataset.wert = wert; k.onclick = () => { if (!antworten.dataset.zu) tun(wert, k); }; return k; };
+    const offen = zu => { if (zu) antworten.dataset.zu = 1; else delete antworten.dataset.zu; for (const k of antworten.children) if (zu) k.setAttribute('aria-disabled', true); }; // nach der Antwort sind alle Knöpfe zu, auch für die Tastatur
+    function knoepfe(liste, tun = () => {}) { offen(); antworten.className = 'antworten'; antworten.replaceChildren(...liste.map(([name, wert]) => { const k = knopf('knopf hell', wert, tun); k.textContent = name; return k; })); }
+    function bilder(liste, tun) { offen(); antworten.className = 'antworten wahl'; antworten.replaceChildren(...liste.map(([name, wert, bild]) => { const k = knopf('', wert, tun), n = document.createElement('span'); n.textContent = name; k.append(bild, n); return k; })); messen(); }
+    function blass(k) { if (!k) { angefangen(); offen(true); } for (const a of k ? [k] : antworten.children) a.classList.add('blass'); }
+    function richtig(k) { angefangen(); offen(true); for (const a of antworten.children) a.classList.add(a === k ? 'richtig' : 'blass'); RadlTon.richtig(); }
 
     function nummer(k) { angefangen(); const n = antworten.querySelectorAll('.nummern b').length + 1; let r = k.querySelector('.nummern'); if (!r) { r = document.createElement('div'); r.className = 'nummern'; k.append(r); } const b = document.createElement('b'); b.textContent = n; r.append(b); }
 
     // ---------- Zeichen auf dem Bild
+    const ansage = document.createElement('p'); ansage.className = 'nurvorlesen'; ansage.setAttribute('aria-live', 'polite'); koerper.append(ansage);
+    const vonHinten = auto => { ansage.textContent = auto ? 'Von hinten kommt ein Auto. Es ist noch 15 Meter entfernt.' : 'Von hinten kommt kein Auto.'; };
     const aufsBild = (html, stellen) => { auflage.innerHTML = html; anlegen = stellen; if (stellen) { zeichnen(); stellen(); } };
     const stelle = (e, p) => { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; };
     async function fensterAuf(text = 'Das sieht der Fuchs hinter sich.') {
@@ -77,7 +81,7 @@
 
     // ---------- Ablauf
     function raeumen() { // alles anhalten und wegräumen, auch mitten in einer Bewegung
-      laeufe.clear(); eilig = begonnen = false; s.wegraeumen(); RadlStation.zettelZu(); auflage.replaceChildren(); antworten.replaceChildren(); antworten.className = 'antworten'; anlegen = tipp = null; RadlOrdnen.weg(); neu = true;
+      laeufe.clear(); eilig = begonnen = false; s.wegraeumen(); RadlStation.zettelZu(); auflage.replaceChildren(); for (const h of document.querySelectorAll('.haken')) h.remove(); ansage.textContent = ''; antworten.replaceChildren(); offen(); antworten.className = 'antworten'; anlegen = tipp = null; RadlOrdnen.weg(); neu = true;
     }
     const beginn = (name, haltung, mehr) => { raeumen(); s.stelle({ ...RadlStationsSzene.RUHE, ...haltung }); stopp(name, mehr); };
     const geschafft = async (name, gleich) => { geloest.add(name); if (gleich) await lauf(0.5); else await weiter(); };
@@ -94,24 +98,26 @@
     const gezogen = {}, ziehen = (name, tun) => { const g = gezogen[name]; return g && g.runde === runde ? g.wert : (gezogen[name] = { runde, wert: tun() }).wert; };
     let auswahl = () => {};
     function groesse() {
-      s.groesse(innerWidth, innerHeight, dichte); if (RadlStation.uebt) messen(); if (!laeufe.size) sicht = { ...sicht, ...RadlStation.rand() }; zeichnen(); if (anlegen) { anlegen(); neu = true; }
+      s.groesse(innerWidth, innerHeight, dichte); gedreht++; if (RadlStation.uebt) messen(); sicht = { ...sicht, ...RadlStation.rand() }; zeichnen(); if (anlegen) { anlegen(); neu = true; }
     }
     function starten({ standbild, vorspann, schritte, teile = [{ knopf: 'zuruebung', vorspann, schritte }] }) {
       teilzahl = teile.length;
-      buehne.addEventListener('pointerdown', e => { if (koerper.classList.contains('steigt')) eilig = true; else if (tipp && !e.button) tipp(e.clientX, e.clientY); }); addEventListener('resize', groesse); if (document.fonts && document.fonts.ready) document.fonts.ready.then(groesse);
+      buehne.addEventListener('pointerdown', e => { if (koerper.classList.contains('steigt')) eilig = true; else if (tipp && !e.button) tipp(e.clientX, e.clientY); }); addEventListener('resize', groesse);
+      const wieder = () => { s.schatten(); neu = true; }; s.r.domElement.addEventListener('webglcontextrestored', () => setTimeout(wieder)); addEventListener('pageshow', wieder); document.addEventListener('visibilitychange', wieder); // Das iPad kann das Bild im Hintergrund verwerfen
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(groesse);
       sicht = { k: anfang, ...RadlStation.rand() };
       auswahl = () => { lauft++; raeumen(); koerper.classList.remove('steigt'); eilig = false; texte = null; RadlStation.zurueck(); standbild(); sicht = { k: anfang, ...RadlStation.rand() }; zeichnen(); };
       teile.forEach(({ knopf: id, vorspann, schritte }, nr) => RadlStation.uebung(async () => {
         const namen = Object.keys(schritte), ich = ++lauft; teil = nr; noetig = namen.length - 1; geloest = new Set();
         RadlTon.melodie(true); laeufe.clear(); stopp(namen[0]); if (vorspann) await steigen(vorspann); if (ich !== lauft) return;
-        while (ich === lauft) { runde++; await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen, { laeuft: () => laeufe.size > 0, eilen() { eilig = true; }, begonnen: () => begonnen }); }
+        while (ich === lauft) { runde++; await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen, { laeuft: () => laeufe.size > 0, eilen() { eilig = true; }, getippt() { const doppelt = uhr - getippt < 0.5; getippt = uhr; return doppelt; }, begonnen: () => begonnen }); }
       }, id));
       standbild(); zeichnen(); if (!global.radlFilm) requestAnimationFrame(bild);
     }
 
     s.groesse(innerWidth, innerHeight, dichte);
     const U = { s, klemm, weich, misch, strecke, lauf, bewege, flug, sagen, hinweis, knoepfe, bilder, blass, richtig, nummer, haken: (x, y) => haken(x, y, auflage), aufsBild, stelle, fensterAuf, fensterZu, weiter, beginn, geschafft, ordnen, ende, starten, steigen, auswahl: () => auswahl(), fertig: i => ganzFertig.has(i), auflage, antworten,
-      beiTipp(fn) { tipp = fn; }, messen, ziehen, hochkant: () => innerWidth < innerHeight * 1.05, get sicht() { return sicht; }, set sicht(v) { sicht = v; }, schritt, zeichnen, get anzahl() { return laeufe.size; } };
+      beiTipp(fn) { tipp = fn; }, vonHinten, get ruhig() { return ruhig.matches; }, messen, ziehen, hochkant: () => innerWidth < innerHeight * 1.05, get sicht() { return sicht; }, set sicht(v) { sicht = v; }, schritt, zeichnen, get anzahl() { return laeufe.size; } };
     return U;
   };
 })(window);

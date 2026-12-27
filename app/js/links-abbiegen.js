@@ -60,7 +60,7 @@
       gelb: [NOCHMAL, 'Das gelbe Auto kommt von links. Seine Ampel zeigt Rot.'] },
     selbst: { stopp: 'Jetzt du', frage: ['Führe den Fuchs nach links über die Kreuzung.', 'Was macht er zuerst? Tippe auf ein Bild.'],
       schaut: ['Der Fuchs schaut nach hinten.', 'Was macht er als Nächstes?'], wartet: ['Ein weißes Auto wartet hinter dem Fuchs.', 'Niemand überholt ihn. Was macht der Fuchs als Nächstes?'], arm: ['Der Fuchs gibt ein Handzeichen nach links.', 'Was macht er als Nächstes?'], mitte: ['Der Fuchs steht links in seiner Spur.', 'Was macht er als Nächstes?'],
-      gewartet: ['Das Auto ist vorbei.', 'Was macht der Fuchs als Nächstes?'], autos: ['Die Autos sind vorbei.', 'Was macht der Fuchs als Nächstes?'], mensch: ['Ein Fußgänger möchte über die Straße gehen.', 'Was macht der Fuchs jetzt?'],
+      gewartet: ['Das Auto ist vorbei.', 'Was macht der Fuchs als Nächstes?'], nocheins: ['Noch ein Auto kommt.', 'Der Fuchs wartet weiter.'], autos: ['Die Autos sind vorbei.', 'Was macht der Fuchs als Nächstes?'], mensch: ['Ein Fußgänger möchte über die Straße gehen.', 'Was macht der Fuchs jetzt?'],
       gut: [GENAU, 'Der Fuchs ist sicher nach links abgebogen.'] },
     ende2: { frage: ['Geschafft', 'Bei Grün lässt du beim Linksabbiegen den Gegenverkehr und die Fußgänger zuerst durch. Beim nächsten Mal kommen andere Autos.'] },
     // Teil 3
@@ -149,7 +149,7 @@
   const dahinter = (brems = true) => s.wartet(s.haltung.x - 8.5, 1.4, 0, brems); // ein weißes Auto bleibt hinter dem eingeordneten Fuchs und wartet
   async function hintenFrei(T, frage, noch, rollt) { // rollt: Meter, die der Fuchs beim Schauen und beim Warten weiterfährt
     for (; ; noch--) {
-      const auto = noch > 0, x0 = s.haltung.x; if (rollt) await lauf(1.1, t => { const x = x0 + rollt * strecke(t, 0.2, 0.4); s.stelle({ x, weg: x }); }); await hintenAuf(frage); await hintenKommt(1.8, auto);
+      const auto = noch > 0, x0 = s.haltung.x; if (rollt) await lauf(1.1, t => { const x = x0 + rollt * strecke(t, 0.2, 0.4); s.stelle({ x, weg: x }); }); await hintenAuf(frage); await hintenKommt(1.8, auto); U.vonHinten(auto);
       await new Promise(gut => { U.knoepfe(FAHREN, (wert, k) => { const passt = (wert === 'nein') === auto; if (!passt && !auto) { U.blass(k); sagen(T.leer); return; } if (passt) U.richtig(k); else U.blass(); sagen(passt ? auto ? T.warten : T.frei : T.auto, passt); gut(); }); });
       if (!auto) break;
       await lauf(0.7); await hintenWeg(); flug(ab(K.folge, s.haltung.x + rollt), 0.8); await hintenVorbei(rollt); await U.weiter(); sagen(T.schauen); spaeter(FAHREN); await bewege(0.5, { blick: BLICK });
@@ -258,7 +258,7 @@
     const zweiter = () => z.ort === 'mitte', noch = () => zweiter() ? HILFE.inzwischen : HILFE.hinten, weit = () => zweiter() ? kreuzK() : ab(K.folge, s.haltung.x);
     const TUN = {
       async schauen() { // schauen darf er immer
-        if (z.ort === 'bogen') return HILFE.mensch; if (s.fenster) return z.nah ? HILFE.auto : ''; if (zweiter() && z.gegen) return HILFE.gegen; if (z.arm) await bewege(0.3, { links: 0 }); z.arm = false; await bewege(0.45, { blick: BLICK }); await hintenAuf(zweiter() ? FRAGE2 : FRAGE1); if (zweiter()) await lauf(0.6); else await hintenKommt(1.6, z.hinten); z.nah = z.hinten; z.frisch = !z.hinten; sagen(zweiter() ? T.wartet : T.schaut);
+        if (z.ort === 'bogen') return HILFE.mensch; if (s.fenster) return z.nah ? HILFE.auto : ''; if (zweiter() && z.gegen) return HILFE.gegen; if (z.arm) await bewege(0.3, { links: 0 }); z.arm = false; await bewege(0.45, { blick: BLICK }); await hintenAuf(zweiter() ? FRAGE2 : FRAGE1); if (zweiter()) await lauf(0.6); else { await hintenKommt(1.6, z.hinten); U.vonHinten(z.hinten); } z.nah = z.hinten; z.frisch = !z.hinten; sagen(zweiter() ? T.wartet : T.schaut);
       },
       async links() {
         if (z.ort === 'bogen') return HILFE.mensch; if (z.nah) return HILFE.auto; if (!z.frisch && !zweiter()) return HILFE.hinten; if (z.arm) return HILFE.arm; const war = !!s.fenster; await zu(); if (war) await flug(weit(), 0.6); await bewege(0.4, { links: 1 }); z.arm = true; sagen(T.arm);
@@ -269,7 +269,7 @@
       },
       async warten() {
         if (z.nah) { await hintenWeg(); await flug(weit(), 0.6); await hintenVorbei(0.6); z.nah = z.hinten = z.frisch = false; sagen(T.gewartet); return; }
-        if (zweiter() && z.gegen) { if (z.arm) { await bewege(0.3, { links: 0 }); z.arm = false; } await vornVorbei(); if (z.gegen > 1) { await vornKommt(1.2, 22); await vornVorbei(22); sagen(T.autos); } else sagen(T.gewartet); z.gegen = 0; z.frisch = false; return; }
+        if (zweiter() && z.gegen) { if (z.arm) { await bewege(0.3, { links: 0 }); z.arm = false; } await vornVorbei(); if (z.gegen > 1) { sagen(T.nocheins); await vornKommt(1.2, 22); await vornVorbei(22); sagen(T.autos); } else sagen(T.gewartet); z.gegen = 0; z.frisch = false; return; }
         if (z.ort === 'bogen') { await menschGeht(bogenW); z.ort = 'fertig'; sagen(T.gut, true); RadlTon.richtig(); fertig(); return; }
         return z.frisch ? HILFE.niemand : noch();
       },
@@ -294,7 +294,7 @@
   }
 
   // ---------- Teil 3: der Weg zu Fuß. Alle Wege gelten für das Rad, der Fuchs geht links daneben
-  const ANKUNFT = -13, P1 = Weg([[ANKUNFT, STEHT], [-11.2, 5.15], [-5.35, 5.15], [-5.35, 7.5], [-4.4, 7.5]], 1.3), P2 = Weg([[-4.4, 7.5], [5.1, 7.5], [5.1, 5.2], [7.5, 5.2], [7.5, 4.4]], 1.1), P3 = Weg([[7.5, 4.4], [7.5, -5.1], [4.75, -5.1], [4.75, -11]], 1.3), P4 = Weg([[4.75, -11], [4.75, -12.6], [STEHT, -14.6], [STEHT, -16]], 1.4), GEHT = 1.7;
+  const ANKUNFT = -14.4, P1 = Weg([[ANKUNFT, STEHT], [-13.1, STEHT], [-11.2, 5.15], [-5.35, 5.15], [-5.35, 7.5], [-4.4, 7.5]], 1.3), P2 = Weg([[-4.4, 7.5], [5.1, 7.5], [5.1, 5.2], [7.5, 5.2], [7.5, 4.4]], 1.1), P3 = Weg([[7.5, 4.4], [7.5, -5.1], [4.75, -5.1], [4.75, -11]], 1.3), P4 = Weg([[4.75, -11], [4.75, -12.6], [STEHT, -14.6], [STEHT, -16]], 1.4), GEHT = 1.7;
   const zuFuss = (w, k, mehr) => aufWeg(w, 0, w.lang, w.lang / GEHT, { an: 0.12, aus: 0.12, geht: true, k, ...mehr }), steht = (w, m = 0) => ({ ...w.bei(m), fuss: 0, ab: 1, gang: 0, weit: m, y: 0.1, weg: 0 });
   const seitlich = (p, k) => ({ x: p.x + 0.6, y: 0.4, z: p.z - 0.6, az: -78, el: 30, halb: 4.4, fov: 34, breit: 0.95, ...k });
   async function phasen(bis, sek = {}) { while (s.ph !== bis) { await lauf(sek[s.ph] ?? AMPEL[s.ph].sek); s.phase((s.ph + 1) % AMPEL.length); } } // schaltet nur in der echten Reihenfolge weiter
@@ -315,14 +315,15 @@
     sagen(T.gruen); lauf(5.2, t => { const q = 46 * t * t; s.quer(SPUR, 12.95 - q, 90); }).then(() => s.quer()); await bewege(0.4, { blick: -58 }); await lauf(0.35); await bewege(0.6, { blick: 58 }); await lauf(0.35); await bewege(0.35, { blick: 0 }); const raeumt = lauf(6).then(() => s.phase(6));
     await zuFuss(P3, (p, t) => ({ ...wartK2, x: misch(6.3, 3.4, weich(t * 1.3 - 0.3)), z: p.z - 3.6, az: misch(18, 0, weich(t * 1.6)), el: 27 })); await raeumt; await U.geschafft('zweite', true);
   }
-  const aufK = { x: hoch() ? 1.1 : 0.6, y: 0, z: -14.6, az: 6, el: 37, halb: 5, fov: 34, breit: hoch() ? 1.16 : 1 }, SEITEN = [['links', -STEHT + 0.1, 'linker Fahrbahnrand'], ['gut', STEHT - 0.1, 'rechter Fahrbahnrand']], AUFZ = -15.4;
+  const aufK = () => ({ x: hoch() ? 1.1 : 0.6, y: 0, z: -14.6, az: 6, el: 37, halb: 5, fov: 34, breit: hoch() ? 1.16 : 1 }), SEITEN = [['links', -STEHT + 0.1, 'linker Fahrbahnrand'], ['gut', STEHT - 0.1, 'rechter Fahrbahnrand']], AUFZ = -15.4;
   async function aufsteigen() {
-    const T = TEXT.auf; an('kreuzung', 6); U.beginn('auf', steht(P4)); s.stelle(steht(P4)); s.vorn(13.1, -SPUR, 180, true); await flug(aufK, 0.9); for (const [, x] of SEITEN) s.platte(x, AUFZ, 0.95, 2.8); const orte = () => SEITEN.map(([, x]) => s.aufSchirm(x, 0.05, AUFZ));
+    const T = TEXT.auf; an('kreuzung', 6); U.beginn('auf', steht(P4)); s.stelle(steht(P4)); s.vorn(13.1, -SPUR, 180, true); await flug(aufK(), 0.9); for (const [, x] of SEITEN) s.platte(x, AUFZ, 0.95, 2.8); const orte = () => SEITEN.map(([, x]) => s.aufSchirm(x, 0.05, AUFZ));
     await new Promise(gut => {
       const antwort = wie => { if (wie !== 'gut') { sagen(T[wie]); return; } U.beiTipp(null); sagen(T.gut, true); gut(); };
-      U.beiTipp((x, y) => { const f = orte().findIndex(p => Math.hypot(p.x - x, p.y - y) < 80); if (f >= 0) antwort(SEITEN[f][0]); }); U.aufsBild(SEITEN.map(([, , n]) => `<button class="feld" aria-label="${n}"></button>`).join(''), () => orte().forEach((p, i) => U.stelle(auflage.children[i], p))); [...auflage.children].forEach((k, i) => { k.onclick = () => antwort(SEITEN[i][0]); });
+      U.beiTipp((px, py) => { const p = s.wohin(px, py); if (!p) return; const x = s.haltung.x + p.weit * Math.cos(p.grad * Math.PI / 180), z = s.haltung.z + p.weit * Math.sin(p.grad * Math.PI / 180), f = SEITEN.find(([, m]) => Math.abs(x - m) < 0.75 && Math.abs(z - AUFZ) < 1.7); if (f) antwort(f[0]); }); // nur das Feld selbst, daneben beginnt die Spur der Autos
+      U.aufsBild(SEITEN.map(([, , n]) => `<button class="feld" aria-label="${n}"></button>`).join(''), () => orte().forEach((p, i) => { const k = auflage.children[i], x = SEITEN[i][1], b = s.aufSchirm(x + 0.5, 0.05, AUFZ).x - s.aufSchirm(x - 0.5, 0.05, AUFZ).x; k.style.width = b + 'px'; k.style.marginLeft = -b / 2 + 'px'; U.stelle(k, p); })); [...auflage.children].forEach((k, i) => { k.onclick = () => antwort(SEITEN[i][0]); });
     });
-    const p = orte()[1]; s.leer(); s.platte(SEITEN[1][1], AUFZ, 0.95, 2.8, 'richtig'); U.aufsBild(''); U.haken(p.x, p.y); await lauf(1); U.aufsBild(''); await zuFuss(P4, q => ({ ...aufK, x: 1.4, z: q.z - 1.2, halb: 4 })); s.leer(); await lauf(0.3); await lauf(1.6, t => { s.stelle({ ab: 1 - t, fuss: 1, y: 0 }); }); s.stelle({ ab: 0 }); await U.geschafft('auf', true);
+    const p = orte()[1]; s.leer(); s.platte(SEITEN[1][1], AUFZ, 0.95, 2.8, 'richtig'); U.aufsBild(''); U.haken(p.x, p.y); await lauf(1); U.aufsBild(''); await zuFuss(P4, q => ({ ...aufK(), x: 1.4, z: q.z - 1.2, halb: 4 })); s.leer(); await lauf(0.3); await lauf(1.6, t => { s.stelle({ ab: 1 - t, fuss: 1, y: 0 }); }); s.stelle({ ab: 0 }); await U.geschafft('auf', true);
   }
   const LOS = { x: STEHT, z: -16, dreh: 90, fuss: 1, weg: 0 }, losK = { x: 1.2, y: 0, z: -18.4, az: 4, el: 30, halb: 4.4, fov: 34, breit: 0.95 };
   async function losfahren() { // wie in Station 2: schauen, Auto vorbeilassen, noch einmal schauen, Handzeichen, beide Hände, los
@@ -332,17 +333,17 @@
   const wegfahren = (weit, k) => lauf(4.2, t => { const q = weit * strecke(t, 0.4, 0.2), e = klemm(q / 4); s.stelle({ z: LOS.z - q, x: misch(STEHT, F, weich(e)), dreh: 90 + Math.atan(6 * e * (1 - e) * (STEHT - F) / 4) * 180 / Math.PI, weg: q, fuss: 1 - weich(t * 5) }); U.sicht = { ...U.sicht, k: { ...k, z: k.z - q * 0.8 } }; });
   // Ende von Teil 3: noch einmal der ganze Weg in einem Stück. Der Fuchs zieht ein gelbes Band hinter sich her, zuletzt ist der ganze Weg von oben zu sehen
   const vonOben = () => ({ x: hoch() ? -3 : -4.5, y: 0, z: -4, az: -28, el: 56, halb: 13.5, fov: 34, breit: hoch() ? 1.3 : 1.05 });
-  const HIN = Weg([[-25, F], [-17, F], [-15, STEHT], [ANKUNFT, STEHT]], 1.6), FORT = Weg([[STEHT, -16], [STEHT, -17.5], [F, -21], [F, -28]], 1.6), mitgehen = p => ({ x: p.x + 0.8, y: 0.3, z: p.z - 0.8, az: -52, el: 38, halb: hoch() ? 6.6 : 5.6, fov: 34, breit: 1 });
+  const HIN = Weg([[-25, F], [-18.6, F], [-16.6, STEHT], [ANKUNFT, STEHT]], 1.6), FORT = Weg([[STEHT, -16], [STEHT, -17.5], [F, -21], [F, -28]], 1.6), mitgehen = p => ({ x: p.x + 0.8, y: 0.3, z: p.z - 0.8, az: -52, el: 38, halb: hoch() ? 6.6 : 5.6, fov: 34, breit: 1 });
   async function ganzerWeg() {
-    an('kreuzung', 5); s.stelle({ x: -25, z: F, fuss: 0, weg: -25 }); const p = [], band = () => { // endet 1,2 m hinter dem Fuchs
-      const { x, z } = s.haltung, l = p[p.length - 1]; if (l && Math.hypot(x - l[0], z - l[1]) < 0.2) return {}; p.push([x, z]); if (p.length < 9) return {}; const q = p.slice(0, -6); s.leer(); s.spur(q, 0.75, '#ffffff', 1, 0.2); s.spur(q, 0.46, '#ffd21a', 1, 0.22).renderOrder = 2; return {};
+    an('kreuzung', 5); s.stelle({ x: -25, z: F, fuss: 0, weg: -25 }); const p = [], malen = q => { s.leer(); s.spur(q, 0.75, '#ffffff', 1, 0.2); s.spur(q, 0.46, '#ffd21a', 1, 0.22).renderOrder = 2; }, band = () => { // endet 1,2 m hinter dem Fuchs
+      const { x, z } = s.haltung, l = p[p.length - 1]; if (l && Math.hypot(x - l[0], z - l[1]) < 0.2) return {}; p.push([x, z]); if (p.length < 9) return {}; malen(p.slice(0, -6)); return {};
     };
     const gehe = w => aufWeg(w, 0, w.lang, w.lang / 2.1, { an: 0.1, aus: 0.1, geht: true, k: mitgehen, tun: band }), schaut = async () => { await bewege(0.3, { blick: -58 }); await bewege(0.5, { blick: 58 }); await bewege(0.3, { blick: 0 }); };
     await flug(mitgehen(s.haltung), 0.9); const gruen = phasen(0, { 5: 3, 6: 2.5, 7: 1.8, 8: 1, 9: 0.6 });
     await aufWeg(HIN, 0, HIN.lang, 3.2, { aus: 0.5, k: mitgehen, tun: t => { band(); return { fuss: weich((t - 0.85) * 7) }; } }); await lauf(1.5, t => { s.stelle({ ab: t }); }); s.stelle({ ab: 1, fuss: 0 }); await gehe(P1);
     await gruen; await schaut(); await gehe(P2); s.phase(1); await phasen(5, { 1: 0.8, 2: 1.2, 3: 0.6, 4: 0.4 }); await schaut(); await gehe(P3); s.phase(6); await gehe(P4);
     await lauf(1.4, t => { s.stelle({ ab: 1 - t, fuss: 1, y: 0 }); }); s.stelle({ ab: 0 }); await bewege(0.4, { blick: BLICK }); await lauf(0.4); await bewege(0.4, { blick: 0 }); await bewege(0.3, { links: 1 }); await lauf(0.5); await bewege(0.3, { links: 0 });
-    await aufWeg(FORT, 0, FORT.lang, 3.4, { an: 0.4, aus: 0.4, k: mitgehen, tun: t => { band(); return { fuss: 1 - weich(t * 5) }; } }); await flug(vonOben(), 1.8);
+    await aufWeg(FORT, 0, FORT.lang, 3.4, { an: 0.4, aus: 0.4, k: mitgehen, tun: t => { band(); return { fuss: 1 - weich(t * 5) }; } }); if (U.ruhig) malen([...[HIN, P1, P2, P3, P4, FORT].flatMap(w => w.punkte).slice(0, -1), [F, -26.8]]); await flug(vonOben(), 1.8); // ohne Bewegung gibt es unterwegs keine Punkte
   }
 
   // ---------- Station: Das Bild beim Öffnen zeigt die Ampelkreuzung. Teil 1 blendet in die ruhige Straße über
@@ -352,10 +353,11 @@
     const A = RadlLinksSchritte; s.wegraeumen(); s.stelle({ ...RadlStationsSzene.RUHE, x: START - 9, z: F, weg: START - 9, fuss: 0 }); U.sicht = { k: { ...K.kreuz, x: -4, z: -1, az: -40, el: 40, halb: 11, breit: 1.1 }, ...RadlStation.rand() }; await lauf(0.6, t => { A.ort.style.opacity = 1 - weich(t); }); A.weg();
     lauf(3.2, t => { const x = START - 9 * (1 - klemm(strecke(t, 0.1, 0.4))); s.stelle({ x, weg: x }); }); await flug(ab(nah(), START), 3.2, { el: 40 }); U.sicht = { ...U.sicht, k: ab(nah(), START) };
   }
-  async function vorspann2() {
+  async function vorspann2() { // vom Ende von Teil 1 aus steht noch die Einmündung da
+    if (U.sicht.k !== K.station) await blende(() => { s.wegraeumen(); standbild(); U.sicht = { k: K.station, ...RadlStation.rand() }; });
     lauf(3.4, t => { s.vorn(8 - 38 * t, -SPUR, 180); }).then(() => s.vorn()); await flug(hoch() ? { ...K.ampel, x: -4.5 } : K.ampel, 3.4, { el: 46, halb: 11 });
   }
-  const vorspann3 = async () => { const k = vonOben(); await blende(() => { s.vorn(); s.quer(); s.stelle({ x: -25, z: F }); U.sicht = { k: { ...k, halb: 16, x: -9 }, ...RadlStation.rand() }; }); await flug(k, 1.4); };
+  const vorspann3 = async () => { const k = vonOben(); await blende(() => { an('kreuzung', 5); s.wegraeumen(); s.stelle({ ...RadlStationsSzene.RUHE, x: -25, z: F, fuss: 0, weg: -25 }); U.sicht = { k: { ...k, halb: 16, x: -9 }, ...RadlStation.rand() }; }); await flug(k, 1.4); };
 
   // ---------- Bilder für die Auswahl, einmal gemalt
   an('einmuendung'); const pose = (o, k, tun = () => {}) => s.karte(() => { s.stelle({ ...RadlStationsSzene.RUHE, z: 0, fuss: 0, ab: 0, ...o }); tun(); }, k), LEER_X = 40, hand = o => pose({ x: LEER_X, ...o }, ab(K.hand, LEER_X)), nahe = { ...ab(K.hand, LEER_X), az: -112, el: 22, halb: 1.12, z: -0.05, y: 1.4 }, weg1 = () => { s.vorn(); s.quer(); s.mensch(); };

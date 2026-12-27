@@ -101,7 +101,7 @@
   async function hintenFrei(T, name, noch, rollt) { // rollt: Meter, die der Fuchs beim Schauen und beim Warten weiterfährt
     for (; ; noch--) {
       const auto = noch > 0, x0 = s.haltung.x; s.faecher(FELD, 'blick'); await U.fensterAuf(); s.leer(); await lauf(0.3);
-      if (rollt) await Promise.all([lauf(2, t => { const x = x0 + rollt * strecke(t, 0.2, 0.3); s.stelle({ x, weg: x }); if (auto) s.von_hinten(x + NAH - TEMPO * 1.8 * (1 - t), seite(), x); })]); else await hintenKommt(2, auto);
+      if (rollt) await Promise.all([lauf(2, t => { const x = x0 + rollt * strecke(t, 0.2, 0.3); s.stelle({ x, weg: x }); if (auto) s.von_hinten(x + NAH - TEMPO * 1.8 * (1 - t), seite(), x); })]); else await hintenKommt(2, auto); U.vonHinten(auto);
       s.faecher(FELD, 'blick');
       await new Promise(gut => {
         U.knoepfe(JANEIN, (wert, k) => {
@@ -171,7 +171,7 @@
     let fertig, frei = false; const ende = new Promise(gut => { fertig = gut; }), sperren = zu => { frei = !zu; for (const k of antworten.children) k.disabled = zu; }, zu = async () => { if (s.fenster) { s.leer(); await U.fensterZu(); } if (s.haltung.blick) await bewege(0.3, { blick: 0 }); };
     const TUN = {
       async schauen() { // schauen darf er immer, solange er noch nicht vorbei ist
-        if (z.ort === 'vorbei') return HILFE.einordnen; if (s.fenster) return z.nah ? HILFE.auto : ''; if (z.arm) await bewege(0.3, { links: 0 }); z.arm = false; await bewege(0.45, { blick: BLICK }); await U.fensterAuf(); await hintenKommt(1.6, z.hinten); s.faecher(FELD, 'blick'); z.nah = z.hinten; z.frisch = !z.hinten; sagen(T.schaut);
+        if (z.ort === 'vorbei') return HILFE.einordnen; if (s.fenster) return z.nah ? HILFE.auto : ''; if (z.arm) await bewege(0.3, { links: 0 }); z.arm = false; await bewege(0.45, { blick: BLICK }); await U.fensterAuf(); await hintenKommt(1.6, z.hinten); U.vonHinten(z.hinten); s.faecher(FELD, 'blick'); z.nah = z.hinten; z.frisch = !z.hinten; sagen(T.schaut);
       },
       async links() {
         if (z.ort === 'vorbei') return HILFE.einordnen; if (z.nah) return HILFE.auto; if (z.ort === 'mitte' && z.gegen) return HILFE.gegen; if (!z.frisch) return z.gewartet ? HILFE.inzwischen : HILFE.hinten; await zu();

@@ -55,7 +55,7 @@
         g.setAttribute('color', new T.BufferAttribute(f, 3));
         (m.material.side === T.BackSide ? rand : voll).push(g);
       });
-      this.szene.remove(this.fest);
+      this.szene.remove(this.fest); this.fest.clear(); // die Einzelteile werden nicht mehr gebraucht
       const a = new T.Mesh(T.mergeGeometries(voll), this.toon('#ffffff', { vertexColors: true })); a.castShadow = a.receiveShadow = true;
       const b = new T.Mesh(T.mergeGeometries(rand), new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }));
       this.szene.add(a, b);
