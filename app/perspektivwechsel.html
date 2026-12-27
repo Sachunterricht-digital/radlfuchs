@@ -9,6 +9,10 @@
 <link rel="stylesheet" href="css/uebung.css">
 </head>
 <body class="perspektive amstart" style="--sx:50vw;--sy:44vh">
+<nav class="oben" aria-label="Startseite und Ton">
+  <a class="heim" id="zurueck" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20"/></svg><b><span>Zur </span>Startseite</b></a>
+  <button class="rund" id="ton" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h4L12.5 5v14l-5-4.2h-4z"/><path class="an" d="M16 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="aus" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+</nav>
 <main id="buehne" aria-label="Eine Straße mit einem Haus, dem Fuchs auf dem Fahrrad und einem roten Auto"></main>
 <section class="startbild" id="startbild">
   <div>
@@ -20,10 +24,6 @@
     <button class="knopf" id="los">Los geht’s</button>
   </div>
 </section>
-<nav class="oben" aria-label="Startseite und Ton">
-  <a class="rund" id="zurueck" href="index.html" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20"/></svg></a>
-  <button class="rund" id="ton" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h4L12.5 5v14l-5-4.2h-4z"/><path class="an" d="M16 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="aus" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
-</nav>
 <figure class="merkbild" id="merkbild" hidden><img alt=""><p></p></figure>
 <div class="kipp" id="kipp" role="slider" tabindex="0" aria-label="Ansicht kippen" aria-orientation="vertical" aria-valuemin="8" aria-valuemax="90" aria-valuenow="8" hidden>
   <span>von oben</span><div class="bahn"><i id="griff"></i></div><span>von der Seite</span>

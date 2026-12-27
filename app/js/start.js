@@ -39,14 +39,14 @@
     zug.addEventListener('scroll', pfeile, { passive: true }); new ResizeObserver(pfeile).observe(zug); pfeile();
   }
 
-  // ---------- Stadtplan in klein
+  // ---------- Stadtplan in klein. Fertige Stationen öffnen sich direkt, die anderen zeigt der Stadtplan
+  function seite(nr) { return STATIONEN[nr - 1].seite || 'stadtplan.html#station-' + nr; }
   for (const st of STATIONEN) {
     const li = neu('li', st.nr === 4 ? 'an' : '', $('mliste')), a = neu('a', '', li);
-    a.href = 'stadtplan.html#station-' + st.nr; neu('b', '', a).textContent = st.nr; a.append(st.name);
+    a.href = seite(st.nr); neu('b', '', a).textContent = st.nr; a.append(st.name);
   }
-  const mini = new Karte($('minikarte'), { verweis: nr => 'stadtplan.html#station-' + nr });
+  const mini = new Karte($('minikarte'), { verweis: seite });
   mini.hinstellen(4);
-  { const st = STATIONEN[3]; $('mname').textContent = st.nr + '\u2002' + st.name; }
 
   // ---------- Probeszene. Die Fahrzeuge folgen den Regeln aus verkehr.js, hier wird nur angehalten und gewartet.
   const ansage = $('ansage'), nochmal = $('nochmal');
