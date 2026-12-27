@@ -96,6 +96,10 @@
   .wahl button{width:112px;border-width:3px}.wahl span{font-size:13px;padding:4px 2px 5px}.wahl{gap:10px}.abc{width:48px;height:48px;margin:-24px}.mass{font-size:16px}
   .ordnen{--luecke:10px;--kb:min(190px,calc((100vw - 220px - 30px)/4));--kh:calc((100vh - var(--unten,90px) - 38px)/2);padding:8px 0 8px 190px;gap:10px}.bildkarte{padding:5px;border-radius:12px}.bildkarte span{font-size:13px;line-height:1.15;height:46px}.platz>b{font-size:40px}.voll>b{font-size:16px;width:34px;height:34px;line-height:28px;left:-6px;top:-4px}
 }
+/* Drei Karten statt vier: immer nebeneinander */
+.ordnen.drei{--spalten:3;--kb:min(270px,calc((100vw - 48px - 2*var(--luecke))/3))}
+@media(max-width:520px){.ordnen.drei{--kb:calc((100vw - 40px)/3);--kh:min(200px,calc((100vh - var(--unten,160px) - 82px - 3*var(--luecke))/2))}.drei .bildkarte span{font-size:13px;height:64px}}
+@media(max-height:520px){.ordnen.drei{--kb:min(200px,calc((100vw - 220px - 20px)/3))}.drei .bildkarte canvas{object-fit:contain}}
 /* Handy quer: Beim Ordnen stehen die Knöpfe oben untereinander, daneben liegen die Karten */
 @media(max-height:520px){body:has(.ordnen:not([hidden])) .oben{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.station *{transition:none!important}.waehlt .wegweiser,.zettel,.ordnen,.nummern b{animation:none}}
