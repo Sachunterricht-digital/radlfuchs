@@ -1,0 +1,103 @@
+/* Motor der geführten Übungen an den Stationen: Bewegungen, Kamera, Fragen in der Leiste, Zeichen auf dem Bild, Fenster nach hinten, Ordnen, Ende.
+   Rahmen: station.js. Szene: stations-szene.js. Muster für eine Station: losfahren.js und losfahren.html
+   const U = RadlGefuehrt({ szene, kamera, texte })
+     kamera   Ansicht der Station: x, y, z Ziel, az Richtung (-90 = genau hinter dem Fuchs), el Höhe in Grad, halb = halbe Bildhöhe in Metern, breit = kleinstes Verhältnis Breite zu halb
+     texte    je Schritt { stopp, frage: [Titel, Text], ... }. Alle Paare darin bestimmen die Höhe der Leiste. hilfen: Liste weiterer Hinweise
+   U.lauf(sek, t => ...)       Bewegung von 0 bis 1. U.bewege(sek, { blick: -122 }) bewegt den Fuchs, U.flug(kamera, sek) die Kamera
+   U.beginn(name, haltung)     räumt auf, stellt den Fuchs hin und zeigt die Frage
+   U.sagen(paar, richtig)      neuer Text in der Leiste. U.hinweis(text): falsche Antwort, nie „Falsch!“
+   U.knoepfe(liste, tun)       Antworten [[Name, Wert]], U.bilder(liste, tun) Antworten mit Bild [[Name, Wert, Bild]], U.richtig(knopf)
+   U.aufsBild(html, stellen)   Knöpfe und Zeichen auf dem Bild, stellen() rückt sie an ihren Platz, auch nach dem Drehen des iPads
+   U.beiTipp(fn)               fn(x, y) bei jedem Tipp auf das Bild
+   U.fensterAuf(text), fensterZu()   Fenster nach hinten, ohne text: „Das sieht der Fuchs hinter sich.“
+   U.ordnen(name, karten)      Schlussaufgabe, U.ende(name, fahrt) letzter Schritt mit „Noch einmal“ und „Zum Stadtplan“
+   U.geschafft(name)           Schritt gelöst, wartet auf den Pfeil weiter
+   U.starten({ einstieg, standbild, hinein, schritte })
+     einstieg()    kurze Szene beim Öffnen, ein Tipp überspringt sie. standbild(): so steht das Bild danach
+     hinein()      Weg vom Standbild zur ersten Frage, schritte: { name: Funktion, ... } der Reihe nach, der letzte ist das Ende */
+(function (global) {
+  'use strict';
+  const klemm = t => Math.max(0, Math.min(1, t)), weich = t => { t = klemm(t); return t * t * (3 - 2 * t); }, misch = (a, b, t) => a + (b - a) * t;
+  const strecke = (t, an = 0.35, ab = 0.25) => (t < an ? t * t / an / 2 : t < 1 - ab ? t - an / 2 : 1 - (an + ab) / 2 - (1 - t) ** 2 / ab / 2) / (1 - (an + ab) / 2); // Weg beim Anfahren, Rollen und Bremsen
+
+  global.RadlGefuehrt = function ({ szene: s, kamera: anfang, texte: TEXT }) {
+    const $ = id => document.getElementById(id), koerper = document.body, buehne = $('buehne'), auflage = $('auflage'), leiste = $('leiste'), frage = $('frage'), antworten = $('antworten'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+    const { blaettern, weiter, haken } = RadlUebung, NOCHMAL = 'Schau noch einmal genau hin.', laeufe = new Set();
+    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, ueberspringen = null, geloest = new Set(), noetig = 0;
+
+    // ---------- Bewegungen
+    const lauf = (dauer, tun = () => {}) => new Promise(fertig => { laeufe.add({ t: 0, dauer: ruhig.matches ? 0.01 : dauer, tun, fertig }); });
+    function schritt(dt) { for (const l of [...laeufe]) { if (!laeufe.has(l)) continue; l.t += dt / l.dauer; l.tun(klemm(l.t)); neu = true; if (l.t >= 1) { laeufe.delete(l); l.fertig(); } } }
+    function zeichnen() { s.sehen(sicht.k, sicht.unten, sicht.links); s.malen(); neu = false; }
+    function bild(zeit) {
+      const echt = (zeit - letzte) / 1000 || 0; letzte = zeit;
+      if (laeufe.size && echt < 0.2) { langsam = langsam * 0.95 + echt * 0.05; if (langsam > 0.03 && dichte > 1) { dichte = Math.max(1, dichte - 0.5); langsam = 0; s.groesse(innerWidth, innerHeight, dichte); } } // langsames iPad: gröber zeichnen
+      schritt(Math.min(0.1, echt)); if (neu) zeichnen(); requestAnimationFrame(bild);
+    }
+    const kamera = (a, b, t) => Object.fromEntries(Object.keys(b).map(n => [n, misch(a[n], b[n], t)]));
+    function flug(k, sek = 1) { // Kamera fliegt zu k und macht dabei Platz für Liste und Leiste
+      const a = sicht, r = RadlStation.rand(), z = { k, ...r }; if (a.links === z.links && a.unten === z.unten && Object.keys(k).every(n => a.k[n] === k[n])) return Promise.resolve();
+      return lauf(sek, t => { const w = weich(t); sicht = t < 1 ? { k: kamera(a.k, k, w), links: misch(a.links, z.links, w), unten: misch(a.unten, z.unten, w) } : { k, ...RadlStation.rand() }; });
+    }
+    const bewege = (sek, ziel) => { const a = Object.assign({}, s.haltung); return lauf(sek, t => { const w = weich(t), h = {}; for (const n in ziel) h[n] = misch(a[n], ziel[n], w); s.stelle(h); }); };
+
+    // ---------- Leiste. Sie ist so hoch wie der längste Text eines Schritts, damit beim Lesen nichts springt
+    function sagen([t, u], richtig) { $('titel').textContent = t; $('text').textContent = u; frage.classList.remove('richtig'); if (richtig) { void frage.offsetWidth; frage.classList.add('richtig'); } }
+    const hinweis = text => sagen([NOCHMAL, text]);
+    function stopp(name, mehr) { const T = texte = { ...TEXT[name], ...mehr }; $('stopp').textContent = T.stopp || ''; $('stopp').hidden = !T.stopp; sagen(T.frage); messen(); }
+    function messen() {
+      frage.style.minHeight = ''; if (!texte) return; const m = frage.cloneNode(true); m.removeAttribute('id'); m.removeAttribute('aria-live'); m.classList.add('richtig'); m.style.cssText = `position:absolute;visibility:hidden;width:${frage.clientWidth}px`; frage.parentNode.append(m);
+      let hoch = 0; const alle = Object.values(texte).filter(Array.isArray); for (const h of texte.hilfen || []) alle.push([NOCHMAL, h]);
+      for (const [t, u] of alle) { m.children[1].textContent = t; m.children[2].textContent = u; hoch = Math.max(hoch, m.offsetHeight); } m.remove(); frage.style.minHeight = hoch + 'px'; koerper.style.setProperty('--unten', leiste.offsetHeight + 'px');
+    }
+    const knopf = (klasse, wert, tun) => { const k = document.createElement('button'); k.className = klasse; k.dataset.wert = wert; k.onclick = () => tun(wert, k); return k; };
+    function knoepfe(liste, tun = () => {}) { antworten.className = 'antworten'; antworten.replaceChildren(...liste.map(([name, wert]) => { const k = knopf('knopf hell', wert, tun); k.textContent = name; return k; })); }
+    function bilder(liste, tun) { antworten.className = 'antworten wahl'; antworten.replaceChildren(...liste.map(([name, wert, bild]) => { const k = knopf('', wert, tun), n = document.createElement('span'); n.textContent = name; k.append(bild, n); return k; })); messen(); }
+    function blass(k) { for (const a of k ? [k] : antworten.children) a.classList.add('blass'); }
+    function richtig(k) { for (const a of antworten.children) a.classList.add(a === k ? 'richtig' : 'blass'); RadlTon.richtig(); }
+
+    // ---------- Zeichen auf dem Bild
+    const aufsBild = (html, stellen) => { auflage.innerHTML = html; anlegen = stellen; if (stellen) { zeichnen(); stellen(); } };
+    const stelle = (e, p) => { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; };
+    async function fensterAuf(text = 'Das sieht der Fuchs hinter sich.') {
+      auflage.innerHTML = '<figure class="fenster"><i></i><figcaption></figcaption></figure>'; const f = auflage.firstChild, i = f.firstChild; f.lastChild.textContent = text; f.style.opacity = 0; await lauf(0.25, t => { f.style.opacity = t; });
+      anlegen = () => { const r = i.getBoundingClientRect(), rand = i.clientLeft; s.fenster = { x: Math.round(r.x + rand) - 1, y: Math.round(r.y + rand) - 1, b: Math.round(i.clientWidth) + 2, h: Math.round(i.clientHeight) + 2 }; }; anlegen(); await lauf(0.3, t => { i.style.backgroundColor = `rgba(255,255,255,${1 - t})`; });
+    }
+    async function fensterZu() { const f = auflage.firstChild, i = f.firstChild; await lauf(0.2, t => { i.style.backgroundColor = `rgba(255,255,255,${t})`; }); s.fenster = anlegen = null; await lauf(0.2, t => { f.style.opacity = 1 - t; }); auflage.replaceChildren(); }
+
+    // ---------- Ablauf
+    function raeumen() { // alles anhalten und wegräumen, auch mitten in einer Bewegung
+      laeufe.clear(); s.wegraeumen(); auflage.replaceChildren(); antworten.replaceChildren(); antworten.className = 'antworten'; anlegen = tipp = null; RadlOrdnen.weg(); neu = true;
+    }
+    const beginn = (name, haltung, mehr) => { raeumen(); s.stelle({ ...RadlStationsSzene.RUHE, ...haltung }); stopp(name, mehr); };
+    const geschafft = async name => { geloest.add(name); await weiter(); };
+    async function ordnen(name, karten) { // karten: { text, hilfe, bild }, dazu TEXT[name].gut
+      beginn(name, {}, { hilfen: karten.map(k => k.hilfe) }); const T = texte;
+      await RadlOrdnen.spielen({ ort: $('ordnen'), karten, falsch: hinweis, richtig: (x, y, offen) => { haken(x, y, koerper); sagen(offen ? T.frage : T.gut, !offen); } }); await geschafft(name);
+    }
+    async function ende(name, fahrt) { // „Geschafft“ steht nur da, wenn alle Schritte gelöst sind
+      const ganz = geloest.size >= noetig, T = TEXT[name]; beginn(name, {}, ganz ? {} : { frage: ['Ende der Übung', T.frage[1]] }); if (ganz) RadlTon.ende();
+      const nochmal = new Promise(gut => { knoepfe([['Noch einmal', 1]], gut); const a = document.createElement('a'); a.className = 'knopf hell'; a.href = $('zumplan').href; a.textContent = 'Zum Stadtplan'; antworten.append(a); messen(); });
+      fahrt(); await nochmal; geloest = new Set();
+    }
+    function groesse() {
+      s.groesse(innerWidth, innerHeight, dichte); if (RadlStation.uebt) messen(); if (!laeufe.size) sicht = { ...sicht, ...RadlStation.rand() }; zeichnen(); if (anlegen) { anlegen(); neu = true; }
+    }
+    function starten({ einstieg, standbild, hinein, schritte }) {
+      const namen = Object.keys(schritte), steht = () => { ueberspringen = null; laeufe.clear(); standbild(); neu = true; RadlStation.bereit(); };
+      buehne.addEventListener('pointerdown', e => { if (ueberspringen) ueberspringen(); else if (tipp && !e.button) tipp(e.clientX, e.clientY); }); addEventListener('resize', groesse); if (document.fonts && document.fonts.ready) document.fonts.ready.then(groesse);
+      noetig = namen.length - 1; sicht = { k: anfang, ...RadlStation.rand() };
+      RadlStation.uebung(async () => {
+        RadlTon.melodie(true); laeufe.clear(); stopp(namen[0]); koerper.classList.add('steigt'); await hinein(); koerper.classList.remove('steigt');
+        for (;;) await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen);
+      });
+      if (ruhig.matches) steht(); else { ueberspringen = steht; einstieg().then(() => { if (ueberspringen) steht(); }); }
+      zeichnen(); if (!global.radlFilm) requestAnimationFrame(bild);
+    }
+
+    s.groesse(innerWidth, innerHeight, dichte);
+    const U = { s, klemm, weich, misch, strecke, lauf, bewege, flug, sagen, hinweis, knoepfe, bilder, blass, richtig, haken: (x, y) => haken(x, y, auflage), aufsBild, stelle, fensterAuf, fensterZu, weiter, beginn, geschafft, ordnen, ende, starten, auflage, antworten,
+      beiTipp(fn) { tipp = fn; }, messen, hochkant: () => innerWidth < innerHeight * 1.05, get sicht() { return sicht; }, set sicht(v) { sicht = v; }, schritt, zeichnen, get anzahl() { return laeufe.size; } };
+    return U;
+  };
+})(window);

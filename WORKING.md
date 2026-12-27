@@ -58,6 +58,16 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Rechtsstand (StVZO §§ 64a, 65, 67, nachgelesen 26.12.2026):** hinten reicht ein roter Reflektor, er darf im Rücklicht sitzen. Ein Dynamo ist nicht vorgeschrieben. Statt gelber Speichenreflektoren sind weiße Reflexstreifen oder reflektierende Speichen erlaubt
   - **`js/sicheres-fahrrad.js`:** Ablauf und alle Texte. **`js/fahrrad-bild.js`:** das gezeichnete Fahrrad mit einzelnen Teilen. **`js/platzfahrt.js`:** der Einstieg. Das räumliche Fahrrad endet genau über dem gezeichneten
   - **`werkzeuge/fahrrad-pruefen.cjs`:** spielt die Übung im Browser durch, auch mit falschen Stellen und mit den Pfeilen. Nach jeder Änderung in mehreren Größen laufen lassen, etwa 1180 820, 820 1180, 390 844 und 844 390
+- **`app/losfahren.html`:** Station 2 Losfahren, Vorschau, Branch `claude/project-thread-7b78pc`, noch nicht auf `main`. Baut auf Das verkehrssichere Fahrrad (PR 8) auf. **Vorlage für alle weiteren Stationen.** Auf einem echten iPad noch nicht getestet
+  - **Aufbau jeder Station (Thomas, 27.12.2026):** kurze Szene, Bild steht, am Wegweiser hängen „Übung“ und „Merksatz“, die Heftseite steht klein in der Leiste. Die geführte Übung fährt, hält an, fragt und geht weiter. Danach eine kurze Aufgabe, die von Station zu Station wechselt
+  - **Ablauf:** 1. Blick zurück, 2. Straße frei? Mal kommen ein oder zwei Autos, mal keines, darum muss jedes Mal neu geschaut werden, 3. Handzeichen, 4. Abstand zum Bordstein, dann vier Bildkarten ordnen. Eine falsche Antwort endet nie im Unfall, der Fuchs bleibt stehen
+  - **Enten im Einstieg:** Entscheidung offen (zielführend oder ablenkend). Aus mit `ENTEN = false` in `js/losfahren.js`, zum Vergleichen `losfahren.html?enten=aus`. Bei der ersten Frage sind sie immer weg
+  - **Fachlich:** StVO § 10, Radfahrausbildung der Polizei. Reifen 80 cm neben dem Bordstein (erlaubt sind in der Übung 50 bis 100 cm), das Auto fährt mit mehr als 1,5 m Abstand vorbei (§ 5 Absatz 4)
+  - **Nur für diese Station:** `js/losfahren.js` (Texte und Ablauf), `js/losfahren-szene.js` (Straße und Enten)
+  - **Für alle Stationen:** `js/gefuehrt.js` (Motor: Bewegungen, Kamera, Fragen, Fenster nach hinten, Ende), `js/stations-szene.js` (Straße, Fuchs, Auto, helle Felder), `js/station.js` (Liste, Wegweiser, Merksatz), `js/ordnen.js`, `css/station.css`. Die Schnittstelle steht jeweils oben in der Datei
+  - **Neue Station anschließen:** `seite: 'name.html'` in `js/stationen.js`, dann öffnet „Ansehen“ im Stadtplan die Station
+  - **`werkzeuge/losfahren-pruefen.cjs`:** spielt alles durch, auch mit falschen Antworten und mit den Pfeilen, und misst die Abstände. Nach jeder Änderung an den gemeinsamen Dateien in mehreren Größen laufen lassen, etwa 1180 820, 820 1180, 390 844 und 844 390
+  - **Fotos:** hier wird keines gebraucht
 - **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt, also in den Kleinen Übungen und im Stadtplan
 - **Banner (entschieden 26.12.2026):** Bewegt sind nur Wolken und Schwanz, sonst steht alles still. Kein fahrender Radfahrer. Die drei Bilder `banner-schwanz*.webp` macht `werkzeuge/banner-schwanz.py` aus `banner.webp`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
@@ -67,7 +77,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Gemeinsame Regeln (Thomas, 26.12.2026):** In jeder Kleinen Übung blättern Pfeile zurück und weiter, auch mitten in einer Aufgabe. Der Pfeil weiter wird voll, sobald eine Aufgabe gelöst ist. Richtige Lösungen werden grün mit Haken. Grün heißt nur „richtig gelöst“, Gelb zeigt, was erklärt wird (rechte Seite, Vorfahrtstraße). Beides steckt in `js/uebung.js` und `css/uebung.css`
   - **Startbild (Thomas, 26.12.2026):** ruhige Fläche mit „Aufgabe“ und „Ziel“, daneben ein rundes Fenster in die Szene. Nach „Los geht’s“ öffnet es sich, dazu spielt eine kurze Melodie. Bei Schilder erkennen und Perspektivwechsel eingebaut, gilt auch für neue Übungen
   - **Ton:** keine Dauermusik. Melodie beim Öffnen, danach still, kurze Klänge bei richtigen Lösungen, wichtigen Knöpfen und am Ende, kein Fehlerton. Im Stadtplan zwei kurze Töne beim Antippen einer Station. Alles in `js/ton.js` selbst berechnet. Der Lautsprecher (in den Übungen oben links, im Stadtplan unten) schaltet stumm, die Wahl bleibt auf dem Gerät gespeichert
-- **Lektionen 2 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
+- **Lektionen 3 bis 13:** sachliches Oberthema und eine neutrale Zeile, die nichts vorwegnimmt. Inhalte der Übungen sind noch nicht bestimmt, „Ansehen“ zeigt nur die Stelle nah und den Hinweis „Wird noch gebaut“
 
 ## Erstes Teilziel (entschieden 25.12.2026)
 
