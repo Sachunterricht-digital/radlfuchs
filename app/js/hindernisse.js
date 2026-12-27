@@ -115,7 +115,7 @@
     await lauf(0.9); s.leer(); await U.fensterZu(); await bewege(0.4, { blick: 0 }); await bewege(0.4, { links: 1 }); await U.geschafft(name);
   }
   async function ausweichen() {
-    U.beginn('ausweichen', { x: START, z: F, fuss: 0, blick: BLICK }); spaeter(JANEIN); await flug(ab(K.folge, START + 1), 0.8); await hintenFrei(TEXT.ausweichen, 'ausweichen', wuerfeln('hinten'), 1.1); einordnenAb = s.haltung.x;
+    U.beginn('ausweichen', { x: START, z: F, fuss: 0, blick: BLICK }); spaeter(JANEIN); await flug(ab(K.folge, START + 1), 0.8); await hintenFrei(TEXT.ausweichen, 'ausweichen', U.ziehen('hinten', () => wuerfeln('hinten')), 1.1); einordnenAb = s.haltung.x;
   }
 
   // ---------- Stopp 3: einordnen, dann kommt Gegenverkehr
@@ -133,7 +133,7 @@
   // ---------- Stopp 4: Der erste Blick ist veraltet
   async function nochmal() {
     const T = TEXT.nochmal; U.beginn('nochmal', WARTEN); const wahl = new Promise(gut => U.knoepfe([['Weiterfahren', 'los'], ['Nach hinten schauen', 'gut']], (wie, k) => { if (wie !== 'gut') { U.blass(k); sagen(T.los); return; } U.richtig(k); gut(); })); U.messen();
-    await flug(ab(K.folge, WARTET.x), 0.8); await wahl; await lauf(0.7); sagen(T.schauen); spaeter(JANEIN); await bewege(0.5, { blick: BLICK }); await hintenFrei(T, 'nochmal', wuerfeln('wieder'), 0);
+    await flug(ab(K.folge, WARTET.x), 0.8); await wahl; await lauf(0.7); sagen(T.schauen); spaeter(JANEIN); await bewege(0.5, { blick: BLICK }); await hintenFrei(T, 'nochmal', U.ziehen('wieder', () => wuerfeln('wieder')), 0);
   }
 
   // ---------- Stopp 5: Abstand zur Baustelle. Gemessen vom Lenker: A gut 3 m, B gut 1 m, C 10 cm
@@ -167,7 +167,7 @@
   const FAELLE = [[0, 1, 1], [1, 1, 0], [1, 0, 0], [0, 1, 0]]; let fall = -1;
   function verkehrZiehen() { const v = window.radlFilm && radlHindernisse.vorgabe; if (v && v.fall) return v.fall.slice(); let n; do n = Math.floor(Math.random() * FAELLE.length); while (n === fall); fall = n; return FAELLE[n].slice(); }
   async function selbst() {
-    const T = TEXT.selbst, [h1, g, h2] = verkehrZiehen(), z = { ort: 'rechts', hinten: !!h1, nah: false, frisch: false, gegen: !!g, gewartet: false, arm: false }; document.body.classList.add('selbst'); U.beginn('selbst', { x: START - 4, z: F, fuss: 0 }); s.hindernis('lieferwagen');
+    const T = TEXT.selbst, [h1, g, h2] = U.ziehen('fall', verkehrZiehen), z = { ort: 'rechts', hinten: !!h1, nah: false, frisch: false, gegen: !!g, gewartet: false, arm: false }; document.body.classList.add('selbst'); U.beginn('selbst', { x: START - 4, z: F, fuss: 0 }); s.hindernis('lieferwagen');
     let fertig, frei = false; const ende = new Promise(gut => { fertig = gut; }), sperren = zu => { frei = !zu; for (const k of antworten.children) k.disabled = zu; }, zu = async () => { if (s.fenster) { s.leer(); await U.fensterZu(); } if (s.haltung.blick) await bewege(0.3, { blick: 0 }); };
     const TUN = {
       async schauen() { // schauen darf er immer, solange er noch nicht vorbei ist

@@ -11,6 +11,7 @@
   for (const st of global.RadlStationen) { // gleiche Liste wie im Stadtplan
     const li = document.createElement('li'), a = document.createElement('a'), n = document.createElement('b'); a.href = st.seite || 'stadtplan.html#station-' + st.nr; n.textContent = st.nr; a.append(n, st.name); if (st.nr === nr) a.setAttribute('aria-current', 'page'); li.append(a); $('stationen').append(li);
   }
+  RadlTon.sparsam();
   const holz = (kasten, inhalt) => { const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', kasten); s.setAttribute('aria-hidden', 'true'); s.innerHTML = inhalt; return s; };
   $('wegweiser').prepend(holz('0 0 256 330', '<path d="M108 2H132V322H108Z" fill="#b97f42" stroke="#12303f" stroke-width="4" stroke-linejoin="round"/><path d="M80 330q8-20 16-4q6-22 18-2q8-26 18 0q8-18 14 2q8-10 14 4z" fill="#78c043" stroke="#3f8a35" stroke-width="3"/>'));
   for (const k of document.querySelectorAll('.wegweiser button')) k.prepend(holz('2 1 252 74', '<path d="M6 5H214L250 38 214 71H6Q1 38 6 5Z" fill="#e8b878" stroke="#12303f" stroke-width="4" stroke-linejoin="round"/><path d="M20 19H92M150 16H206M18 60H120M170 61H208" stroke="#c98f4c" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="24" cy="38" r="4" fill="#12303f"/>'));

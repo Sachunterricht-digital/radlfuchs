@@ -21,6 +21,7 @@
 <div id="buehne" role="img" aria-label="Der Fuchs fährt mit dem Fahrrad auf eine Kreuzung zu und möchte nach links abbiegen"></div>
 <div id="auflage"></div>
 <section class="ordnen" id="ordnen" hidden></section>
+<section class="ordnen" id="schritte" aria-label="Die acht Schritte" hidden><ol class="plaetze"></ol></section>
 
 <!-- Station: Liste, Wegweiser, Merksatz, Leiste -->
 <nav class="liste" id="liste" aria-label="Stationen">
@@ -30,7 +31,7 @@
 <section class="zettel" id="merksatz" aria-labelledby="merktitel" hidden>
   <button id="merksatzzu" aria-label="Merksatz schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <h2 id="merktitel">Merksatz</h2>
-  <p>Bevor du links abbiegst, schaust du nach hinten, gibst ein Handzeichen nach links und ordnest dich links in deiner Spur ein. Du beachtest die Vorfahrt und lässt den Gegenverkehr durch. Dann schaust du noch einmal nach hinten, biegst in einem großen Bogen ab und achtest auf Fußgänger.</p>
+  <ol><li>Schau nach hinten.</li><li>Gib ein Handzeichen nach links.</li><li>Ordne dich links in deiner Spur ein.</li><li>Beachte die Vorfahrt.</li><li>Lass den Gegenverkehr durch.</li><li>Schau noch einmal nach hinten.</li><li>Biege in einem großen Bogen ab.</li><li>Achte auf Fußgänger. Sie gehen zuerst.</li></ol>
   <p>Ist dir eine Kreuzung zu schwierig, steigst du ab und schiebst dein Rad über die Fußgängerampeln.</p>
 </section>
 <main class="stationsleiste" id="stationsleiste">
@@ -63,6 +64,7 @@
 <script src="js/station.js"></script>
 <script src="js/ordnen.js"></script>
 <script src="js/gefuehrt.js"></script>
+<script src="js/links-schritte.js"></script>
 <script src="js/links-abbiegen.js"></script>
 </body>
 </html>

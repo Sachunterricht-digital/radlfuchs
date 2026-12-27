@@ -72,7 +72,7 @@
   const spur = x => misch(1.35, -0.2, weich((x - NAH) / 10));                    // das Auto weicht aus: mehr als 1,5 m Abstand zum Fuchs
   async function strasse() {
     const T = TEXT.strasse; U.beginn('strasse', { blick: BLICK }); spaeter(); U.messen(); s.faecher(FELD, 'blick'); await flug(K.oben);
-    for (let noch = wuerfeln(); ; noch--) {
+    for (let noch = U.ziehen('autos', wuerfeln); ; noch--) {
       const auto = noch > 0; await U.fensterAuf(); await lauf(0.35); await lauf(2.2, t => { if (auto) s.wagen(NAH - TEMPO * 2.2 * (1 - t), 1.35); }); // Bild läuft und bleibt stehen
       const gut = await new Promise(gut => {
         U.knoepfe(JANEIN, (wert, k) => {
