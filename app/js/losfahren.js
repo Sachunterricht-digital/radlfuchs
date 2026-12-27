@@ -1,6 +1,6 @@
 /* Station 2 Losfahren, Vorlage für alle weiteren Stationen. Hier stehen Texte und Ablauf. Der Motor ist gefuehrt.js, der Rahmen station.js, die Straße losfahren-szene.js.
    Ablauf: Die Seite öffnet sich mit dem Wegweiser, der Fuchs schaut nach einer Entenfamilie. „Übung“ startet den Vorspann (Enten laufen davon, die Kamera steigt hinter den Fuchs), dann kommt die geführte Übung:
-   Stopp 1 Blick zurück, Stopp 2 Straße frei? (mal kommt ein Auto, mal nicht), Stopp 3 Handzeichen, Stopp 4 Abstand zum Bordstein, zum Schluss die Schritte ordnen.
+   Stopp 1 Blick zurück, Stopp 2 Straße frei? (mal kommt ein Auto, mal nicht), Stopp 3 Handzeichen, Stopp 4 Abstand zum Bordstein, zum Schluss drei Bilder ordnen.
    Fachlich: StVO § 10 (Anfahren), Radfahrausbildung der Polizei (Blick zurück, Handzeichen, beide Hände am Lenker, 50 bis 100 cm Abstand). Autos fahren mit mehr als 1,5 m Abstand vorbei (§ 5 Absatz 4).
    Eine falsche Antwort endet nie im Unfall: Der Fuchs bleibt stehen. */
 (function () {
@@ -28,15 +28,14 @@
       gut: [GENAU, 'Der Fuchs hält 50 bis 100 Zentimeter Abstand zum Bordstein. So kann er ausweichen.'],
       A: [NOCHMAL, 'Fahrräder fahren möglichst weit rechts. A ist zu weit links.'],
       C: [NOCHMAL, 'C ist zu nah am Bordstein. Dort kann der Fuchs nicht ausweichen.'] },
-    ordnen: { stopp: 'Zum Schluss', frage: ['Bringe die Schritte in die richtige Reihenfolge.', 'Ziehe jedes Bild auf ein Feld.'],
+    ordnen: { stopp: 'Zum Schluss', frage: ['Wie fährt der Fuchs los?', 'Ziehe die Bilder in die richtige Reihenfolge.'],
       gut: [GENAU, 'In dieser Reihenfolge fährst du sicher los.'] },
     ende: { frage: ['Geschafft', 'Erst nach hinten schauen, dann das Handzeichen geben und mit beiden Händen am Lenker losfahren.'] }
   };
   const SCHRITTE = [
-    { text: 'Über die linke Schulter nach hinten schauen', hilfe: 'Zuerst muss der Fuchs wissen, ob die Straße frei ist.' },
-    { text: 'Handzeichen nach links geben', hilfe: 'Das Handzeichen gibt der Fuchs, wenn die Straße frei ist. Dabei steht er noch.' },
-    { text: 'Mit beiden Händen am Lenker losfahren', hilfe: 'Beim Losfahren sind beide Hände am Lenker. Das Handzeichen hat der Fuchs schon gegeben.' },
-    { text: 'Rechts fahren und Abstand halten', hilfe: 'Auf den Abstand zum Bordstein achtet der Fuchs, wenn er schon fährt.' }
+    { text: 'Er steht und schaut nach hinten.', hilfe: 'Zuerst muss der Fuchs wissen, ob die Straße frei ist.' },
+    { text: 'Er steht noch und gibt ein Handzeichen nach links.', hilfe: 'Das Handzeichen gibt der Fuchs, wenn die Straße frei ist. Dabei steht er noch.' },
+    { text: 'Er fährt mit beiden Händen am Lenker los.', hilfe: 'Beim Losfahren sind beide Hände am Lenker. Das Handzeichen hat der Fuchs schon gegeben.' }
   ];
 
   // ---------- Kamera: x, y, z Ziel, az Richtung (-90 = genau hinter dem Fuchs), el Höhe in Grad, halb = halbe Bildhöhe in Metern
@@ -45,8 +44,7 @@
     oben: { x: 0, y: 0, z: 0.9, az: -90, el: 50, halb: 3.3, fov: 26, breit: 1.12 },
     spur: { x: 1.8, y: 0, z: 1.15, az: -90, el: 62, halb: 2.75, fov: 24, breit: 1.12 },  // x zählt ab dem Fuchs
     hand: { x: 0.05, y: 1.1, z: S, az: -90, el: 20, halb: 1.18, fov: 24, breit: 1 },
-    schritt: { x: 0.1, y: 0.95, z: S - 0.25, az: -118, el: 26, halb: 1.3, fov: 26, breit: 1 },
-    abstand: { x: 0.2, y: 0.5, z: F + 0.15, az: -90, el: 44, halb: 1.65, fov: 26, breit: 1 }
+    schritt: { x: 0.7, y: 1.05, z: S - 0.25, az: -112, el: 30, halb: 1.65, fov: 26, breit: 1 } // für alle drei Bilder gleich, darum sieht man, dass der Fuchs erst auf dem dritten fährt
   };
 
   const s = new RadlLos(document.getElementById('buehne')), U = RadlGefuehrt({ szene: s, kamera: K.station, texte: TEXT }), { lauf, bewege, flug, sagen, weich, misch, klemm, strecke, antworten, auflage } = U;
@@ -138,7 +136,7 @@
   // ---------- Bilder für die Auswahl, einmal gemalt
   const pose = (o, k) => s.karte(() => s.stelle({ ...RadlStationsSzene.RUHE, ...o }), k), BILDER = {
     hand: [{ links: 1 }, { rechts: 1 }, {}].map(o => pose(o, K.hand)),
-    schritte: [pose({ blick: BLICK }, K.schritt), pose({ links: 1 }, K.schritt), pose({ fuss: 0, weg: 0.35 }, K.schritt), s.karte(() => { s.stelle({ ...RadlStationsSzene.RUHE, z: F, fuss: 0, weg: 0.9 }); s.band(-6, 9, R - 1, R - 0.5, '#ffd21a', 0.85); }, K.abstand)]
+    schritte: [pose({ blick: BLICK }, K.schritt), pose({ links: 1 }, K.schritt), pose({ x: 1.6, z: F, fuss: 0, weg: 0.35 }, K.schritt)]
   };
   U.starten({ standbild, vorspann, schritte: { blick, strasse, zeichen, abstand, ordnen: n => U.ordnen(n, SCHRITTE.map((k, i) => ({ ...k, bild: BILDER.schritte[i] }))), ende: n => U.ende(n, losfahren) } });
   if (window.radlFilm) window.radlLosfahren = { U, s, TEXT, SCHRITTE, mitteFeld, schritt: U.schritt, zeichnen: U.zeichnen, get sicht() { return U.sicht; }, get anzahl() { return U.anzahl; }, vorgabe: -1 }; // für die Prüfung
