@@ -2,7 +2,7 @@
    Aufruf: node werkzeuge/hindernisse-pruefen.cjs [Ordner für Bilder oder -] [Breite] [Höhe] [Autos vor dem ersten freien Blick] [Autos vor dem zweiten] [Verkehr am Lieferwagen, z. B. 111]
    Die Uhr der Seite wird von Hand weitergestellt. Jede Frage wird zuerst falsch beantwortet.
    Geprüft: Weg zurück zum Stadtplan, Vorspann, Wegweiser, Merksatz, alle Hinweise, Abstände (Autos zum Fuchs, Fuchs zur Baustelle, Autos zum Hindernis), kein Maulwurf in der Übung, nichts läuft aus dem Bild oder liegt übereinander,
-   Schlussaufgabe mit falschen Schritten, Pfeile mitten in jeder Bewegung, „Noch einmal“, Weg zum Stadtplan und von dort zurück. */
+   Schlussaufgabe mit falschen Schritten und Zahlen auf den angetippten Bildern, Pfeile mitten in jeder Bewegung, „Noch einmal“, Weg zum Stadtplan und von dort zurück. */
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const ordner = process.argv[2] === '-' ? '' : process.argv[2], W = +process.argv[3] || 1180, H = +process.argv[4] || 820, HINTEN = +(process.argv[5] ?? 1), WIEDER = +(process.argv[6] ?? 1), FALL = [...(process.argv[7] || '111')].map(Number), fehler = [];
 const soll = (gut, was) => { if (!gut) { fehler.push(was); console.error('FEHLER: ' + was); } };
@@ -35,7 +35,10 @@ const soll = (gut, was) => { if (!gut) { fehler.push(was); console.error('FEHLER
   const klick = w => p.click(`#antworten [data-wert="${w}"]`), weiter = async wo => { soll((await lage()).bereit, wo + ': Pfeil weiter wird nicht dunkel'); await p.click('#weiter'); };
   // Fährt weiter und misst dabei: Autos zum Lenker des Fuchses (mindestens 1,5 m), Autos und Lenker zum Hindernis
   const messen = async (sek, wo) => { let auto = 99, gegen = 99; for (let k = 0; k < sek * 5; k++) { await vor(0.2); const l = await lage(), h = l.h; if (l.auto && Math.abs(l.auto[0] - h.x) < 3.2) auto = Math.min(auto, h.z - 0.32 - (l.auto[1] + 1.08)); if (l.gegen && Math.abs(l.gegen[0] - h.x) < 3.2) gegen = Math.min(gegen, h.z - 0.32 - (l.gegen[1] + 1.08)); if (l.auto && l.auto[0] > 5 && l.auto[0] < 14.5) soll(1 - (l.auto[1] + 1.08) >= 0.5, `${wo}: Auto streift das Hindernis`); if (h.x > 6 && h.x < 13.4) soll(1 - (h.z + 0.32) >= 1, `${wo}: Fuchs ist zu nah am Hindernis`); } return { auto, gegen }; };
-  const nein = async (w, hilfe) => { await klick(w); await vor(0.6); await steht(['Schau noch einmal genau hin.', hilfe], 'Hinweis bei ' + w); };
+  // Zahlen auf den Bildern: Jeder richtige Schritt bekommt die nächste Zahl, ein falscher keine
+  const reihe = []; const zahlen = async wo => { const da = await p.evaluate(() => [...document.querySelectorAll('#antworten .nummern b')].sort((a, c) => a.textContent - c.textContent).map(b => b.textContent + b.closest('[data-wert]').dataset.wert).join()); soll(da === reihe.map((w, i) => i + 1 + w).join(), `${wo}: Zahlen auf den Bildern: ${da}`); };
+  const tut = async w => { reihe.push(w); await klick(w); await vor(0.2); await zahlen('nach ' + w); };
+  const nein = async (w, hilfe) => { await klick(w); await vor(0.6); await steht(['Schau noch einmal genau hin.', hilfe], 'Hinweis bei ' + w); await zahlen('Hinweis bei ' + w); };
 
   // Station
   soll(await p.isVisible('#zuruebung') && await p.isVisible('#zummerksatz'), 'Knöpfe fehlen beim Öffnen'); await passt('Station'); await bild('station');
@@ -67,15 +70,15 @@ const soll = (gut, was) => { if (!gut) { fehler.push(was); console.error('FEHLER
   // Schlussaufgabe
   await vor(2.2); await steht(TEXT.selbst.frage, 'Schluss'); await passt('Schluss'); await imBild('Schluss'); await bild('selbst'); soll(await p.evaluate(() => radlHindernisse.s.art === 'lieferwagen'), 'Lieferwagen fehlt');
   for (const w of ['links', 'warten', 'vorbei', 'rechts']) await nein(w, HILFE.hinten);
-  const schaut = async auto => { await klick('schauen'); await vor(3); await steht(TEXT.selbst.schaut, 'schaut'); soll(!!(await lage()).auto === auto, 'Auto von hinten falsch'); await passt('schaut'); await bild('selbst-schaut'); };
-  const warten = async wo => { await klick('warten'); const m = await messen(6.4, wo); soll(Math.min(m.auto, m.gegen) >= 1, wo + ': zu eng'); await steht(TEXT.selbst.gewartet, wo); };
+  const schaut = async auto => { await tut('schauen'); await vor(3); await steht(TEXT.selbst.schaut, 'schaut'); soll(!!(await lage()).auto === auto, 'Auto von hinten falsch'); await passt('schaut'); await bild('selbst-schaut'); };
+  const warten = async wo => { await tut('warten'); const m = await messen(6.4, wo); soll(Math.min(m.auto, m.gegen) >= 1, wo + ': zu eng'); await steht(TEXT.selbst.gewartet, wo); };
   await schaut(!!FALL[0]); if (FALL[0]) { for (const w of ['links', 'vorbei', 'schauen']) await nein(w, HILFE.auto); await warten('wartet rechts'); await nein('links', HILFE.hinten); await schaut(false); }
-  await nein('warten', HILFE.niemand); await nein('vorbei', HILFE.zeigen); await nein('rechts', HILFE.rechts); await klick('links'); await vor(6); l = await steht(TEXT.selbst.links, 'links eingeordnet'); soll(Math.abs(l.h.x - 2.6) < 0.01 && !!l.gegen === !!FALL[1], 'Fuchs wartet nicht am Lieferwagen'); await imBild('eingeordnet'); await passt('eingeordnet'); await bild('selbst-links');
+  await nein('warten', HILFE.niemand); await nein('vorbei', HILFE.zeigen); await nein('rechts', HILFE.rechts); await tut('links'); await vor(6); l = await steht(TEXT.selbst.links, 'links eingeordnet'); soll(Math.abs(l.h.x - 2.6) < 0.01 && !!l.gegen === !!FALL[1], 'Fuchs wartet nicht am Lieferwagen'); await imBild('eingeordnet'); await passt('eingeordnet'); await bild('selbst-links');
   if (FALL[1]) {
     for (const w of ['links', 'vorbei']) await nein(w, HILFE.gegen); await warten('wartet links'); for (const w of ['links', 'vorbei', 'warten']) await nein(w, HILFE.inzwischen);
-    await schaut(!!FALL[2]); if (FALL[2]) { await nein('vorbei', HILFE.auto); await warten('wartet noch einmal'); await schaut(false); } await nein('vorbei', HILFE.zeigen); await klick('links'); await vor(1.4); soll((await steht(TEXT.selbst.arm, 'Arm')).h.links === 1, 'Arm links'); await bild('selbst-arm');
+    await schaut(!!FALL[2]); if (FALL[2]) { await nein('vorbei', HILFE.auto); await warten('wartet noch einmal'); await schaut(false); } await nein('vorbei', HILFE.zeigen); await tut('links'); await vor(1.4); soll((await steht(TEXT.selbst.arm, 'Arm')).h.links === 1, 'Arm links'); await bild('selbst-arm');
   }
-  await nein('rechts', HILFE.rechts); await klick('vorbei'); await messen(6, 'Vorbeifahrt'); await steht(TEXT.selbst.vorbei, 'vorbei'); await bild('selbst-vorbei'); for (const w of ['schauen', 'links', 'warten', 'vorbei']) await nein(w, HILFE.einordnen); await klick('rechts'); await messen(5, 'einordnen'); await steht(TEXT.selbst.gut, 'geschafft', true); await passt('geschafft'); await imBild('geschafft'); await bild('selbst-gut'); await weiter('Schluss');
+  await nein('rechts', HILFE.rechts); await tut('vorbei'); await messen(6, 'Vorbeifahrt'); await steht(TEXT.selbst.vorbei, 'vorbei'); await bild('selbst-vorbei'); for (const w of ['schauen', 'links', 'warten', 'vorbei']) await nein(w, HILFE.einordnen); await tut('rechts'); await messen(5, 'einordnen'); await steht(TEXT.selbst.gut, 'geschafft', true); await passt('geschafft'); await imBild('geschafft'); await bild('selbst-gut'); await weiter('Schluss');
   // Ende
   await vor(0.1); await steht(TEXT.ende.frage, 'Ende'); soll(await p.evaluate(() => !document.body.classList.contains('selbst') && radlHindernisse.s.art === 'baustelle'), 'Lieferwagen ist noch da'); await passt('Ende'); await vor(5); await bild('ende'); await messen(12, 'Schlussfahrt'); await imBild('Ende'); l = await lage(); soll(l.offen === 0 && l.h.z === 2.45 && l.h.x > 20, 'Schlussfahrt'); soll(await p.isDisabled('#weiter'), 'Pfeil am Ende');
   // Noch einmal, nur mit den Pfeilen, mitten in den Bewegungen

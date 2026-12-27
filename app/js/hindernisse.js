@@ -150,7 +150,7 @@
       U.beiTipp((x, y) => { let wer = null, d0 = 40; for (const [n, z] of SPUREN) for (let i = 0; i <= 8; i++) { const q = s.aufSchirm(L + i * 0.32, 0.05, z), d = Math.hypot(q.x - x, q.y - y); if (d < d0) { d0 = d; wer = n; } } if (wer) antwort(wer); });
     });
     const b = p()[1]; s.leer(); U.aufsBild(''); U.haken(b.x, b.y); const gruen = s.band(VORN, 12.5, KANTE - 1, KANTE, '#35b565', 0); lauf(1.6, t => { gruen.material.opacity = 0.85 * weich(t * 2 - 1); }); await vorbeifahren(NEBEN, { ...spurbild(), x: spurbild().x - NEBEN + 1.2 });
-    const mass = () => { const [i, a] = [KANTE - 1, KANTE].map(z => s.aufSchirm(NEBEN + 2.5, 0.08, z)), y = i.y; for (const w of auflage.querySelectorAll('path')) w.setAttribute('d', `M${i.x + 3} ${y}H${a.x - 3}M${i.x + 12} ${y - 8}L${i.x + 3} ${y}l9 8M${a.x - 12} ${y - 8}L${a.x - 3} ${y}l-9 8`); const m = auflage.querySelector('.mass'); m.style.left = i.x - 12 - m.offsetWidth + 'px'; m.style.top = y + 'px'; };
+    const mass = () => { const [i, a] = [KANTE - 1, KANTE].map(z => s.aufSchirm(NEBEN + (U.hochkant() && innerHeight < 740 ? -0.6 : 2.5), 0.08, z)), y = i.y; for (const w of auflage.querySelectorAll('path')) w.setAttribute('d', `M${i.x + 3} ${y}H${a.x - 3}M${i.x + 12} ${y - 8}L${i.x + 3} ${y}l9 8M${a.x - 12} ${y - 8}L${a.x - 3} ${y}l-9 8`); const m = auflage.querySelector('.mass'); m.style.left = i.x - 12 - m.offsetWidth + 'px'; m.style.top = y + 'px'; };
     U.aufsBild('<svg class="masslinien" aria-hidden="true"><path/><path/></svg><p class="mass">1 Meter</p>', mass); await U.geschafft('abstand');
   }
 
@@ -188,8 +188,8 @@
       },
       async rechts() { if (z.ort !== 'vorbei') return z.ort === 'rechts' && !z.frisch ? HILFE.hinten : HILFE.rechts; await wiederRechts(K.folge); z.ort = 'fertig'; sagen(T.gut, true); RadlTon.richtig(); fertig(); }
     };
-    U.bilder([['Nach hinten schauen', 'schauen'], ['Handzeichen links', 'links'], ['Warten', 'warten'], ['Vorbeifahren', 'vorbei'], ['Handzeichen rechts', 'rechts']].map(([n, w]) => [n, w, BILDER.tun[w]]), async wie => {
-      if (!frei) return; sperren(true); RadlTon.tipp(); const hilfe = await TUN[wie](); if (hilfe) U.hinweis(hilfe); if (z.ort !== 'fertig') sperren(false);
+    U.bilder([['Nach hinten schauen', 'schauen'], ['Handzeichen links', 'links'], ['Warten', 'warten'], ['Vorbeifahren', 'vorbei'], ['Handzeichen rechts', 'rechts']].map(([n, w]) => [n, w, BILDER.tun[w]]), async (wie, k) => { // was nicht geht, meldet sich sofort. Alles andere war richtig und bekommt gleich beim Losfahren seine Zahl
+      if (!frei) return; sperren(true); RadlTon.tipp(); const tat = TUN[wie](), hilfe = await Promise.race([tat, lauf(0.1)]); if (hilfe === undefined) U.nummer(k); else if (hilfe) U.hinweis(hilfe); await tat; if (z.ort !== 'fertig') sperren(false);
     }); U.messen(); sperren(true);
     U.sicht = { ...U.sicht, k: ab(K.weit, START - 4) }; flug(ab(K.folge, START), 1.8); await fahre(1.8, START, F, { aus: 0.5 }); sperren(false); await ende; sperren(true); await U.geschafft('selbst');
   }
