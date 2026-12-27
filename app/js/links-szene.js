@@ -78,7 +78,7 @@
     // ---------- Autos und Fußgänger
     anfang() {
       super.anfang(); const mal = (farbe, name) => { const a = this.auto, r = this.raeder, b = this.bremslicht, k = this.karosse, w = this.autoWerte; this.autoBauen(); const neu = { g: this.auto, r: this.raeder, b: this.bremslicht }; neu.g.traverse(m => { if (m.isMesh && m.material.color && m.material.color.getHexString() === 'e8413a') m.material.color.set(farbe); }); neu.g.visible = false; this.autos[name] = neu; Object.assign(this, { auto: a, raeder: r, bremslicht: b, karosse: k, autoWerte: w }); };
-      this.autos = { hinten: { g: this.auto, r: this.raeder, b: this.bremslicht } }; mal('#3a7bc8', 'vorn'); mal('#f2b632', 'quer');
+      this.autos = { hinten: { g: this.auto, r: this.raeder, b: this.bremslicht } }; mal('#3a7bc8', 'vorn'); mal('#f2b632', 'quer'); mal('#f3f5f6', 'wartet');
       this.extra = new T.Group(); this.szene.add(this.extra); this.leute = []; this.person = global.RadlSchilderwelt.Kreuzung.prototype.person; this.mann = this.person(0, 0, { jacke: '#7a5bb5', hose: '#41607a', haar: '#5a3a22' }); this.mann.g.visible = false;
       this.fuchs.rotation.order = 'YXZ'; this.ort('kreuzung'); this.phase(0);
     }
@@ -86,8 +86,9 @@
       const a = this.autos[name]; a.g.visible = x != null; if (x != null) { const p = a.g.position, d = Math.hypot(x - p.x, z - p.z); a.weg = (a.weg || 0) + (d < 3 ? d : 0); p.set(x, 0.02, z); a.g.rotation.y = grad * G; for (const w of a.r) w.rotation.z = -a.weg / 0.36; for (const b of a.b) b.material.color.set(brems ? '#ff2f26' : '#a11d1c'); } this.schatten();
     }
     hinten(...p) { this.fahr('hinten', ...p); } vorn(...p) { this.fahr('vorn', ...p); } quer(...p) { this.fahr('quer', ...p); }
+    wartet(...p) { this.fahr('wartet', ...p); } // weiß, damit niemand es für das rote Auto hält, das den Fuchs vorher überholt hat
     mensch(x, z, grad = 0, weg = 0, gang = 0) { const m = this.mann; m.g.visible = x != null; if (x != null) { const strasse = Math.abs(x) < R; m.g.position.set(x, strasse ? 0.03 : 0.13, z); m.g.rotation.y = grad * G; m.gehen(weg / 0.62 * Math.PI, 0.4 * gang); } this.schatten(); }
-    wegraeumen() { super.wegraeumen(); if (this.autos) { this.vorn(); this.quer(); this.mensch(); } Object.assign(this.haltung, { ab: 0, weit: 0, gang: 0, y: 0, neig: 0 }); }
+    wegraeumen() { super.wegraeumen(); if (this.autos) { this.vorn(); this.quer(); this.wartet(); this.mensch(); } Object.assign(this.haltung, { ab: 0, weit: 0, gang: 0, y: 0, neig: 0 }); }
     phase(n) { this.ph = n; const a = AMPEL[n]; this.ampelStand(a, a); }
 
     // ---------- Fuchs

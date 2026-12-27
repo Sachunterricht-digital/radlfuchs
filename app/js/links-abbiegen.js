@@ -44,7 +44,7 @@
       fuchs: ['Der Fuchs wartet.', 'Er möchte links abbiegen. Deshalb lässt er den Gegenverkehr zuerst durch.'] },
     nochmal: { stopp: 'Stopp 6 von 8', frage: ['Das Auto ist vorbei. Was macht der Fuchs jetzt?', 'Er hat gewartet und möchte abbiegen.'],
       los: [NOCHMAL, 'Während der Fuchs gewartet hat, kann von hinten jemand gekommen sein.'],
-      frei: [GENAU, 'Das rote Auto wartet hinter dem Fuchs. Niemand überholt ihn. ' + (NOCH_EIN_HANDZEICHEN ? 'Der Fuchs gibt noch einmal ein Handzeichen nach links.' : 'Mit beiden Händen am Lenker kann er abbiegen.')] },
+      frei: [GENAU, 'Ein weißes Auto wartet hinter dem Fuchs. Niemand überholt ihn. ' + (NOCH_EIN_HANDZEICHEN ? 'Der Fuchs gibt noch einmal ein Handzeichen nach links.' : 'Mit beiden Händen am Lenker kann er abbiegen.')] },
     bogen: { stopp: 'Stopp 7 von 8', frage: ['Welchen Weg fährt der Fuchs?', 'Tippe auf einen Pfeil.'],
       gut: [GENAU, 'Mit beiden Händen am Lenker fährt der Fuchs in einem großen Bogen. So kommt er auf die rechte Seite der neuen Straße.'],
       eng: [NOCHMAL, 'Dieser Pfeil führt auf die linke Seite der neuen Straße. Dort kommen dem Fuchs Autos entgegen.'] },
@@ -59,7 +59,7 @@
       gut: [GENAU, 'Das blaue Auto kommt dem Fuchs entgegen und hat auch Grün. Das gelbe Auto muss bei Rot warten.'],
       gelb: [NOCHMAL, 'Das gelbe Auto kommt von links. Seine Ampel zeigt Rot.'] },
     selbst: { stopp: 'Jetzt du', frage: ['Führe den Fuchs nach links über die Kreuzung.', 'Was macht er zuerst? Tippe auf ein Bild.'],
-      schaut: ['Der Fuchs schaut nach hinten.', 'Was macht er als Nächstes?'], wartet: ['Das rote Auto wartet hinter dem Fuchs.', 'Niemand überholt ihn. Was macht der Fuchs als Nächstes?'], arm: ['Der Fuchs gibt ein Handzeichen nach links.', 'Was macht er als Nächstes?'], mitte: ['Der Fuchs steht links in seiner Spur.', 'Was macht er als Nächstes?'],
+      schaut: ['Der Fuchs schaut nach hinten.', 'Was macht er als Nächstes?'], wartet: ['Ein weißes Auto wartet hinter dem Fuchs.', 'Niemand überholt ihn. Was macht der Fuchs als Nächstes?'], arm: ['Der Fuchs gibt ein Handzeichen nach links.', 'Was macht er als Nächstes?'], mitte: ['Der Fuchs steht links in seiner Spur.', 'Was macht er als Nächstes?'],
       gewartet: ['Das Auto ist vorbei.', 'Was macht der Fuchs als Nächstes?'], autos: ['Die Autos sind vorbei.', 'Was macht der Fuchs als Nächstes?'], mensch: ['Ein Fußgänger möchte über die Straße gehen.', 'Was macht der Fuchs jetzt?'],
       gut: [GENAU, 'Der Fuchs ist sicher nach links abgebogen.'] },
     ende2: { frage: ['Geschafft', 'Bei Grün lässt du beim Linksabbiegen den Gegenverkehr und die Fußgänger zuerst durch. Beim nächsten Mal kommen andere Autos.'] },
@@ -146,7 +146,7 @@
   async function hintenWeg() { s.leer(); if (auge) auge.remove(); await U.fensterZu(); }
 
   const wuerfeln = () => U.ziehen('hinten', () => { const v = window.radlFilm && radlLinks.vorgabe; return v && v.hinten >= 0 ? v.hinten : +(Math.random() < 0.7); }); // Autos vor dem ersten freien Blick
-  const dahinter = (brems = true) => s.hinten(s.haltung.x - 8.5, 1.4, 0, brems); // das rote Auto bleibt hinter dem eingeordneten Fuchs und wartet
+  const dahinter = (brems = true) => s.wartet(s.haltung.x - 8.5, 1.4, 0, brems); // ein weißes Auto bleibt hinter dem eingeordneten Fuchs und wartet
   async function hintenFrei(T, frage, noch, rollt) { // rollt: Meter, die der Fuchs beim Schauen und beim Warten weiterfährt
     for (; ; noch--) {
       const auto = noch > 0, x0 = s.haltung.x; if (rollt) await lauf(1.1, t => { const x = x0 + rollt * strecke(t, 0.2, 0.4); s.stelle({ x, weg: x }); }); await hintenAuf(frage); await hintenKommt(1.8, auto);
