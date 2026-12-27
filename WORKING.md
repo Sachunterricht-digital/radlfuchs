@@ -102,6 +102,9 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt, also in den Kleinen Übungen und im Stadtplan
 - **Banner (entschieden 26.12.2026):** Bewegt sind nur Wolken und Schwanz, sonst steht alles still. Kein fahrender Radfahrer. Die drei Bilder `banner-schwanz*.webp` macht `werkzeuge/banner-schwanz.py` aus `banner.webp`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
+- **Drei Angebote auf der Startseite (Thomas, 27.12.2026):** Kleine Übungen und Stadtplan tragen die kleine Marke „digital“, Arbeitsblätter die Marke „analog“ (`class="art"`). Die Probeszene „Wer darf zuerst fahren?“ ist weg
+  - **Arbeitsblätter:** Der Banner führt zur Sammlung `app/arbeitsblaetter.html`. Jede Station mit `blatt` in `js/stationen.js` bekommt dort eine Karte, dazu gehört ein Bild `bilder/blatt-<Seite der Station>.webp` (640 Pixel breit). Solange `RadlBlatt.online` aus ist, steht dort „Kommt bald“
+  - **Lösungen (Thomas, 27.12.2026):** eigener Abschnitt unter den Blättern, öffentlich wie die Blätter, `Losfahren-Loesung.pdf` neben `Losfahren-Arbeitsblatt.pdf`. Am Schild und am Ende der Übung steht nur das Blatt
 - **Kleine Übungen (entschieden 26.12.2026):** Banner auf der Startseite, darunter die Übungen als Karten zum Wischen, mit Pfeil ab drei Karten. Nur auf der Startseite, nicht im Stadtplan
   - **Karten:** in `app/index.html`. „Wird noch gebaut“ bleibt, bis die Übung spielbar ist, dann wird die Karte zum Link mit „Starten“ und rückt nach vorn. Perspektivwechsel, Schilder erkennen und Das verkehrssichere Fahrrad sind verlinkt
   - **„Alle zeigen“:** erst ab etwa acht Übungen

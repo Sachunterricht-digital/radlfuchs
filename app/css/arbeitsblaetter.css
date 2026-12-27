@@ -1,0 +1,16 @@
+/* Sammlung der Arbeitsblätter (arbeitsblaetter.html) */
+.sammlung{min-height:100vh;background:var(--hh);padding:24px max(24px,calc((100vw - 1068px)/2)) 64px}
+.sammlung h1{font-size:40px;color:var(--p);margin-top:32px}
+.sammlung main>p{margin-top:10px;max-width:620px;text-wrap:pretty}
+.sammlung ul+h1{margin-top:64px}.sammlung ul+h1+ul{margin-top:20px}#loesungen h2{margin-top:0}#loesungen .knopf{background:var(--hh);color:var(--p)}
+.sammlung ul{list-style:none;margin-top:32px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px}
+.sammlung li{display:flex}
+.sammlung li>*{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff;border-radius:14px;padding:18px 18px 20px}
+/* Vom Blatt ist die obere Hälfte zu sehen, das reicht zum Wiedererkennen */
+.blatt{aspect-ratio:1/1.02;overflow:hidden;border:1px solid var(--l);border-radius:6px}
+.blatt img{width:100%;height:auto}
+.sammlung li a:active .knopf{transform:scale(.97);background:var(--p2)}.sammlung li a:focus-visible{border-radius:14px}
+.sammlung h2{display:flex;gap:12px;font-size:22px;color:var(--p);margin:16px 0 14px}
+.sammlung li p{font-size:16px;color:var(--m)}
+.sammlung li .knopf{margin-top:auto;font-size:18px;padding:13px 20px}
+@media(max-width:520px){.sammlung{padding:16px 20px 48px}.sammlung h1{font-size:32px;margin-top:24px}.sammlung ul{grid-template-columns:1fr;gap:20px}}
