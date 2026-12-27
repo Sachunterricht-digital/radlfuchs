@@ -71,17 +71,25 @@ soll(rechts('s') === 'o' && rechts('o') === 'n' && rechts('n') === 'w' && rechts
   soll(gelbVonHinten && gelbVonOben, 'Animation: gelbe Straße fehlt von hinten oder von oben'); await vor(0.2);
   soll(!(await p.evaluate(() => document.body.classList.contains('steigt'))), 'Animation endet nicht');
 
+  // Rückflug: Die gelbe Straße bleibt liegen, bis das Bild wieder von oben zu sehen ist
+  const vonOben = async (gelbArm, wo) => { await vor(3); const l = await lage(), [gx, gz] = HER[gelbArm]; soll(await p.evaluate(() => radlVorfahrt.sicht.k.el) === 60, wo + ': noch nicht von oben'); soll(l.gelb && l.gelb.x * gx + l.gelb.z * gz > 8 && l.schild, wo + ': gelbe Straße fehlt von oben'); await passt(wo); };
+  const mitschauen = async (n, wo) => { // hinter den Fuchs und zurück
+    const a = FAELLE[n].wer[0][1]; await vor(3.7); const l = await lage(), [gx, gz] = HER[rechts(a)]; soll(l.gelb && l.gelb.x * gx + l.gelb.z * gz > 8 && l.schild === 'rechts vom Fuchs', wo + ': gelbe Straße liegt nicht rechts vom Fuchs'); soll(l.h.blick > 45, wo + ': Fuchs schaut nicht nach rechts');
+    soll(await p.evaluate(([x, z]) => { radlVorfahrt.zeichnen(); const s = radlVorfahrt.s, o = s.standort('fuchs'), A = s.aufSchirm(o.x, 0.8, o.z), B = s.aufSchirm(9 * x, 0, 9 * z); return B.x > A.x && radlVorfahrt.sicht.k.el < 45; }, [gx, gz]), wo + ': Kamera ist nicht hinter dem Fuchs'); await passt(wo); await bild(wo); await vor(1.2); await vonOben(rechts(a), wo + ', Rückflug'); await bild(wo + '-oben'); await vor(1.4);
+  };
+
   // ---------- Kreuzungen
   const falsch = async (wer, da, wo, zurueckZu) => {
     const [, a] = da.find(w => w[0] === wer), r = da.find(w => w[1] === rechts(a)); soll(r, `${wo}: ${wer} hätte freie Fahrt`); if (wo.startsWith('Knobel')) await klick(wer); else await tipp(wer); await vor(2.8);
     const l = await steht(['Schau noch einmal genau hin.', `Rechts ${NAME[wer][1]} kommt ${NAME[r[0]][2]}. Deshalb wartet ${NAME[wer][2]}.`], `${wo}, ${wer} falsch`); const [gx, gz] = HER[rechts(a)]; soll(l.gelb && l.gelb.x * gx + l.gelb.z * gz > 8, `${wo}: gelbe Straße liegt nicht rechts von ${wer}`); soll(l.schild === 'rechts ' + NAME[wer][1], wo + ': Beschriftung');
     const o = await p.evaluate(([w, r]) => { radlVorfahrt.zeichnen(); const s = radlVorfahrt.s, a = s.standort(w), b = s.standort(r), A = s.aufSchirm(a.x, 0.8, a.z), B = s.aufSchirm(b.x, 0.8, b.z), u = innerHeight - radlVorfahrt.sicht.unten; return { rechts: B.x > A.x, da: [A, B].every(q => q.x > 0 && q.x < innerWidth && q.y > 0 && q.y < u) }; }, [wer, r[0]]); soll(o.rechts, `${wo}: Auf dem Bild von hinten ist ${r[0]} nicht rechts von ${wer}`); soll(o.da, `${wo}: ${wer} oder ${r[0]} ist von hinten nicht zu sehen`);
-    await passt(`${wo}, hinter ${wer}`); await bild(`${wo}-hinter-${wer}`); await klick('zurueck'); await vor(1.6); await steht(zurueckZu, wo + ' nach dem Zurück');
+    await passt(`${wo}, hinter ${wer}`); await bild(`${wo}-hinter-${wer}`); await klick('zurueck'); await vonOben(rechts(a), wo + ', Rückflug'); await vor(1.4); await steht(zurueckZu, wo + ' nach dem Zurück');
   };
   const kreuzung = async n => {
-    const f = FAELLE[n], T = TEXT[n], da = f.wer.slice(); await vor(0.7); const l = await steht(T.frage, n); soll(l.ort === f.platz && (f.platz === 'kreuzung' || l.ohne === f.ohne), n + ': falscher Ort'); soll(Object.keys(l.wer).sort().join() === f.wer.map(w => w[0]).sort().join(), n + ': falsche Fahrzeuge');
+    const f = FAELLE[n], T = TEXT[n], da = f.wer.slice(); await vor(0.7); if (T.sicht) { await steht(T.sicht, n + ', Flug'); await vor(0.9); await mitschauen(n, n + '-flug'); } const l = await steht(T.frage, n); soll(l.ort === f.platz && (f.platz === 'kreuzung' || l.ohne === f.ohne), n + ': falscher Ort'); soll(Object.keys(l.wer).sort().join() === f.wer.map(w => w[0]).sort().join(), n + ': falsche Fahrzeuge');
     for (const [w, a] of f.wer) { const o = l.wer[w]; soll(o.x * HER[a][0] + o.z * HER[a][1] > 6.5, `${n}: ${w} steht in der falschen Straße`); } await passt(n); await bild(n);
     soll(await p.evaluate(w => { radlVorfahrt.zeichnen(); const s = radlVorfahrt.s, u = innerHeight - radlVorfahrt.sicht.unten; return w.every(n => { const o = s.standort(n), l = n === 'fuchs' ? 0.9 : n === 'lieferwagen' ? 2.7 : 2.1, quer = Math.abs(o.x) > Math.abs(o.z); return [-l, l].every(d => { const q = s.aufSchirm(o.x + (quer ? d : 0), 0.3, o.z + (quer ? 0 : d)); return q.x > 0 && q.x < innerWidth && q.y > 0 && q.y < u; }); }); }, f.wer.map(w => w[0])), n + ': ein Fahrzeug ist nicht im Bild');
+    await klick('sicht'); await mitschauen(n, n + '-knopf'); await steht(T.frage, n + ' nach dem Mitschauen');
     for (let i = 0; i < f.folge.length - 1; i++) {
       for (const [w] of da.filter(w => w[0] !== f.folge[i])) await falsch(w, da, n, i ? T.dann : T.frage); await tipp(f.folge[i]); await vor(0.1); const letzter = i === f.folge.length - 2; await steht(letzter ? T.gut : T.dann, `${n}, ${f.folge[i]}`, letzter); da.splice(da.findIndex(w => w[0] === f.folge[i]), 1); await fahren(1.4, n); await bild(`${n}-${f.folge[i]}`); await fahren(1.6, n);
     }

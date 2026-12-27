@@ -1,6 +1,7 @@
 /* Station 4 Rechts vor Links. Hier stehen Texte und Ablauf. Motor ist gefuehrt.js, Rahmen station.js, Kreuzungen vorfahrt-szene.js.
    Ablauf: Eine kurze Animation zeigt einmal, was „rechts vom Fuchs“ heißt, zuerst von hinten, dann von oben (film). Danach entscheiden die SuS sechs Kreuzungen und eine Knobelaufgabe.
    Zum Schluss ordnen sie sechs Orte zu: Gilt hier rechts vor links? Dann folgt das Arbeitsblatt.
+   Vor der dritten Kreuzung kommt der Fuchs zum ersten Mal von oben ins Bild: Die Kamera fliegt hinter ihn und wieder nach oben, die Straße rechts von ihm bleibt dabei gelb (mitschauen). An jeder Kreuzung können die SuS diesen Flug selbst starten.
    Kern: Rechts zählt vom Fahrzeug aus, nicht auf dem Bild. Bei einer falschen Antwort fährt die Kamera hinter das angetippte Fahrzeug, dort ist die Straße rechts davon gelb.
    FAELLE  je Kreuzung: wer aus welcher Straße kommt [Name, Straße, Ziel], platz, ohne (fehlende Straße) und die richtige Reihenfolge (folge). Die Prüfung rechnet sie nach
    ORTE    Schlussaufgabe. gilt: 'ja' oder 'nein'
@@ -22,7 +23,8 @@
       gut: [GENAU, 'Der Fuchs schaut noch einmal nach links und rechts.'], auto: ['Von rechts kommt ein blaues Auto.', 'Der Fuchs wartet noch einmal.'], frei: ['Jetzt ist alles frei.', 'Der Fuchs fährt weiter.'] },
     k2: { stopp: 'Kreuzung 2 von 6', frage: ['Wer fährt zuerst?', 'Der Lieferwagen ist viel größer als der Fuchs. ' + TIPPE],
       gut: [GENAU, 'Rechts vom Fuchs kommt niemand. Wie groß ein Fahrzeug ist, spielt keine Rolle.'] },
-    k3: { stopp: 'Kreuzung 3 von 6', frage: ['Wer fährt zuerst?', 'Das blaue Auto biegt ab. Der Fuchs fährt geradeaus. ' + TIPPE],
+    k3: { stopp: 'Kreuzung 3 von 6', sicht: ['Der Fuchs kommt jetzt von oben.', 'Schau mit ihm auf die Kreuzung. Achte darauf, was rechts von ihm ist.'],
+      frage: ['Wer fährt zuerst?', 'Das blaue Auto biegt ab. Der Fuchs fährt geradeaus. ' + TIPPE],
       gut: [GENAU, 'Auf dem Bild kommt das blaue Auto von links. Für den Fuchs kommt es von rechts.'] },
     k4: { stopp: 'Kreuzung 4 von 6', frage: ['Wer fährt zuerst?', 'Überlege bei jedem Fahrzeug: Kommt rechts davon jemand? ' + TIPPE],
       gut: [GENAU, 'Rechts vom Fuchs kommt niemand. Das rote Auto wartet, denn von rechts kommt der Fuchs.'] },
@@ -75,7 +77,7 @@
   let gelb = null;
   function rechtsZeigen(wer, arm) {
     const m = s.rechts(arm, 0); if (!m) return Promise.resolve(); const e = document.createElement('b'), [x, z] = s.punkt(RECHTS[arm], -11.6, GEGENSPUR); e.className = 'schildchen'; e.textContent = 'rechts ' + NAME[wer][1]; auflage.append(e); gelb = m;
-    s.nach = () => { if (!e.isConnected) { s.nach = null; return; } const p = s.aufSchirm(x, 0.05, z), b = e.offsetWidth / 2 + 10; U.stelle(e, { x: Math.max(b, Math.min(innerWidth - b, p.x)), y: p.y }); };
+    s.nach = () => { if (!e.isConnected) { s.nach = null; return; } const p = s.aufSchirm(x, 0.05, z), b = e.offsetWidth / 2 + 10; U.stelle(e, { x: Math.max(b, Math.min(innerWidth - b, p.x)), y: Math.max(28, Math.min(innerHeight - U.sicht.unten - 28, p.y)) }); };
     return lauf(0.6, t => { m.material.opacity = 0.85 * weich(t); e.style.opacity = weich(t * 1.4 - 0.4); });
   }
   const GEGENSPUR = -1.6;                                                  // Die Beschriftung liegt auf der Gegenspur und verdeckt das Auto nicht
@@ -102,14 +104,20 @@
   const tippAuf = () => new Promise(gut => { // Name des angetippten Fahrzeugs
     const fertig = wer => { U.beiTipp(null); RadlTon.tipp(); gut(wer); };
     U.beiTipp((px, py) => { const w = s.wohin(px, py); if (!w) return; const x = s.haltung.x + w.weit * Math.cos(w.grad * Math.PI / 180), z = s.haltung.z + w.weit * Math.sin(w.grad * Math.PI / 180); let wer = null, d0 = 1.1; for (const [n, arm] of steht) { const p = s.standort(n), quer = DREH[arm] % 180, l = HALB[n] + 0.5, b = n === 'fuchs' ? 0.75 : 1.45, d = Math.hypot(Math.max(0, Math.abs(x - p.x) - (quer ? b : l)), Math.max(0, Math.abs(z - p.z) - (quer ? l : b))); if (d < d0) { d0 = d; wer = n; } } if (wer) fertig(wer); });
-    [...auflage.querySelectorAll('.feld')].forEach((k, i) => { k.onclick = () => fertig(steht[i][0]); });
+    [...auflage.querySelectorAll('.feld')].forEach((k, i) => { k.onclick = () => fertig(steht[i][0]); }); if (steht.some(w => w[0] === 'fuchs')) schauKnopf(() => fertig('sicht'));
   });
   let gezeigt = ''; // neue Kreuzung: weich überblenden. Dieselbe noch einmal: gleich hinstellen
-  function zeigen(name) { zahlen = []; const auf = () => { U.beginn(name, { fuss: 1, neig: 0 }); hinstellen(name); U.sicht = { k: K.oben, ...RadlStation.rand() }; }; if (name === 'k1' || name === gezeigt) auf(); else blende(auf); gezeigt = name; }
+  function zeigen(name) { zahlen = []; const auf = () => { U.beginn(name, { fuss: 1, neig: 0 }); hinstellen(name); if (name !== 'knobel') { schauKnopf(null); U.messen(); } U.sicht = { k: K.oben, ...RadlStation.rand() }; }; if (name === 'k1' || name === gezeigt) auf(); else blende(auf); gezeigt = name; }
   const rechtsVon = arm => { const r = steht.find(w => w[1] === RECHTS[arm]); return r && r[0]; };
   async function ansehen(wer) { // falsche Antwort: hinter das Fahrzeug fahren, rechts davon kommt jemand
     const arm = steht.find(w => w[0] === wer)[1]; U.aufsBild(''); s.leer(); U.hinweis(hilfe(wer, rechtsVon(arm))); await flug(() => hinter(wer, arm), 1.5, { el: 44, halb: 9 }); await rechtsZeigen(wer, arm);
-    await new Promise(gut => { U.knoepfe([['Zurück zur Kreuzung', 'zurueck']], gut); }); antworten.replaceChildren(); gelbWeg();
+    await new Promise(gut => { U.knoepfe([['Zurück zur Kreuzung', 'zurueck']], gut); }); await zurueckNachOben();
+  }
+  const schauKnopf = tun => { U.knoepfe([['Mit dem Fuchs schauen', 'sicht']], tun || undefined); if (!tun) antworten.firstChild.style.visibility = 'hidden'; }; // ohne tun hält er nur den Platz frei, damit die Leiste nicht springt
+  // Die gelbe Straße bleibt auf dem Rückflug liegen: Was von hinten rechts war, liegt von oben manchmal links im Bild
+  async function zurueckNachOben() { schauKnopf(null); await flug(K.oben, 2.2, { el: 48 }); await lauf(1.4); gelbWeg(); }
+  async function mitschauen() { // einmal hinter den Fuchs und wieder nach oben. An Kreuzung 3 von selbst, sonst auf Wunsch
+    const arm = steht.find(w => w[0] === 'fuchs')[1]; U.aufsBild(''); s.leer(); await flug(() => hinter('fuchs', arm), 2.2, { el: 44, halb: 9 }); await bewege(0.4, { blick: 55 }); await rechtsZeigen('fuchs', arm); await lauf(1.5); await bewege(0.3, { blick: 0 }); await zurueckNachOben();
   }
   async function losfahren(wer, dauer) { // fährt über die Kreuzung, die Zahl bleibt neben dem Platz auf dem Gehweg stehen
     const i = steht.findIndex(w => w[0] === wer), [, arm, ziel] = steht[i], w = s.weg(wer, arm, ziel); steht.splice(i, 1); zahlen.push(s.punkt(arm, -HALT[wer], 4.7)); marken(false); U.ansagen(`${NAME[wer][0]} fährt.`);
@@ -117,9 +125,9 @@
     const weit = wer === 'fuchs' ? 24 : 34, sek = wer === 'fuchs' ? 5.6 : 4.4; const faehrt = lauf(sek, t => s.aufWeg(wer, w, weit * klemm(strecke(t, 0.55, 0.01)), ziel, wer === 'fuchs' ? { fuss: 1 - weich(t * 6) } : null)).then(() => s.fort(wer)); await (dauer ? lauf(dauer) : faehrt);
   }
   async function kreuzung(name) {
-    const f = FAELLE[name], T = TEXT[name], folge = f.folge.slice(), fuchsBleibt = name === 'k1'; zeigen(name); marken(true); U.messen();
+    const f = FAELLE[name], T = TEXT[name], folge = f.folge.slice(), fuchsBleibt = name === 'k1'; zeigen(name); marken(!T.sicht); U.messen(); if (T.sicht) { sagen(T.sicht); await lauf(1.6); await mitschauen(); marken(true); sagen(T.frage); }
     while (folge.length > 1) {
-      const wer = await tippAuf(); if (wer !== folge[0]) { await ansehen(wer); await flug(K.oben, 1.2, { el: 48 }); marken(true); sagen(folge.length === f.folge.length ? T.frage : T.dann); continue; }
+      const wer = await tippAuf(); schauKnopf(null); if (wer === 'sicht') { await mitschauen(); marken(true); continue; } if (wer !== folge[0]) { await ansehen(wer); marken(true); sagen(folge.length === f.folge.length ? T.frage : T.dann); continue; }
       RadlTon.richtig(); folge.shift(); const letzter = folge.length === 1; sagen(letzter ? T.gut : T.dann, letzter); await losfahren(wer, letzter ? 2.6 : 2.2); if (!letzter) marken(true);
     }
     if (!fuchsBleibt) await losfahren(folge[0]); await U.geschafft(name);
@@ -138,7 +146,7 @@
   async function knobel() {
     const T = TEXT.knobel, name = 'knobel'; zeigen(name); marken(false);
     const LISTE = [['Der Fuchs', 'fuchs'], ['Das rote Auto', 'rot'], ['Niemand', 'niemand']];
-    for (; ;) { const wie = await new Promise(gut => U.knoepfe(LISTE, (wert, k) => { if (wert === 'niemand') U.richtig(k); gut(wert); })); if (wie === 'niemand') break; await ansehen(wie); await flug(K.oben, 1.2, { el: 48 }); marken(false); sagen(T.frage); }
+    for (; ;) { const wie = await new Promise(gut => U.knoepfe(LISTE, (wert, k) => { if (wert === 'niemand') U.richtig(k); gut(wert); })); if (wie === 'niemand') break; await ansehen(wie); antworten.replaceChildren(); marken(false); sagen(T.frage); }
     sagen(T.gut, true); await lauf(0.4); await U.weiter(); antworten.replaceChildren(); sagen(T.einig); await losfahren('blau', 3); for (const w of ['gelb', 'rot']) await losfahren(w, 2.8); await losfahren('fuchs'); sagen(T.fertig); await U.geschafft(name);
   }
 
