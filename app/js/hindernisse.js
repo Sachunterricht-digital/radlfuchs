@@ -49,7 +49,7 @@
   };
   const HILFE = {
     hinten: 'Der Fuchs weiß noch nicht, ob hinter ihm jemand kommt.', auto: 'Hinter dem Fuchs ist ein Auto schon nah.', gegen: 'Von vorn kommt ein Auto. Der Lieferwagen steht auf der Straßenseite des Fuchses.',
-    inzwischen: 'Der Fuchs hat gewartet. Inzwischen kann von hinten jemand gekommen sein.', arm: 'Der Fuchs gibt das Handzeichen schon.', zeigen: 'Die anderen müssen sehen können, dass der Fuchs nach links fahren möchte.', niemand: 'Der Fuchs muss nicht warten. Die Straße ist frei.',
+    wieder: 'Seit dem ersten Blick kann von hinten jemand gekommen sein.', inzwischen: 'Der Fuchs hat gewartet. Inzwischen kann von hinten jemand gekommen sein.', arm: 'Der Fuchs gibt das Handzeichen schon.', zeigen: 'Die anderen müssen sehen können, dass der Fuchs nach links fahren möchte.', niemand: 'Der Fuchs muss nicht warten. Die Straße ist frei.',
     rechts: 'Der Fuchs ist noch nicht am Lieferwagen vorbei.', einordnen: 'Der Fuchs ist schon vorbei. Er möchte wieder auf die rechte Seite fahren.'
   };
   TEXT.selbst.hilfen = Object.values(HILFE);
@@ -174,21 +174,22 @@
   async function selbst() {
     const T = TEXT.selbst, [h1, g, h2] = U.ziehen('fall', verkehrZiehen), z = { ort: 'rechts', hinten: !!h1, nah: false, frisch: false, gegen: !!g, gewartet: false, arm: false }; document.body.classList.add('selbst'); U.beginn('selbst', { x: START - 4, z: F, fuss: 0 }); s.hindernis('lieferwagen'); beschreiben('einen Lieferwagen', 'der');
     let fertig, frei = false; const ende = new Promise(gut => { fertig = gut; }), sperren = zu => { frei = !zu; for (const k of antworten.children) k.disabled = zu; }, zu = async () => { if (s.fenster) { s.leer(); await U.fensterZu(); } if (s.haltung.blick) await bewege(0.3, { blick: 0 }); };
+    const noch = () => z.ort === 'rechts' ? HILFE.hinten : z.gewartet ? HILFE.inzwischen : HILFE.wieder; // vor dem Vorbeifahren schaut der Fuchs immer noch einmal, auch wenn er nicht warten musste
     const TUN = {
       async schauen() { // schauen darf er immer, solange er noch nicht vorbei ist
         if (z.ort === 'vorbei') return HILFE.einordnen; if (s.fenster) return z.nah ? HILFE.auto : ''; if (z.arm) await bewege(0.3, { links: 0 }); z.arm = false; await bewege(0.45, { blick: BLICK }); await U.fensterAuf(); await hintenKommt(1.6, z.hinten); U.vonHinten(z.hinten); s.faecher(FELD, 'blick'); z.nah = z.hinten; z.frisch = !z.hinten; sagen(T.schaut);
       },
       async links() {
-        if (z.ort === 'vorbei') return HILFE.einordnen; if (z.nah) return HILFE.auto; if (z.ort === 'mitte' && z.gegen) return HILFE.gegen; if (!z.frisch) return z.gewartet ? HILFE.inzwischen : HILFE.hinten; await zu();
-        if (z.ort === 'rechts') { await einordnen(z.gegen); z.ort = 'mitte'; sagen(T.links); U.ansagen(z.gegen ? 'Von vorn kommt ein blaues Auto.' : 'Von vorn kommt kein Auto.'); } else if (z.arm) return HILFE.arm; else { await bewege(0.4, { links: 1 }); z.arm = true; sagen(T.arm); }
+        if (z.ort === 'vorbei') return HILFE.einordnen; if (z.nah) return HILFE.auto; if (z.ort === 'mitte' && z.gegen) return HILFE.gegen; if (!z.frisch) return noch(); await zu();
+        if (z.ort === 'rechts') { await einordnen(z.gegen); z.ort = 'mitte'; z.frisch = false; sagen(T.links); U.ansagen(z.gegen ? 'Von vorn kommt ein blaues Auto.' : 'Von vorn kommt kein Auto.'); } else if (z.arm) return HILFE.arm; else { await bewege(0.4, { links: 1 }); z.arm = true; sagen(T.arm); }
       },
       async warten() {
         if (z.nah) { s.leer(); await U.fensterZu(); await hintenVorbei(z.ort === 'rechts' ? 0.5 : 0); z.nah = z.hinten = z.frisch = false; z.gewartet = z.ort === 'mitte'; sagen(T.gewartet); return; }
         if (z.ort === 'mitte' && z.gegen) { await zu(); await vornVorbei(); U.ansagen(''); z.gegen = z.frisch = false; z.gewartet = true; z.hinten = !!h2; sagen(T.gewartet); return; }
-        return z.ort === 'rechts' && !z.frisch ? HILFE.hinten : z.ort === 'mitte' && !z.frisch ? HILFE.inzwischen : z.ort === 'vorbei' ? HILFE.einordnen : HILFE.niemand;
+        return z.ort === 'vorbei' ? HILFE.einordnen : z.frisch ? HILFE.niemand : noch();
       },
       async vorbei() {
-        if (z.ort === 'vorbei') return HILFE.einordnen; if (z.nah) return HILFE.auto; if (z.ort === 'mitte' && z.gegen) return HILFE.gegen; if (!z.frisch) return z.gewartet ? HILFE.inzwischen : HILFE.hinten; if (z.ort === 'rechts' || z.gewartet && !z.arm) return HILFE.zeigen;
+        if (z.ort === 'vorbei') return HILFE.einordnen; if (z.nah) return HILFE.auto; if (z.ort === 'mitte' && z.gegen) return HILFE.gegen; if (!z.frisch) return noch(); if (z.ort === 'rechts' || z.gewartet && !z.arm) return HILFE.zeigen;
         await zu(); if (z.arm) await bewege(0.4, { links: 0 }); await vorbeifahren(DANACH, K.folge); z.ort = 'vorbei'; sagen(T.vorbei);
       },
       async rechts() { if (z.ort !== 'vorbei') return z.ort === 'rechts' && !z.frisch ? HILFE.hinten : HILFE.rechts; await wiederRechts(K.folge); z.ort = 'fertig'; sagen(T.gut, true); RadlTon.richtig(); fertig(); }
@@ -201,8 +202,10 @@
 
   // ---------- Ende: noch einmal die ganze Vorbeifahrt ohne Stopp
   async function fahrt() {
-    const k = { ...K.folge, x: 2.6, el: 21, halb: 3.3, breit: 1 }; s.stelle({ x: START, z: F, fuss: 0 }); U.sicht = { ...U.sicht, k: ab(K.folge, START) }; await flug(ab(k, START), 0.8); await fahre(0.8, START + 1.6, F, { an: 0.5, k, tun: t => ({ blick: BLICK * weich(t) }) }); await fahre(0.8, START + 3.4, F, { k, tun: t => ({ blick: BLICK * (1 - weich(t * 2 - 1)) }) });
-    await fahre(0.4, START + 4.4, F, { k, tun: t => ({ links: weich(t) }) }); await fahre(0.8, START + 6.4, F, { k }); await fahre(0.4, START + 7.4, F, { k, tun: t => ({ links: 1 - weich(t) }) }); await fahre(1.9, 6.4, VORBEI, { k }); await fahre(2.6, DANACH, VORBEI, { k });
+    const k = { ...K.folge, x: 2.6, el: 21, halb: 3.3, breit: 1 }, A = START - 8, hin = t => ({ blick: BLICK * weich(t) }), her = t => ({ blick: BLICK * (1 - weich(t * 2 - 1)) });
+    s.stelle({ x: A, z: F, fuss: 0 }); U.sicht = { ...U.sicht, k: ab(K.folge, A) }; await flug(ab(k, A), 0.8); await fahre(0.8, A + 1.6, F, { an: 0.5, k, tun: hin }); await fahre(0.8, A + 3.4, F, { k, tun: her });
+    await fahre(0.4, A + 4.4, F, { k, tun: t => ({ links: weich(t) }) }); await fahre(0.8, A + 6.4, F, { k }); await fahre(0.4, A + 7.4, F, { k, tun: t => ({ links: 1 - weich(t) }) });
+    await fahre(1.6, -3, WARTET.z, { k }); await fahre(0.8, -0.6, WARTET.z, { k, tun: hin }); await fahre(0.8, 1.8, WARTET.z, { k, tun: her }); await fahre(1.5, 6.4, VORBEI, { k }); await fahre(2.6, DANACH, VORBEI, { k }); // links in der Spur schaut er noch einmal nach hinten
     await fahre(0.4, DANACH + 1.2, VORBEI, { k, tun: t => ({ rechts: weich(t) }) }); await fahre(0.8, DANACH + 3.6, VORBEI, { k }); await fahre(0.4, DANACH + 4.8, VORBEI, { k, tun: t => ({ rechts: 1 - weich(t) }) }); await fahre(2, DANACH + 10.8, F, { k }); await fahre(2.6, DANACH + 16, F, { aus: 0.8, k });
   }
 

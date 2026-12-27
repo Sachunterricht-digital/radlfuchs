@@ -15,7 +15,7 @@
       gut: [GENAU, 'Der Fuchs schaut über die linke Schulter nach hinten. Von dort kommen Autos und Fahrräder.'],
       vorn: [NOCHMAL, 'Nach vorn schaut der Fuchs auch. Zuerst muss er wissen, ob von hinten jemand kommt.'],
       rechts: [NOCHMAL, 'Rechts hinter dem Fuchs ist der Gehweg. Die Autos fahren links vom Fuchs.'] },
-    strasse: { stopp: 'Stopp 2 von 4', frage: ['Darf der Fuchs jetzt losfahren?', 'Sieh dir das Bild genau an.'],
+    strasse: { stopp: 'Stopp 2 von 4', frage: ['Ist die Straße hinter dem Fuchs frei?', 'Sieh dir das Bild genau an.'],
       warten: [GENAU, 'Das Auto ist schon nah. Wenn es vorbei ist, schaut der Fuchs noch einmal nach hinten.'],
       auto: ['Der Fuchs wartet.', 'Das Auto war schon nah. Wenn es vorbei ist, schaut der Fuchs noch einmal nach hinten.'],
       vorbei: ['Das Auto ist vorbei.', 'Jetzt schaut der Fuchs noch einmal nach hinten.'],

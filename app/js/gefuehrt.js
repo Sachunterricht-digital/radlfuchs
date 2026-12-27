@@ -73,7 +73,10 @@
     // ---------- Zeichen auf dem Bild
     const ansage = document.createElement('p'); ansage.className = 'nurvorlesen'; ansage.setAttribute('aria-live', 'polite'); koerper.append(ansage);
     const ansagen = text => { ansage.textContent = text; }, vonHinten = auto => ansagen(auto ? 'Von hinten kommt ein Auto. Es ist noch 15 Meter entfernt.' : 'Von hinten kommt kein Auto.'); // gilt, bis das Fenster zugeht
-    function strich(x, y, liste) { let wer = null, d0 = 18; for (const [name, x1, x2, z] of liste) { const a = s.aufSchirm(x1, 0.05, z), b = s.aufSchirm(x2, 0.05, z), l = Math.hypot(b.x - a.x, b.y - a.y), t = klemm(((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / l / l), d = Math.hypot(misch(a.x, b.x, t) - x, misch(a.y, b.y, t) - y); if (d < d0) { d0 = d; wer = name; } } return wer; }
+    function strich(x, y, liste) { // höchstens 18 Pixel daneben und deutlich näher als am nächsten Strich
+      const [a, b] = liste.map(([name, x1, x2, z]) => { const a = s.aufSchirm(x1, 0.05, z), b = s.aufSchirm(x2, 0.05, z), l = Math.hypot(b.x - a.x, b.y - a.y), t = klemm(((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / l / l); return { name, weit: Math.hypot(misch(a.x, b.x, t) - x, misch(a.y, b.y, t) - y) }; }).sort((a, b) => a.weit - b.weit);
+      return a.weit < 18 && a.weit < b.weit * 0.6 ? a.name : null;
+    }
     const aufsBild = (html, stellen) => { auflage.innerHTML = html; anlegen = stellen; if (stellen) { zeichnen(); stellen(); } };
     const stelle = (e, p) => { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; };
     async function fensterAuf(text = 'Das sieht der Fuchs hinter sich.') {
