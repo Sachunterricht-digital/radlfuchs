@@ -74,7 +74,7 @@
         b.setAttribute('aria-label', `Station ${st.nr}: ${st.name}`);
         this.nummern.set(st.nr, b);
       }
-      this.steher = neu('img', 'steher', this.oben); this.steher.src = 'bilder/fuchs.webp'; this.steher.alt = ''; this.steher.hidden = true; this.steher.draggable = false;
+      this.steher = neu('img', 'steher', this.oben); this.steher.src = 'bilder/fuchs-karte.webp'; this.steher.alt = ''; this.steher.hidden = true; this.steher.draggable = false;
       this.fuchs = { stand: 'weg', station: 0, ziel: 0, fahrer: null };
       this.sicht = null; this.sichtbar = true; this.letzte = 0;
       this.zoomStation = 0;

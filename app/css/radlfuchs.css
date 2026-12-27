@@ -38,7 +38,8 @@ img,svg{display:block}
 .figur,.ente,.mensch,.spur{width:0;height:0;will-change:transform}
 .figur>img{position:absolute;width:calc(var(--b)*var(--k));height:calc(var(--h)*var(--k));left:calc(var(--b)*var(--k)/-2);top:calc(var(--h)*var(--k)/-2)}
 .figur.fuchs{z-index:2}
-.figur.fuchs svg{position:absolute;overflow:visible;width:calc(34*var(--k));height:calc(40.8*var(--k));left:calc(-17*var(--k));top:calc(-20.4*var(--k));filter:drop-shadow(0 0 calc(1.2*var(--k)) rgba(255,255,255,.9))}
+.figur.fuchs svg{position:absolute;overflow:visible;width:calc(34*var(--k)*var(--gross,1));height:calc(40.8*var(--k)*var(--gross,1));left:calc(-17*var(--k)*var(--gross,1));top:calc(-20.4*var(--k)*var(--gross,1));filter:drop-shadow(0 0 calc(.9*var(--k)) #fff) drop-shadow(0 0 calc(.9*var(--k)) #fff)}
+.plan .karte{--gross:1.4} /* im Stadtplan fährt der Fuchs größer als maßstäblich, damit er auffällt */
 .arm{transition:transform .22s cubic-bezier(.3,.8,.4,1)}
 .arm.l{transform:translate(-4.4px,1.6px)}.arm.r{transform:translate(4.4px,1.6px)}
 .links .arm.l{transform:translate(-4.4px,1.6px) rotate(-62deg) scaleY(1.2)}
@@ -68,7 +69,8 @@ img,svg{display:block}
 .nummer.an{z-index:2}.nummer.an span{background:var(--g);color:var(--p);transform:scale(1.38)}
 .nummer:active span{transform:scale(.93)}.nummer.an:active span{transform:scale(1.32)}
 .nummer:focus-visible{outline:0}.nummer:focus-visible span{outline:3px solid var(--tinte);outline-offset:2px}
-.steher{width:calc(54*var(--k));height:calc(73.4*var(--k));margin:calc(-73.4*var(--k)) 0 0 calc(-27*var(--k));transform-origin:50% 100%!important;z-index:3;max-width:none}
+/* Fuchs an seiner Station mit weißem Rand (werkzeuge/fuchs-karte.py), gut 91 Einheiten hoch. Der Abstand oben und links rechnet die Luft im Bild heraus, die Füße stehen genau auf fx, fy */
+.steher{width:calc(81.00*var(--k));height:calc(105.22*var(--k));margin:calc(-98.47*var(--k)) 0 0 calc(-40.50*var(--k));transform-origin:50% 93.58%!important;z-index:3;max-width:none}
 .nah .nummer{opacity:0;visibility:hidden}
 
 /* ---------- Stadtplan */
