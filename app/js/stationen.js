@@ -3,13 +3,13 @@
    abbieger: wer in der Nahansicht vorbeikommt und abbiegt: [Fahrzeug, Weg, x, y des Starts außerhalb des Bildes].
    nah: eigener Ausschnitt [x, y, Breite, Höhe] für die Nahansicht, sonst wird er berechnet.
    seite: eigene Seite der Station, ein Tipp auf die Station öffnet sie. Fehlt sie, steht unten „Wird noch gebaut“.
-   blatt: Name der PDF in app/blaetter, nur das Blatt, nie die Lösung. RadlBlatt.url(blatt) gibt die Adresse für Link und QR-Code.
+   blatt: Name der PDF in app/blaetter, immer das Blatt. Die Lösung heißt genauso mit „Loesung“ statt „Arbeitsblatt“ und steht nur auf der Übersichtsseite. RadlBlatt.url(blatt) gibt die Adresse für Link und QR-Code.
    text: neutrale Zeile zum Thema. Die Inhalte der Übungen sind noch nicht bestimmt, hier nichts vorwegnehmen. */
 (function (global) {
   'use strict';
   const ADRESSE = 'https://sachunterricht-digital.github.io/radlfuchs/app/'; // Hier liegt die App öffentlich. Nach einem Umzug nur diese Zeile ändern
   global.RadlBlatt = {
-    online: false, // true, sobald die Blätter öffentlich liegen. Bis dahin ist der QR-Code ein Muster und „Hier öffnen“ fehlt
+    online: true, // Die Blätter liegen öffentlich. Bei false ist der QR-Code ein blasses Muster und „Hier öffnen“ fehlt
     url(datei) { // Liegt die Seite selbst im Netz, gilt ihre eigene Adresse. ADRESSE gilt für die Vorschau und beim Öffnen vom Rechner
       const imNetz = /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname); return new URL('blaetter/' + datei, imNetz ? location.href : ADRESSE).href;
     }
