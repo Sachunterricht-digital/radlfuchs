@@ -1,11 +1,11 @@
 /* Station 2 Losfahren, Vorlage für alle weiteren Stationen. Hier stehen Texte und Ablauf. Der Motor ist gefuehrt.js, der Rahmen station.js, die Straße losfahren-szene.js.
-   Ablauf: Einstieg (Fuchs schaut zurück, eine Entenfamilie watschelt vorbei, Bild steht), dann über den Wegweiser zur geführten Übung:
+   Ablauf: Die Seite öffnet sich mit dem Wegweiser, der Fuchs schaut nach einer Entenfamilie. „Übung“ startet den Vorspann (Enten laufen davon, die Kamera steigt hinter den Fuchs), dann kommt die geführte Übung:
    Stopp 1 Blick zurück, Stopp 2 Straße frei? (mal kommt ein Auto, mal nicht), Stopp 3 Handzeichen, Stopp 4 Abstand zum Bordstein, zum Schluss die Schritte ordnen.
    Fachlich: StVO § 10 (Anfahren), Radfahrausbildung der Polizei (Blick zurück, Handzeichen, beide Hände am Lenker, 50 bis 100 cm Abstand). Autos fahren mit mehr als 1,5 m Abstand vorbei (§ 5 Absatz 4).
    Eine falsche Antwort endet nie im Unfall: Der Fuchs bleibt stehen. */
 (function () {
   'use strict';
-  const ENTEN = !/[?&]enten=aus\b/.test(location.search); // false: Einstieg ohne Entenfamilie. In der Übung selbst kommen nie Enten vor
+  const ENTEN = !/[?&]enten=aus\b/.test(location.search); // false: Station ohne Entenfamilie. In der Übung selbst kommen nie Enten vor
   const { R, STEHT: S, FAEHRT: F } = RadlStationsSzene.MASSE;
 
   // ---------- Texte
@@ -129,14 +129,10 @@
     await lauf(4.2, t => { const x = 11 * strecke(t); s.stelle({ x, ...einschwenken(x / 4, 4), weg: x, fuss: 1 - weich(t * 5) }); U.sicht = { ...U.sicht, k: { ...k, x: k.x + x * 0.86 } }; });
   }
 
-  // ---------- Station: Einstieg, Standbild und der Weg in die Übung
-  async function einstieg() {
-    if (ENTEN) s.enten(6); await lauf(0.6); await bewege(0.55, { blick: BLICK }); if (!ENTEN) { await lauf(0.6); return; }
-    await Promise.all([lauf(3.4, t => { s.enten(5.6 * (1 - t) ** 1.5); }), bewege(0.2, { staunen: 1 })]); await bewege(0.2, { staunen: 0 });
-  }
+  // ---------- Station: das Bild beim Öffnen und der Vorspann zur Übung
   function standbild() { s.stelle({ blick: BLICK, staunen: 0 }); if (ENTEN) s.enten(0); }
-  async function hinein() { // die Kamera steigt hinter den Fuchs, die Enten laufen derweil aus dem Bild. Erst dann kommt die erste Frage
-    if (ENTEN) lauf(2.1, t => { s.enten(-10.5 * t * (0.3 + 0.7 * t)); }); bewege(0.5, { blick: 0, staunen: 0 }); await lauf(0.3); await flug(wahlbild(), 1.9);
+  async function vorspann() { // Die Kamera senkt sich, schwenkt hinter den Fuchs und steigt. Die Enten laufen derweil aus dem Bild, der Fuchs schaut ihnen nach. Erst dann kommt die erste Frage
+    if (ENTEN) lauf(3, t => { s.enten(-11 * t * (0.35 + 0.65 * t)); }); lauf(1.9, t => { s.stelle({ blick: misch(BLICK, 0, weich(t)) }); }); await flug(wahlbild(), 3.6, { y: 1.1, z: 2.6, az: -104, el: 3, halb: 1.7, fov: 34 });
   }
 
   // ---------- Bilder für die Auswahl, einmal gemalt
@@ -144,6 +140,6 @@
     hand: [{ links: 1 }, { rechts: 1 }, {}].map(o => pose(o, K.hand)),
     schritte: [pose({ blick: BLICK }, K.schritt), pose({ links: 1 }, K.schritt), pose({ fuss: 0, weg: 0.35 }, K.schritt), s.karte(() => { s.stelle({ ...RadlStationsSzene.RUHE, z: F, fuss: 0, weg: 0.9 }); s.band(-6, 9, R - 1, R - 0.5, '#ffd21a', 0.85); }, K.abstand)]
   };
-  U.starten({ einstieg, standbild, hinein, schritte: { blick, strasse, zeichen, abstand, ordnen: n => U.ordnen(n, SCHRITTE.map((k, i) => ({ ...k, bild: BILDER.schritte[i] }))), ende: n => U.ende(n, losfahren) } });
+  U.starten({ standbild, vorspann, schritte: { blick, strasse, zeichen, abstand, ordnen: n => U.ordnen(n, SCHRITTE.map((k, i) => ({ ...k, bild: BILDER.schritte[i] }))), ende: n => U.ende(n, losfahren) } });
   if (window.radlFilm) window.radlLosfahren = { U, s, TEXT, SCHRITTE, mitteFeld, schritt: U.schritt, zeichnen: U.zeichnen, get sicht() { return U.sicht; }, get anzahl() { return U.anzahl; }, vorgabe: -1 }; // für die Prüfung
 })();

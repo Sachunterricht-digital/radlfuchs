@@ -11,14 +11,18 @@
 <link rel="stylesheet" href="css/station.css">
 <link rel="icon" href="bilder/fuchs.webp">
 </head>
-<body class="perspektive station einstieg" data-station="2">
+<body class="perspektive station waehlt" data-station="2">
+<!-- Immer da, in jedem Zustand an derselben Stelle -->
+<nav class="oben" id="oben" aria-label="Stadtplan und Ton">
+  <a class="heim" id="zumplan" href="stadtplan.html#station-2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/></svg><b><span>Zum </span>Stadtplan</b></a>
+  <button class="rund" id="ton" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h4L12.5 5v14l-5-4.2h-4z"/><path class="an" d="M16 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="aus" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+</nav>
 <div id="buehne" role="img" aria-label="Der Fuchs sitzt am rechten Fahrbahnrand auf dem Fahrrad"></div>
 <div id="auflage"></div>
 <section class="ordnen" id="ordnen" hidden></section>
 
 <!-- Station: Liste, Wegweiser, Merksatz, Leiste -->
 <nav class="liste" id="liste" aria-label="Stationen">
-  <a class="kopf" href="index.html" aria-label="Zur Startseite"><i></i><b>Radlfuchs</b></a>
   <ul id="stationen"></ul>
 </nav>
 <div class="wegweiser" id="wegweiser"><button id="zuruebung">Übung</button><button id="zummerksatz" aria-expanded="false" aria-controls="merksatz">Merksatz</button></div>
@@ -30,15 +34,9 @@
 <main class="stationsleiste" id="stationsleiste">
   <div class="worte"><h1>2&ensp;Losfahren</h1><p>Du lernst, wie du sicher vom Fahrbahnrand losfährst.</p></div>
   <p class="heft">Arbeitsheft<br>Seite 17 und 18</p>
-  <span id="tonstation"></span>
-  <a class="knopf hell" href="stadtplan.html#station-2">Zum Stadtplan</a>
 </main>
 
 <!-- Übung -->
-<nav class="oben" id="oben" aria-label="Stadtplan und Ton">
-  <a class="rund" id="zumplan" href="stadtplan.html#station-2" aria-label="Zum Stadtplan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/></svg></a>
-  <button class="rund" id="ton" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h4L12.5 5v14l-5-4.2h-4z"/><path class="an" d="M16 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="aus" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
-</nav>
 <footer class="leiste" id="leiste">
   <div class="zeile">
     <button class="blaettern zur" id="zurueckblaettern" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button>
