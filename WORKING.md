@@ -139,6 +139,13 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Arbeitsblatt noch nicht öffentlich** (`blattKommt`). Es enthält eigene Fotos, die nicht zur Veröffentlichung freigegeben sind, darum zeigt `bilder/blatt-strassenschilder-2.webp` Seite 2 ohne Fotos
   - **Dateien:** `js/wege-station.js` (Texte und Ablauf), `js/wege-szene.js` (Straße mit wechselnden Wegen: `wege([[von, art], ...])`, dazu die Ausfahrt aus der Spielstraße), `css/wege-station.css`. Zeichen 325.2 ist aus 325.1 mit rotem Schrägstrich gezeichnet
   - **`werkzeuge/wege-pruefen.cjs`:** letzter Wert wählt die Teile (1 bis 4), so laufen drei gleichzeitig. Misst Abstand und Tempo neben Fußgängern nach
+- **Zwischentest (gebaut 28.12.2026, Vorschau, App nicht online):** Quiz mit 16 Aufgaben zu den Stationen 2 bis 6, dazu ein Blatt auf Papier
+  - Dateien: `app/zwischentest.html`, `js/zwischentest.js` (oben alle Aufgaben mit Lösung und Erklärung), `css/zwischentest.css`, Bilder in `bilder/test/`
+  - Ablauf: keine Hilfen, kein Ton, keine Rückmeldung je Aufgabe. Blättern und Ändern geht bis zum Abgeben, offene Aufgaben werden vorher genannt. Danach Punkte je Station, Link zur Station bei Lücken, alle Lösungen mit Erklärung. Nichts wird gespeichert
+  - Im Stadtplan ein Halt ohne Nummer nach Station 6 (`RadlZwischentest` in `js/stationen.js`), damit sich die Nummern der Stationen nicht verschieben
+  - Bilder kommen aus den echten Szenen der Stationen: `node werkzeuge/test-bilder.cjs <Ziel> [Namen]`, danach verkleinert als WebP
+  - Prüfung: `node werkzeuge/zwischentest-pruefen.cjs [Ordner|-] B H`. Sie rechnet auch die Kreuzungen mit Rechts vor Links nach
+  - Das Blatt und seine Lösung stehen nicht in der Übersicht der Arbeitsblätter, sonst sähen die SuS die Lösung vor dem Test
 - **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt, also in den Kleinen Übungen und im Stadtplan
 - **Banner (entschieden 26.12.2026):** Bewegt sind nur Wolken und Schwanz, sonst steht alles still. Kein fahrender Radfahrer. Die drei Bilder `banner-schwanz*.webp` macht `werkzeuge/banner-schwanz.py` aus `banner.webp`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
