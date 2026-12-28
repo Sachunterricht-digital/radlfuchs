@@ -9,13 +9,13 @@ const ordner = process.argv[2] === '-' ? '' : process.argv[2], W = +process.argv
 const soll = (gut, was) => { if (!gut && !fehler.includes(was)) { fehler.push(was); console.error('FEHLER: ' + was); } };
 
 // ---------- Die Regeln, unabhängig von der App. richtung: wohin jemand fährt, 0 Osten, 90 Norden
-const LINIE = 10.95, SPITZE = { fuchs: 0.95, auto: 2.1 };
+const LINIE = 10.95;
 function polizeiSagt(p, richtung) { // § 36 StVO: Arm hoch = vor der Kreuzung warten. Sonst gilt die Stellung des Körpers: Brust und Rücken halten den Verkehr an, die Seite gibt ihn frei
   if (p.hoch > 0.5) return 'warten'; const a = Math.abs(Math.cos((p.grad - richtung) * Math.PI / 180)); return a > 0.7 ? 'halt' : a < 0.3 ? 'frei' : 'unklar'; }
 const VORRANG = { 205: false, 306: true }, FOLGE = { gruen: 'gelb', gelb: 'rot', rot: 'rotgelb', rotgelb: 'gruen' }; // § 37 StVO
 function darf(l) { // fährt der Fuchs über die Linie? l = Lage bei der Frage
   if (l.polizei) return polizeiSagt(l.polizei, 0) === 'frei' && l.frei; // Polizei geht allem vor
-  if (l.licht.fuchs !== 'aus') { if (l.licht.fuchs === 'gruen') return l.frei; if (l.licht.fuchs === 'gelb') { const weit = -LINIE - (l.h.x + SPITZE.fuchs), v = 4, bremsweg = v * 0.8 + v * v / 2 / 3; return weit < bremsweg; } return false; } // Gelb: nur weiter, wenn man nicht mehr sicher anhalten kann
+  if (l.licht.fuchs !== 'aus') { if (l.licht.fuchs === 'gruen') return l.frei; return false; } // Bei Gelb hält der Fuchs immer an
   if (l.schild) return VORRANG[l.schild] || !l.quer; // Ampel aus: Schild
   return true; }
 
@@ -66,7 +66,7 @@ function darf(l) { // fährt der Fuchs über die Linie? l = Lage bei der Frage
       for (let j = i + 1; j < n.length; j++) soll(!beruehren(ecken(n[i], wer[n[i]], 0.2), ecken(n[j], wer[n[j]], 0.2)), `${wo}: ${n[i]} und ${n[j]} kommen sich zu nah`); } } return spur; };
   const film = async wo => { for (let i = 0; i < 30; i++) { await fahren(0.8, wo); if (i % 3 === 0) await bild(wo.replace(' ', '')); if (!(await lage()).steigt) break; } await vor(0.8); alt = null; };
 
-  const NOETIG = { frei: ['licht'], besetzt: ['licht', 'vorn'], gelb1: ['licht'], gelb2: ['licht'], schild1: ['licht', 'schild'], schild2: ['licht', 'schild', 'quer'], pfeil: ['licht', 'pfeil'], brust: ['quer'], arm: [], seite: [], ruecken: ['wartet'], oben: ['quer', 'wartet', 'vorn'], gegen1: ['licht', 'quer'], gegen2: ['licht'] };
+  const NOETIG = { frei: ['licht'], besetzt: ['licht', 'vorn'], gelb: ['licht'], schild1: ['licht', 'schild'], schild2: ['licht', 'schild', 'quer'], pfeil: ['licht', 'pfeil'], brust: ['quer'], arm: [], seite: [], ruecken: ['wartet'], oben: ['quer', 'wartet', 'vorn'], gegen1: ['licht', 'quer'], gegen2: ['licht'] };
   async function fall(n) {
     const T = TEXT[n], f = FAELLE[n]; alt = null; for (let i = 0; i < 12; i++) { await fahren(0.5, n); if (await p.locator('#antworten button').count()) break; } await vor(0.8); const l = await steht(T.frage, n); await passt(n); await bild(n); await zuSehen(n, ['fuchs', ...NOETIG[n], ...(l.polizei ? ['polizei', 'polizeiFuss'] : [])]);
     if (n === 'oben') soll(polizeiSagt(l.polizei, 0) === 'frei' && polizeiSagt(l.polizei, 90) === 'halt' && f.gut === 'gerade' && ['quer', 'wartet', 'vorn'].every(a => l.wer[a]), 'oben: falsche Antwort');
@@ -89,7 +89,7 @@ function darf(l) { // fährt der Fuchs über die Linie? l = Lage bei der Frage
     // ---------- Teil 1
     await zuteil(1); await film('Animation 1'); await steht(TEXT.bilder.frage, 'Ampelbilder'); await passt('Ampelbilder'); await bild('bilder'); await weiter('Ampelbilder'); await vor(0.6); await steht(TEXT.folge.frage, 'Reihenfolge'); await passt('Reihenfolge'); await bild('folge');
     soll(FOLGEN.map(f => f.replace('ampel-', '')).every((f, i, a) => FOLGE[f] === a[(i + 1) % 4]), 'Reihenfolge der Ampel stimmt nicht'); const legen = async (k, f) => { await p.click(`.bildkarte[data-nr="${k}"]`); await p.click(`.platz[data-nr="${f}"]`); await vor(0.1); }; await legen(1, 2); await p.waitForTimeout(500); soll((await lage()).titel !== TEXT.folge.frage[0], 'Reihenfolge: Hilfe fehlt'); await passt('Reihenfolge Hilfe'); for (const i of [0, 1, 2, 3]) await legen(i, i); await steht(TEXT.folge.gut, 'Reihenfolge', true); await passt('Reihenfolge gut'); await bild('folge'); await weiter('Reihenfolge');
-    for (const n of ['frei', 'besetzt', 'gelb1', 'gelb2', 'schild1', 'schild2', 'pfeil']) await fall(n);
+    for (const n of ['frei', 'besetzt', 'gelb', 'schild1', 'schild2', 'pfeil']) await fall(n);
     await vor(1); soll((await lage()).titel === TEXT.ende1.frage[0], 'Ende Teil 1'); await passt('Ende Teil 1'); await fahren(9, 'Ende 1'); await bild('ende1'); await p.locator('#antworten button', { hasText: 'Weiter zu Teil 2' }).click(); await vor(0.7); soll((await lage()).steigt, 'Teil 2 fängt nicht an');
   }
   // ---------- Teil 2
@@ -107,7 +107,7 @@ function darf(l) { // fährt der Fuchs über die Linie? l = Lage bei der Frage
     for (const [t, ende] of [[1, TEXT.ende1], [2, TEXT.ende2]]) { await seite(); await zuteil(t); await p.mouse.click(W / 2, H * 0.4); await vor(1); let i = 0; for (; i < 140 && (await lage()).text !== ende.frage[1]; i++) { await vor(0.35 + (i % 4) * 0.2); await p.waitForTimeout(10); await p.click('#weiter', { timeout: 400 }).catch(() => {}); } soll(i < 140, `Teil ${t}: mit dem Pfeil nicht bis zum Ende`); soll((await p.locator('.blende').count()) <= 1 && await p.isHidden('#tafel') && await p.isHidden('#ordnen'), `Teil ${t}: etwas bleibt liegen`); }
     await p.click('#zurueckblaettern'); await vor(1); const davor = await lage(); soll(davor.stopp === TEXT.was4.stopp, 'Pfeil zurück'); await p.setViewportSize({ width: H, height: W }); await p.waitForTimeout(150); await vor(2); platz = ''; await passt('gedreht'); await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(150); await vor(1); platz = ''; await passt('zurückgedreht');
     // Weniger Bewegung: Standbilder, jedes Entscheidende mindestens 1,5 Sekunden
-    await p.close(); p = await neu({ reducedMotion: 'reduce' }); platz = ''; for (const [t, erst, teil] of [[1, 'bilder', ['frei', 'besetzt', 'gelb1', 'gelb2', 'schild1', 'schild2', 'pfeil']], [2, 'zeichen', ['brust', 'arm', 'seite', 'ruecken', 'oben', 'gegen1', 'gegen2']]]) {
+    await p.close(); p = await neu({ reducedMotion: 'reduce' }); platz = ''; for (const [t, erst, teil] of [[1, 'bilder', ['frei', 'besetzt', 'gelb', 'schild1', 'schild2', 'pfeil']], [2, 'zeichen', ['brust', 'arm', 'seite', 'ruecken', 'oben', 'gegen1', 'gegen2']]]) {
       await seite(); await p.click('#teil' + t); let da = 0; for (let i = 0; i < 80 && (await lage()).steigt || i < 4; i++) { await vor(0.2); const l = await lage(); if (Math.abs(l.h.x + 11.9) < 0.1) da += 0.2; } soll(da >= 4, `Animation ${t} mit weniger Bewegung: nur ${da.toFixed(1)} s zu sehen`); await vor(1); await steht(TEXT[erst].frage, 'weniger Bewegung ' + t); await weiter('weniger Bewegung'); if (t === 1) { await vor(0.5); await p.click('#weiter'); await vor(0.2); }
       for (const n of teil) { for (let i = 0; i < 20 && !await p.locator('#antworten button').count(); i++) await vor(0.5); const l = await steht(TEXT[n].frage, n + ' weniger Bewegung'); if (n !== 'oben' && n !== 'pfeil') soll(darf(l) === (FAELLE[n].gut === 'faehrt'), n + ' weniger Bewegung: Bild passt nicht zur Frage'); await klick(FAELLE[n].gut); await vor(1.5); await bild(n + '-ruhig1'); if (FAELLE[n].gut === 'steht') soll(Math.abs((await lage()).h.x + 11.9) < 0.1, n + ' weniger Bewegung: der Fuchs hält nicht an der Haltlinie'); await vor(1.5); await bild(n + '-ruhig2'); await vor(9); await bild(n + '-ruhig3'); await weiter(n + ' weniger Bewegung'); } }
     await p.click('#zumplan'); await p.waitForURL(/stadtplan/, { timeout: 8000 }).catch(() => soll(false, 'Knopf zum Stadtplan führt nicht hin'));
