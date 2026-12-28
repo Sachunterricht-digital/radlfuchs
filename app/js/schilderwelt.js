@@ -91,8 +91,17 @@
   // ---------- Kreuzung
   class Kreuzung extends Ort {
     // s: Schilder je Arm {w, n, o, s}, jeder sieht seines rechts vor der Kreuzung. abstand: vom Arm w bis zur Mitte
-    schilder(s, abstand = 6.4) { const q = R + 0.75; if (s.w) this.schild(s.w, -abstand, q, -90); if (s.o) this.schild(s.o, 6.4, -q, 90); if (s.n) this.schild(s.n, -q, -7.4, 180); if (s.s) this.schild(s.s, q, 7.4, 0); }
+    schilder(s, abstand = 6.4) { const q = R + 0.75; if (s.w) this.schild(s.w, -abstand, q, -90); if (s.o) this.schild(s.o, 6.4, -q, 90); if (s.n) this.schild(s.n, -q, -7.4, 180); if (s.s) this.schild(s.s, q, 7.4, 0); this.kurvenlinien(s); }
     linien(wo) { for (let a = 6.6; a < 90; a += 9) for (const s of [-1, 1]) { if (wo !== 'wo') this.streifen(0.14, 3, 0, s * (a + 1.5)); if (wo !== 'ns') this.streifen(3, 0.14, s * (a + 1.5), 0); } }
+    // Knickt die Vorfahrtstraße ab, muss ihr Verlauf auf der Kreuzung erkennbar sein (VwV-StVO zu Zeichen 306 und 307): Leitlinie im Bogen 3 m Strich, 3 m Lücke, unterbrochene Linie am äußeren Rand 1,5 m und 1,5 m
+    kurvenlinien(arme) {
+      const A = { w: [-1, 0], o: [1, 0], n: [0, -1], s: [0, 1] }, zwei = Object.keys(arme).filter(a => arme[a][0] === '306' && /^1002-/.test(arme[a][1] || '')); if (zwei.length !== 2) return;
+      const r = R + ECKE, cx = (A[zwei[0]][0] + A[zwei[1]][0]) * r, cz = (A[zwei[0]][1] + A[zwei[1]][1]) * r, mitte = Math.atan2(cz, -cx); if (!cx || !cz) return;
+      const bogen = (radius, breit, strich, zahl) => { for (let i = 0; i < zahl; i++) {
+        const w = strich / radius, m = new T.Mesh(new T.RingGeometry(radius - breit / 2, radius + breit / 2, 16, 1, mitte + (2 * i - zahl + 1) * w - w / 2, w), new T.MeshBasicMaterial({ color: '#ffffff' })); m.rotation.x = -Math.PI / 2; m.position.set(cx, 0.045, cz); m.name = 'kurvenlinie'; this.extra.add(m);
+      } };
+      bogen(r, 0.14, 3, 1); bogen(r + R - 0.13, 0.25, 1.5, 5);
+    }
     haltlinie() { for (const s of [-1, 1]) this.streifen(0.5, R - 0.12, s * 5.95, -s * R / 2); }
     arme() { this.feld('links', 0, -11, 5.6, 6.6); this.feld('geradeaus', 10.6, 0, 6.6, 5.6); this.feld('rechts', 0, 11, 5.6, 6.6); }
     band(von, nach) { // Vorfahrtstraße als gelbes Band, die Ebene hat y nach Norden
