@@ -47,7 +47,7 @@
   const FORMEN = [
     { bild: ['237', '240', '241-30'], name: 'Du musst', text: 'Blauer Kreis mit Fahrrad. Du musst auf diesem Weg fahren.' },
     { bild: [['239', FREI], ['242.1', FREI]], name: 'Du darfst', text: 'Das kleine Schild erlaubt Radfahren. Fahre so langsam wie ein Fußgänger.' },
-    { bild: ['242.1', '254'], name: 'Du steigst ab', text: 'Hier ist Radfahren verboten. Du darfst dein Fahrrad schieben.' }];
+    { bild: ['242.1', '254'], name: 'Du steigst ab', text: 'Hier ist Radfahren verboten. Du kannst dein Fahrrad schieben.' }];
   const SPIEL = { bild: ['325.1', '325.2'], name: 'Spielstraße', text: 'Fahre so langsam wie ein Fußgänger. Beim Herausfahren musst du alle anderen vorlassen.' };
   const BEGINN = 28, START = 34, STRASSE = [1.65, 2.7, 'Fahrbahn']; // hier beginnt der Weg, hier steht der Fuchs bei der Frage
   const FAELLE = {
