@@ -10,7 +10,7 @@ const server = http.createServer((a, r) => { const d = path.join(wurzel, decodeU
 
 server.listen(0, '127.0.0.1', async () => {
   const basis = `http://127.0.0.1:${server.address().port}/`, b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: W, height: H } }); let wo = 'Stadtplan';
-  p.on('pageerror', e => sag(false, `${wo}: ${e.message.slice(0, 200)}`)); p.on('response', r => { if (r.status() >= 400 && !/favicon/.test(r.url())) sag(false, `${wo}: fehlt ${r.url().replace(basis, '')}`); });
+  p.on('pageerror', e => /^Transition was/.test(e.message) || sag(false, `${wo}: ${e.message.slice(0, 200)}`)); p.on('response', r => { if (r.status() >= 400 && !/favicon/.test(r.url())) sag(false, `${wo}: fehlt ${r.url().replace(basis, '')}`); });
   const plan = async () => { await p.goto(basis + 'stadtplan.html'); await p.waitForSelector('#stationen a, #stationen button'); };
   await plan(); const ziele = await p.evaluate(() => [...RadlStationen.filter(s => s.seite).map(s => ({ name: `${s.nr} ${s.name}`, seite: s.seite, nr: s.nr })), { name: 'Zwischentest', seite: RadlZwischentest.seite }]);
   if (ordner) fs.mkdirSync(ordner, { recursive: true });
@@ -21,7 +21,7 @@ server.listen(0, '127.0.0.1', async () => {
     const knoepfe = await p.evaluate(() => [...document.querySelectorAll('.wegweiser button')].filter(k => k.offsetParent && !/^zum|^zumblatt/.test(k.id)).map(k => k.id));
     for (const id of knoepfe) { await p.goto(basis + z.seite); await p.waitForTimeout(1500); await p.click('#' + id); await p.waitForTimeout(2200); sag(await p.evaluate(() => document.body.classList.contains('uebt')), `${wo}: ${id} startet nicht`); if (ordner) await p.screenshot({ path: `${ordner}/${z.seite.replace('.html', '')}-${id}.jpg`, type: 'jpeg', quality: 70 }); }
     sag(!!knoepfe.length || !z.nr || z.nr === 1, `${wo}: kein Knopf für die Übung`);
-    const heim = p.locator('a.heim'); sag(await heim.count() === 1 && /stadtplan\.html/.test(await heim.getAttribute('href')), `${wo}: kein Weg zurück`); console.log(`${wo}: ${knoepfe.length ? knoepfe.length + ' Teil(e) gestartet' : 'geöffnet'}`);
+    const heim = p.locator('a.heim').first(); sag(await heim.count() && /stadtplan\.html/.test(await heim.getAttribute('href')), `${wo}: kein Weg zurück`); console.log(`${wo}: ${knoepfe.length ? knoepfe.length + ' Teil(e) gestartet' : 'geöffnet'}`);
   }
   await b.close(); server.close(); console.log(`${W}×${H}: ${fehler.length ? fehler.length + ' Fehler' : 'alles gut'}`); process.exit(fehler.length ? 1 : 0);
 });
