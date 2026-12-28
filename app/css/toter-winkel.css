@@ -1,0 +1,19 @@
+/* Station 13 Toter Winkel. Wegweiser, Merksatz und Antworten mit Bild kommen aus schilder-station.css, alles Gemeinsame aus station.css */
+#merksatz li div{padding:0;overflow:hidden}#merksatz li:last-child img,#merksatz img{width:100%;height:100%;object-fit:cover}
+@media(min-width:1000px) and (min-height:521px){#merksatz{width:min(860px,calc(100vw - 350px))}#merksatz li div{height:150px}#merksatz li:last-child img,#merksatz img{height:100%}}
+@media(max-width:520px),(max-height:520px){#merksatz li:last-child img,#merksatz img{height:100%}}
+/* Bilder zur Auswahl */
+.wahl button{width:206px}.wahl canvas{background:none}
+/* Runde Zeichen an den Stellen rund um den Lkw: weiß = noch nicht ausprobiert */
+.ort{position:absolute;pointer-events:auto;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fff;border:4px solid var(--p);padding:0;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.ort:active{transform:scale(.93)}.ort svg{width:36px;height:36px;fill:none;stroke:var(--p);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ort.zu{background:#f2812f;border-color:#fff}.ort.zu svg{stroke:#fff}.ort.da{background:#fff6c9;border-color:#fff}.ort.hier{box-shadow:0 0 0 5px var(--p)}
+/* Blick des Fahrers: Fenster rechts oben, der Lkw steht links davon */
+.fenster.fahrer i{background:none}.fenster.fahrer{left:auto;right:max(24px,env(safe-area-inset-right));top:max(24px,env(safe-area-inset-top))}
+/* Namen an den Linien der Räder */
+.radname{position:absolute;transform:translate(-50%,-50%);border-radius:10px;padding:6px 14px;font:700 21px/1.2 Poppins,sans-serif;white-space:nowrap;border:3px solid #fff;color:var(--p)}.radname.vorn{background:#fff;border-color:var(--p)}.radname.hinten{background:#ffd21a}
+.antworten .los{max-width:560px;margin:0 auto;min-width:220px;min-height:76px;font-size:26px;background:var(--p);color:#fff}
+/* Umschauen: Das Bild lässt sich mit dem Finger drehen */
+.schaut #buehne{touch-action:none;cursor:grab}
+@media(max-width:520px){.wahl button{width:auto}.ort{width:48px;height:48px;margin:-24px;border-width:3px}.ort svg{width:29px;height:29px}.fenster.fahrer i{background:none}.fenster.fahrer{right:10px;top:76px;width:54vw}.radname{font-size:16px;padding:4px 9px}.antworten .los{min-width:0;min-height:60px;font-size:21px}}
+@media(max-height:520px){.wahl button{width:118px}.ort{width:44px;height:44px;margin:-22px;border-width:3px}.ort svg{width:27px;height:27px}.fenster.fahrer i{background:none}.fenster.fahrer{right:12px;top:10px;width:min(290px,34vw)}.radname{font-size:15px;padding:4px 9px}.antworten .los{min-width:150px;min-height:56px;font-size:20px}}
