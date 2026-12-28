@@ -2,6 +2,7 @@
    Der Fuchs fährt nach Norden (-z), rechts von ihm ist +x.
    platz('rechts')    Radweg rechts neben der Straße. Der Reihe nach: eine Seitenstraße (z = 0), eine Ausfahrt (AUSFAHRT.rechts), dann endet der Radweg (ENDE)
    platz('links')     Radweg nur auf der linken Seite, er beginnt bei BEGINN. Dahinter kommt links eine Ausfahrt (AUSFAHRT.links)
+   wege([[95, 'geh']])  Straße ohne Radweg, daneben ein Gehweg (aus wege-szene.js)
    beschildert(wie)   Schilder zum Platz. Bei 'links': 'gegen' = das Schild zeigt zu den Entgegenkommenden, 'fuer' = es zeigt zum Fuchs
    ebene(x, z)        Höhe der Fahrbahn oder des Wegs, danach richten sich Fuchs und Autos
    blickfeld(x, z, dreh, mitte, art)   Fächer am Boden vor einem Auto. mitte in Grad: minus = links
@@ -16,7 +17,7 @@
   const klemm = t => Math.max(0, Math.min(1, t));
 
   class Radwege extends global.RadlWegeSzene {
-    weitereOrte() { return { rechts: () => this.radwegRechts(), links: () => this.radwegLinks() }; }
+    weitereOrte() { return { wege: () => this.strassenzug(), rechts: () => this.radwegRechts(), links: () => this.radwegLinks() }; }
 
     // ---------- Bauteile
     keil(x0, x1, z0, z1, [a, b, c, d], farbe) { // schräge Fläche, Höhen an den Ecken: x0z0, x1z0, x0z1, x1z1

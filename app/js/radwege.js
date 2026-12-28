@@ -6,8 +6,9 @@
    gegen, fuer       Radweg auf der linken Seite: Das Schild zeigt einmal zu den Entgegenkommenden und einmal zum Fuchs
    ausfahrt    auf dem linken Radweg: Wohin schaut der Autofahrer zuerst?
    radende     Wer fährt zuerst? Danach macht der Fuchs vor, wie er auf die Straße fährt
+   gehweg      Straße ohne Radweg: Wer darf auf dem Gehweg fahren? Thomas, 26.12.2026: Das gehört zu dieser Station
    suche       ohne Hilfen: drei Stellen auf dem ganzen Weg finden
-   Fachlich: § 2 Abs. 4 StVO (linke Radwege), § 9 Abs. 3 (Abbiegende lassen Fahrräder durchfahren), § 10 (Ausfahrt, vom Radweg auf die Fahrbahn) */
+   Fachlich: § 2 Abs. 4 StVO (linke Radwege), § 9 Abs. 3 (Abbiegende lassen Fahrräder durchfahren), § 10 (Ausfahrt, vom Radweg auf die Fahrbahn), § 2 Abs. 5 (Kinder auf dem Gehweg) */
 (function () {
   'use strict';
   const { MITTE, AUSFAHRT, ENDE, BEGINN } = RadlRadwegeSzene, { Weg } = RadlLinks, $ = id => document.getElementById(id);
@@ -21,6 +22,7 @@
     fuer: { stopp: 'Radweg auf der linken Seite. 2 von 2', frage: WO, hilfe: { rechts: 'Vergleiche mit der letzten Straße. Zu wem zeigt das Schild jetzt?' }, gut: [GENAU, 'Das Schild zeigt zum Fuchs. Er muss auf dem linken Radweg fahren. Vorher steigt er ab und schiebt über die Straße.'] },
     ausfahrt: { stopp: 'Eine Ausfahrt', frage: ['Wohin schaut der Autofahrer zuerst?', 'Er möchte nach rechts auf die Straße fahren. Tippe auf A oder B.'], hilfe: { b: 'Der Autofahrer muss die Autos vorlassen. Von welcher Seite kommen sie auf seiner Straßenseite?' }, gut: [GENAU, 'Er achtet auf die Autos. Den Fuchs auf der anderen Seite übersieht er leicht. Deshalb hält der Fuchs an.'] },
     radende: { stopp: 'Der Radweg endet', frage: ['Wer fährt zuerst?', 'Hier hört der Radweg auf. Von hinten kommt ein rotes Auto.'], hilfe: { fuchs: 'Der Fuchs fährt vom Radweg auf die Straße. Wer ist dort schon unterwegs?' }, gut: [GENAU, 'Am Ende des Radwegs haben die anderen Vorrang. Der Fuchs wartet, schaut nach hinten und gibt ein Handzeichen.'] },
+    gehweg: { stopp: 'Kein Radweg', frage: ['Wer darf hier auf dem Gehweg fahren?', 'Lena ist 9 Jahre alt, Tom ist 10 Jahre alt.'], hilfe: { tom: 'Auf dem Gehweg dürfen nur jüngere Kinder fahren. Wie alt sind die beiden?', beide: 'Die Regel gilt bis zum zehnten Geburtstag. Wer hat ihn schon gefeiert?' }, gut: [GENAU, 'Kinder dürfen bis zum zehnten Geburtstag auf dem Gehweg fahren. Danach fahren sie auf der Fahrbahn.'] },
     suche: { stopp: 'Der ganze Weg', frage: ['Wo muss der Fuchs besonders aufpassen?', 'Auf seinem Radweg gibt es drei solche Stellen. Tippe sie an.'],
       hilfe: { 2: 'Schau dir diese Stelle an: Kann hier ein Auto über den Radweg fahren?', 4: 'Schau dir diese Stelle an: Kann hier ein Auto über den Radweg fahren?' },
       eins: { 1: [GENAU, 'Das blaue Auto biegt ab. Es fährt gleich über den Radweg.'], 3: [GENAU, 'Aus der Ausfahrt kommt ein Auto. Es muss über den Radweg fahren.'], 5: [GENAU, 'Hier endet der Radweg. Der Fuchs muss die Autos auf der Straße vorlassen.'] } },
@@ -37,6 +39,7 @@
     ausfahrt: () => ({ x: hoch() ? -5.2 : -5.4, y: 0.2, z: hoch() ? -0.6 : 0.1, az: 6, el: 46, halb: hoch() ? 9.6 : 8.6, fov: 32, breit: hoch() ? 0.8 : 1.3 }),
     radende: () => ({ x: hoch() ? 3.2 : 3.4, y: 0.2, z: hoch() ? -23.5 : -22.2, az: -16, el: 34, halb: hoch() ? 9.2 : 7.4, fov: 32, breit: hoch() ? 0.72 : 1.3 }),
     zeichen: () => ({ x: 3.4, y: 0.7, z: -30.4, az: -14, el: 22, halb: hoch() ? 4.4 : 3.6, fov: 32, breit: hoch() ? 0.9 : 1.3 }),
+    gehweg: () => ({ x: hoch() ? 3 : 3.2, y: 0.8, z: 4.2, az: 0, el: 24, halb: hoch() ? 5.4 : 4.6, fov: 36, breit: hoch() ? 0.95 : 1.3 }),
     suche: () => hoch() ? { x: 4.4, y: 0, z: -9.5, az: 0, el: 60, halb: 25, fov: 26, breit: 0.42 } : { x: 3.2, y: 0, z: -9.2, az: 90, el: 52, halb: 11, fov: 26, breit: 2.5 }
   };
   const folgt = (x, z, mehr) => ({ x: x * 0.6 + 0.9, y: 1, z: z - 3.6, az: 0, el: 19, halb: 4, fov: 36, breit: hoch() ? 0.95 : 1.3, ...mehr });
@@ -127,7 +130,17 @@
     await lauf(5, t => { const p = aufWeg(HINUNTER, misch(WARTE_M, 44, t * t * (1.7 - 0.7 * t)), { fuss: 1 - weich(t * 9) }); sicht({ ...K.zeichen(), z: K.zeichen().z + (p.z + 29) * 0.8 * weich(t * 2.5) }); }); await U.geschafft(name);
   }
 
-  // ---------- 7: Der ganze Weg ohne Hilfen
+  // ---------- 7: Kein Radweg, daneben ein Gehweg
+  const GEHWEG = RadlWegeSzene.MITTE.geh, LEUTE = [[GEHWEG + 0.5, { jacke: '#d9574f', zopf: true }], [GEHWEG - 0.25, { k: 0.74, jacke: '#f0a63a', tasche: '#2f7fa8', haar: '#3a2a20' }]];
+  async function gehweg(name) {
+    if (!await bereit()) return; const T = TEXT[name]; let leute; beschreiben('Eine Straße ohne Radweg. Rechts daneben ist ein Gehweg, dort geht eine Frau mit einem Kind. Der Fuchs steht rechts auf der Fahrbahn');
+    await blende(() => { U.beginn(name, { fuss: 0 }); s.wege([[95, 'geh']]); fuchs(MITTE.strasse, 19); leute = LEUTE.map(([x, f]) => s.fuss(x, 1, { ...f, dreh: 90 })); sicht({ ...K.gehweg(), z: 13 }); });
+    flug(K.gehweg, 2.6); await lauf(2.8, t => { fuchs(MITTE.strasse, misch(19, 6.5, 1 - (1 - t) ** 2), { fuss: weich((t - 0.8) * 5) }); leute.forEach(p => s.geht(p, 1.2 * 2.8 * t, Math.min(1, (1 - t) * 6))); });
+    await frage(T, [['Nur Lena', 'lena'], ['Nur Tom', 'tom'], ['Beide', 'beide']], 'lena', K.gehweg); await lauf(1);
+    beschreiben('Der Fuchs fährt auf der Fahrbahn weiter'); await lauf(4.4, t => { const z = misch(6.5, -13, t * t * (1.7 - 0.7 * t)); fuchs(MITTE.strasse, z, { fuss: 1 - weich(t * 8) }); leute.forEach(p => s.geht(p, 3.36 + 1.2 * 4.4 * t, 1)); sicht({ ...K.gehweg(), z: K.gehweg().z + (z - 6.5) * 0.6 * weich(t * 2) }); }); await U.geschafft(name);
+  }
+
+  // ---------- 8: Der ganze Weg ohne Hilfen
   const STELLEN = [[MITTE.rad, 0, 1], [MITTE.rad, -8.8, 2], [MITTE.rad, AUSFAHRT.rechts, 3], [MITTE.rad, -23.6, 4], [4.5, ENDE - 2, 5]], GUT = [1, 3, 5];
   const ganzeStrasse = () => { ort('rechts'); fuchs(MITTE.rad, 11.5, { fuss: 1 }); auto('vorn', BOGEN, 61.5); blinkt('vorn', 61.5, 0, 61.5); s.fahr('wartet', 10, AUSFAHRT.rechts, 180); };
   async function suche(name) {
@@ -142,7 +155,7 @@
   async function fahrt() { if (!await bereit()) return; ort('rechts'); s.stelle({ ...RUHE, fuss: 0 }); beschreiben('Der Fuchs fährt auf dem Radweg über die Seitenstraße'); const los = z => { fuchs(MITTE.rad, z); sicht(folgt(MITTE.rad, z)); }; los(30); await lauf(9, t => los(misch(30, -9, strecke(t, 0.1, 0.35)))); }
   function standbild() { for (const e of document.querySelectorAll('.blende')) e.remove(); s.wegraeumen(); ort('rechts'); s.stelle({ ...RUHE, fuss: 1, neig: 0 }); fuchs(MITTE.rad, 9.6, { fuss: 1 }); auto('vorn', BOGEN, 65.4); blinkt('vorn', 65.4, 0, 65.4); beschreiben(ANFANG); }
 
-  const schritte = Object.fromEntries(Object.entries({ rollt, steht, gegen: linkerWeg, fuer: linkerWeg, ausfahrt, radende, suche, ende: n => U.ende(n, fahrt) }).map(([n, tun]) => [n, async () => { for (const e of document.querySelectorAll('.blende')) e.remove(); dran++; beschreiben(ANFANG); await tun(n); }]));
-  if (window.radlFilm) window.radlRadwege = { schritt: U.schritt, zeichnen: U.zeichnen, U, s, K, TEXT, STELLEN, GUT, BOGEN, ROLLT, WARTET, VOR, ort, fuchs, auto, blinkt, ganzeStrasse, sicht, da: () => geladen }; // für die Prüfung und die Bilder des Arbeitsblatts
+  const schritte = Object.fromEntries(Object.entries({ rollt, steht, gegen: linkerWeg, fuer: linkerWeg, ausfahrt, radende, gehweg, suche, ende: n => U.ende(n, fahrt) }).map(([n, tun]) => [n, async () => { for (const e of document.querySelectorAll('.blende')) e.remove(); dran++; beschreiben(ANFANG); await tun(n); }]));
+  if (window.radlFilm) window.radlRadwege = { schritt: U.schritt, zeichnen: U.zeichnen, U, s, K, TEXT, STELLEN, GUT, BOGEN, ROLLT, WARTET, VOR, ort, fuchs, auto, blinkt, ganzeStrasse, sicht, LEUTE, da: () => geladen }; // für die Prüfung und die Bilder des Arbeitsblatts
   U.starten({ standbild, vorspann: anfahrt, schritte });
 })();
