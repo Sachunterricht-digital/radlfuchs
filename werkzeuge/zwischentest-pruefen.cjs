@@ -30,7 +30,7 @@ let fehler = 0, bild = 0; const sag = (gut, was) => { if (!gut) { fehler++; cons
     sag(m.breit <= 0, name + ': zu breit'); if (tablet && !still) sag(m.hoch <= 1, `${name}: scrollt um ${m.hoch}`); sag(!m.klein.length, name + ': kleine Knöpfe ' + m.klein); sag(!m.ueber.length, name + ': Text ragt hinaus ' + m.ueber); sag(!m.leer.length, name + ': Bild leer ' + m.leer); sag(!/falsch/i.test(m.text), name + ': „falsch“');
     if (ordner !== '-') await p.screenshot({ path: path.join(ordner, `${B}-${String(++bild).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 80 });
   }
-  const tippe = n => p.tap(`.antworten [data-n="${n}"]`), text = s => p.locator(s).innerText();
+  const tippe = async n => { await p.waitForTimeout(420); await p.tap(`.antworten [data-n="${n}"]`); }, text = s => p.locator(s).innerText();
   async function durch(art, bilder) { // art(aufgabe, i) = Tipps
     await p.tap('.start .knopf');
     for (let i = 0; i < A.length; i++) {
@@ -41,11 +41,15 @@ let fehler = 0, bild = 0; const sag = (gut, was) => { if (!gut) { fehler++; cons
 
   // 2. alles richtig, dazwischen einmal zurück und umentschieden
   await seite('Start'); await p.tap('.start .knopf'); sag(await p.locator('#zurueck').isDisabled(), 'Zurück auf der ersten Aufgabe'); await tippe(0); await tippe(1); await tippe(0); sag((await p.evaluate(() => radlTest.antwort[0].join())) === '1', 'Bild lässt sich nicht abwählen'); await p.tap('#weiter'); await tippe(0); await p.tap('#weiter'); await p.tap('#zurueck'); sag(await p.locator('.antworten [data-n="0"].an').count() === 1, 'Antwort nach dem Blättern weg'); await tippe(1); sag(await p.locator('.antworten .an').count() === 1, 'zwei Antworten markiert');
-  await p.reload(); await durch(richtig, true); await seite('Abgabe'); sag(/alle Aufgaben gelöst/.test(await text('main')), 'Abgabe ohne Lücken'); await p.tap('.knoepfe .knopf'); await seite('Ergebnis'); sag((await text('h1')).includes(`${A.length} von ${A.length}`), 'alles richtig: ' + await text('h1')); sag(await p.locator('.ergebnis li a').count() === 0, 'Link trotz voller Punkte');
+  await p.reload(); sag(await text('#stand') === `Aufgabe 2 von ${A.length}` && await p.locator('.antworten [data-n="1"].an').count() === 1, 'nach dem Neuladen ist die Antwort weg');
+  await p.goto(app + 'zwischentest.html'); sag(await p.locator('.start').count() === 1, 'neuer Aufruf beginnt nicht von vorn');
+  const k = await p.locator('.start .knopf').boundingBox(); await p.mouse.dblclick(k.x + k.width / 2, k.y + k.height / 2); await p.evaluate(() => document.querySelector('.antworten button').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }))); sag(!(await p.evaluate(() => radlTest.antwort[0].length)), 'Doppeltipp auf den Start trägt eine Antwort ein');
+  await p.goto(app + 'zwischentest.html'); await durch(richtig, true); await seite('Abgabe'); sag(/alle Aufgaben gelöst/.test(await text('main')), 'Abgabe ohne Lücken'); await p.tap('.knoepfe .knopf'); await seite('Ergebnis'); sag((await text('h1')).includes(`${A.length} von ${A.length}`), 'alles richtig: ' + await text('h1')); sag(await p.locator('.ergebnis li a').count() === 0, 'Link trotz voller Punkte');
   // alles anders, eine Lücke
   await p.tap('.knoepfe .knopf:nth-child(2)'); await durch((a, i) => i === 4 ? [] : anders(a)); sag(/noch offen: 5\./.test(await text('main')), 'Lücke nicht gemeldet'); await p.tap('.knoepfe .knopf'); sag(await text('#stand') === `Aufgabe 5 von ${A.length}`, 'führt nicht zur Lücke');
   for (let i = 4; i < A.length; i++) await p.tap('#weiter'); await p.tap('.knopf.hell'); await seite('Ergebnis leer', true); sag((await text('h1')).includes(`0 von ${A.length}`), 'alles anders: ' + await text('h1')); sag(await p.locator('.ergebnis li a').count() === 6, 'Links zu den Stationen');
   for (const h of await p.$$eval('.ergebnis li a', l => l.map(a => a.getAttribute('href')))) sag(require('fs').existsSync(path.join(__dirname, '../app', h)), h + ' fehlt');
+  await p.click('.ergebnis li a'); await p.waitForURL(/losfahren/); await p.goBack({ timeout: 20000 }); sag(await p.locator('.ergebnis').count() === 1, 'Ergebnis nach „Zurück“ weg');
   await p.tap('.knoepfe .knopf'); for (let i = 0; i < A.length; i++) { sag(await p.locator('.antworten .gut').count() === [].concat(A[i].gut).length, 'Lösung zeigt nicht genau das Richtige: ' + (i + 1)); sag((await text('.loesung')).includes(A[i].warum), 'Erklärung ' + (i + 1)); await seite('Lösung ' + (i + 1), true); await p.tap('#weiter'); } sag(await p.locator('.ergebnis').count() === 1, 'zurück zum Ergebnis');
 
   // 4. Stadtplan
