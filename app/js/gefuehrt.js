@@ -3,7 +3,7 @@
    const U = RadlGefuehrt({ szene, kamera, texte })
      kamera   Ansicht der Station: x, y, z Ziel, az Richtung (-90 = genau hinter dem Fuchs), el Höhe in Grad, halb = halbe Bildhöhe in Metern, breit = kleinstes Verhältnis Breite zu halb
      texte    je Schritt { stopp, frage: [Titel, Text], ... }. Alle Paare darin bestimmen die Höhe der Leiste. hilfen: Liste weiterer Hinweise
-   U.lauf(sek, t => ...)       Bewegung von 0 bis 1. U.bewege(sek, { blick: -122 }) bewegt den Fuchs, U.flug(kamera, sek, ueber) die Kamera, ueber: Ansicht, in deren Richtung sie einen Bogen macht. kamera als Funktion, wenn die Ansicht hochkant anders ist: Sie passt sich dann beim Drehen des iPads an
+   U.lauf(sek, t => ...)       Bewegung von 0 bis 1. Gibt die Funktion true zurück, ist die Bewegung sofort zu Ende. U.bewege(sek, { blick: -122 }) bewegt den Fuchs, U.flug(kamera, sek, ueber) die Kamera, ueber: Ansicht, in deren Richtung sie einen Bogen macht. kamera als Funktion, wenn die Ansicht hochkant anders ist: Sie passt sich dann beim Drehen des iPads an
    U.beginn(name, haltung)     räumt auf, stellt den Fuchs hin und zeigt die Frage
    U.sagen(paar, richtig)      neuer Text in der Leiste. U.hinweis(text): falsche Antwort, nie „Falsch!“
    U.knoepfe(liste, tun)       Antworten [[Name, Wert]], U.bilder(liste, tun) Antworten mit Bild [[Name, Wert, Bild]], U.richtig(knopf)
@@ -36,7 +36,7 @@
 
     // ---------- Bewegungen
     const pause = () => {}, lauf = (dauer, tun = pause) => new Promise(fertig => { laeufe.add({ t: 0, dauer: !ruhig.matches ? dauer : tun === pause ? Math.min(dauer, 2.5) : 0.01, tun, fertig }); }); // „Bewegung reduzieren“: keine Fahrten, aber Zeit zum Lesen
-    function schritt(dt) { uhr += dt; if (!laeufe.size && !koerper.classList.contains('steigt')) eilig = false; for (const l of [...laeufe]) { if (!laeufe.has(l)) continue; l.t += dt / (eilig ? 0.01 : l.dauer); l.tun(klemm(l.t)); neu = true; if (l.t >= 1) { laeufe.delete(l); l.fertig(); } } }
+    function schritt(dt) { uhr += dt; if (!laeufe.size && !koerper.classList.contains('steigt')) eilig = false; for (const l of [...laeufe]) { if (!laeufe.has(l)) continue; l.t += dt / (eilig ? 0.01 : l.dauer); const ende = l.tun(klemm(l.t)) === true; neu = true; if (ende || l.t >= 1) { laeufe.delete(l); l.fertig(); } } }
     function zeichnen() { s.sehen(sicht.k, sicht.unten, sicht.links); s.malen(); neu = false; }
     function bild(zeit) {
       const echt = (zeit - letzte) / 1000 || 0; letzte = zeit;
