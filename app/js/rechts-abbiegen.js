@@ -2,8 +2,9 @@
    Kern: Rechtsabbiegen wirkt leicht, aber Fußgänger in der neuen Straße gehen vor. Manche sind neben dem Fuchs und wollen in dieselbe Richtung. Darum der Blick rechts nach hinten.
    Typischer Fehler: Wer ein Handzeichen gibt, glaubt, dass die anderen warten.
    Zwei Teile, frei wählbar am Wegweiser:
-   1 Ruhige Straße    kurze Animation, dann die sechs Schritte als ruhige Bilder (schritte.js), dann sechs Stopps an einer Einmündung ohne Schilder. Stopp 1 bis 4 sind eine Fahrt, Stopp 5 und 6 zwei andere Fälle.
-                      Stopp 3 und 5 unterscheiden sich nur darin, wohin die Joggerin läuft
+   1 Ruhige Straße    kurze Animation, dann die sechs Schritte als ruhige Bilder (schritte.js), dann sieben Stopps an einer Einmündung ohne Schilder. Stopp 1 bis 4 sind eine Fahrt, Stopp 5 bis 7 drei andere Fälle.
+                      Stopp 3 und 5 unterscheiden sich nur darin, wohin die Joggerin läuft. Das ist immer am Bild zu sehen: Sie ist schon auf der Straße oder schon an der Ecke vorbei.
+                      Stopp 7 ist der Grenzfall: Jemand steht an der Ecke, wohin er möchte, weiß niemand. Im Zweifel wartet der Fuchs
    2 Ampelkreuzung    Fuchs und Fußgänger haben zugleich Grün. Danach entscheiden die SuS jeden Schritt selbst. Die ersten vier Durchgänge werden schrittweise schwerer, danach entscheidet der Zufall
    Fachlich: StVO § 9 Absatz 1 (rechtzeitig ankündigen, möglichst weit rechts einordnen, auf nachfolgenden Verkehr achten), Absatz 3 (auf Fußgänger besonders Rücksicht nehmen, wenn nötig warten), § 37 (Ampel).
    Handzeichen vor dem Bogen, im Bogen beide Hände am Lenker. Der Fuchs wartet am Anfang des Bogens, an der Ampelkreuzung also zwischen den beiden Furten.
@@ -23,24 +24,26 @@
       wartet: ['Er lässt die Joggerin zuerst über die Straße.', ZUSCHAUEN], biegt: ['Er schaut noch einmal nach hinten und biegt in einem engen Bogen ab.', ZUSCHAUEN] },
     schritte: { stopp: 'Die sechs Schritte', frage: ['So biegst du rechts ab.', 'Lies die sechs Schritte und schau dir die Bilder an. Lerne die Schritte auswendig.'],
       ueben: ['Kannst du die sechs Schritte auswendig?', 'Sprich den Schritt zuerst selbst. Tippe dann auf das Bild und vergleiche.'] },
-    blick: { stopp: 'Stopp 1 von 6', frage: ['Wohin schaut der Fuchs zuerst?', 'Er möchte nach rechts abbiegen. Tippe auf ein helles Feld.'],
+    blick: { stopp: 'Stopp 1 von 7', frage: ['Wohin schaut der Fuchs zuerst?', 'Er möchte nach rechts abbiegen. Tippe auf ein helles Feld.'],
       gut: [GENAU, 'Der Fuchs schaut über die rechte Schulter nach hinten.'],
       vorn: [NOCHMAL, 'Nach vorn schaut der Fuchs auch. Zuerst muss er wissen, wer neben und hinter ihm ist.'],
       links: [NOCHMAL, 'So sieht der Fuchs nicht, wer rechts von ihm auf dem Gehweg ist.'],
       schauen: ['Wohin läuft die Joggerin?', 'Vergleiche ihre Richtung mit der Richtung des Fuchses.'],
       weg: [NOCHMAL, 'Du siehst nach hinten. Zeigt die Joggerin dir das Gesicht oder den Rücken?'],
       gleich: [GENAU, 'Die Joggerin läuft in dieselbe Richtung wie der Fuchs. Gleich kommt auch sie an die neue Straße.'] },
-    zeichen: { stopp: 'Stopp 2 von 6', frage: ['Wo gibt der Fuchs das Handzeichen früh genug?', 'Er möchte nach rechts abbiegen. Tippe auf A, B oder C.'],
+    zeichen: { stopp: 'Stopp 2 von 7', frage: ['Wo gibt der Fuchs das Handzeichen früh genug?', 'Er möchte nach rechts abbiegen. Tippe auf A, B oder C.'],
       gut: [GENAU, 'So sehen die anderen rechtzeitig, wohin der Fuchs möchte. Vor dem Bogen nimmt er wieder beide Hände an den Lenker und bremst.'],
       B: [NOCHMAL, 'B ist zu spät. Hier muss der Fuchs schon bremsen und braucht beide Hände.'], C: [NOCHMAL, 'C liegt im Bogen. Dort braucht der Fuchs beide Hände am Lenker.'] },
-    mit: { stopp: 'Stopp 3 von 6', frage: [WARTEN, 'Die Joggerin ist an der neuen Straße. Schau, wohin sie läuft.'],
+    mit: { stopp: 'Stopp 3 von 7', frage: [WARTEN, 'Schau genau: Wo ist die Joggerin und wohin läuft sie?'],
       wartet: [GENAU, 'Die Joggerin läuft über die neue Straße. Wer abbiegt, lässt Fußgänger und Jogger zuerst hinüber.'], faehrt: ['Der Fuchs muss warten.', 'Das Handzeichen zeigt nur, wohin er fahren möchte. Die Joggerin darf zuerst über die Straße.'] },
-    bogen: { stopp: 'Stopp 4 von 6', frage: ['Welchen Weg fährt der Fuchs?', 'Die neue Straße ist frei. Tippe auf einen Pfeil.'],
+    bogen: { stopp: 'Stopp 4 von 7', frage: ['Welchen Weg fährt der Fuchs?', 'Die neue Straße ist frei. Tippe auf einen Pfeil.'],
       gut: [GENAU, 'Der Fuchs fährt in einem engen Bogen. So bleibt er auf der rechten Seite der neuen Straße.'], weit: [NOCHMAL, 'Dieser Pfeil führt auf die linke Seite der neuen Straße. Dort können dem Fuchs Autos entgegenkommen.'] },
-    ecke: { stopp: 'Stopp 5 von 6', frage: [WARTEN, 'Die Joggerin ist wieder an der neuen Straße. Schau, wohin sie läuft.'],
-      faehrt: [GENAU, 'Die Joggerin bleibt auf dem Gehweg. Deshalb darf der Fuchs abbiegen.'], wartet: ['Der Fuchs darf abbiegen.', 'Die Joggerin bleibt auf dem Gehweg. Bist du unsicher, wohin jemand geht, wartest du lieber.'] },
-    entgegen: { stopp: 'Stopp 6 von 6', frage: [WARTEN, 'Diesmal kommt ein Fußgänger von der anderen Seite.'],
+    ecke: { stopp: 'Stopp 5 von 7', frage: [WARTEN, 'Schau wieder genau: Wo ist die Joggerin und wohin läuft sie?'],
+      faehrt: [GENAU, 'Die Joggerin ist schon an der Ecke vorbei und läuft auf dem Gehweg weiter. Deshalb darf der Fuchs abbiegen.'], wartet: ['Der Fuchs darf abbiegen.', 'Die Joggerin ist schon an der Ecke vorbei und läuft auf dem Gehweg weiter.'] },
+    entgegen: { stopp: 'Stopp 6 von 7', frage: [WARTEN, 'Diesmal kommt ein Fußgänger von der anderen Seite.'],
       wartet: [GENAU, 'Auch dieser Fußgänger überquert die neue Straße. Der Fuchs lässt ihn zuerst gehen.'], faehrt: ['Der Fuchs muss warten.', 'Der Fußgänger ist schon auf der neuen Straße. Wer abbiegt, lässt ihn zuerst gehen.'] },
+    steht: { stopp: 'Stopp 7 von 7', frage: [WARTEN, 'Eine Frau steht an der Ecke. Sie geht noch nicht.'],
+      wartet: [GENAU, 'Der Fuchs weiß nicht, ob die Frau über die Straße gehen möchte. Im Zweifel wartet er.'], faehrt: ['Der Fuchs muss warten.', 'Er weiß nicht, ob die Frau gleich über die Straße geht. Im Zweifel wartet er.'] },
     ende1: { frage: ['Geschafft', 'Du weißt jetzt, worauf der Fuchs beim Rechtsabbiegen achtet. In Teil 2 kommt eine Ampel dazu.'] },
     // Teil 2
     ampel: { stopp: 'Zuerst', frage: ['Der Fuchs hat Grün. Wer hat auch Grün?', 'Schau auf die Ampeln für die Fußgänger. Tippe auf A oder B.'],
@@ -63,7 +66,7 @@
     station: { x: -5.6, y: 0, z: 5.2, az: -112, el: 25, halb: 6.4, fov: 36, breit: 1.1 },
     folge: { x: 3.7, y: 0, z: 3.5, az: -91, el: 28, halb: 4.9, fov: 34, breit: 0.86 },      // x zählt ab dem Fuchs
     blick: { x: 1.1, y: 0.3, z: 3.5, az: -90, el: 34, halb: 3.7, fov: 34, breit: 0.95 },     // näher heran, wenn der Fuchs nach hinten schaut
-    ecke: { x: -2.1, y: 0, z: 3.8, az: -103, el: 32, halb: 5.2, fov: 34, breit: 0.95 },      // fester Ort: die neue Straße und wer sie überquert
+    ecke: { x: -2.6, y: 0, z: 5.2, az: -140, el: 36, halb: 5.6, fov: 34, breit: 0.95 },      // fester Ort: die neue Straße, wer sie überquert und wer auf ihrem Gehweg weitergeht. Von hier verdeckt der Baum niemanden
     bogen: { x: -1.5, y: 0, z: 4.8, az: -95, el: 46, halb: 5.8, fov: 34, breit: 0.95 },
     ampel: { x: -5.5, y: 0.3, z: 4.3, az: -122, el: 29, halb: 6.1, fov: 34, breit: 0.95 },
     hand: { x: 0.05, y: 1.1, z: 0, az: -90, el: 20, halb: 1.18, fov: 24, breit: 1 }
@@ -92,8 +95,9 @@
   }
 
   // ---------- Fußgänger. SCHNELL in Metern pro Sekunde, BORD: hier stehen sie am Bordstein, DRUEBEN: hier sind sie auf der anderen Seite
-  const SCHNELL = { joggerin: 2.5, mann: 1.5 }, auf_x = (weg, x, ab = 0) => { for (let m = ab; m < weg.lang; m += 0.05) if (Math.abs(weg.bei(m).x - x) < 0.06 && weg.bei(m).z > 5.8) return m; return 0; };
-  const punkte = (ort, art) => { const w = s.wege(ort)[art]; return art === 'mit' ? { w, wer: 'joggerin', bord: auf_x(w, -3.95), drueben: auf_x(w, 3.7) } : art === 'entgegen' ? { w, wer: 'mann', bord: auf_x(w, 2.7), drueben: auf_x(w, -3.7) } : { w, wer: 'joggerin', bord: w.lang - 26.2, drueben: w.lang - 22 }; };
+  const SCHNELL = { joggerin: 2.5, mann: 1.5, frau: 1.5 }, auf_x = (weg, x, ab = 0) => { for (let m = ab; m < weg.lang; m += 0.05) if (Math.abs(weg.bei(m).x - x) < 0.06 && weg.bei(m).z > 5.8) return m; return 0; };
+  const punkte = (ort, art) => { const w = s.wege(ort)[art]; return art === 'mit' ? { w, wer: 'joggerin', bord: auf_x(w, -3.95), drueben: auf_x(w, 3.7) } : art === 'entgegen' ? { w, wer: 'mann', bord: auf_x(w, 2), drueben: auf_x(w, -3.7) } : { w, wer: 'joggerin', bord: w.lang - 23.6, drueben: w.lang - 19.4 }; }; // ecke: bord ist gut 4 Meter hinter der Stelle, an der man die neue Straße überquert
+  const schonDrauf = P => ({ ...P, bord: auf_x(P.w, -3) }); // der erste Schritt auf die Straße ist schon zu sehen, sonst müssten die SuS raten
   const gehen = (P, von, bis, gang = 1) => lauf(Math.abs(bis - von) / SCHNELL[P.wer], t => { s.geht(P.wer, P.w, misch(von, bis, t), gang); });
   const kommt = (P, sek) => lauf(sek, t => { s.geht(P.wer, P.w, P.bord - SCHNELL[P.wer] * sek * (1 - t)); });   // ist nach sek Sekunden am Bordstein
   async function hinueber(P) { await gehen(P, P.bord, P.drueben); lauf(2.4, t => { s.geht(P.wer, P.w, P.drueben + SCHNELL[P.wer] * 2.4 * t); }); }
@@ -163,13 +167,16 @@
     const p = orte()[0]; s.leer(); striche('gut'); U.aufsBild(''); U.haken(p.x, p.y); await rolle(beiX(-17.4), 1, { an: 0.4 }); U.aufsBild(''); await rolle(beiX(-16), 0.5, { tun: t => ({ rechts: weich(t) }) }); await rolle(beiX(-11.6), 1.5); s.leer(); await rolle(ROLLT, 1.1, { aus: 0.7, tun: t => ({ rechts: 1 - weich(t * 2) }) }); await U.geschafft('zeichen');
   }
 
-  // ---------- Stopp 3, 5 und 6: Überquert jemand die neue Straße?
+  // ---------- Stopp 3, 5, 6 und 7: Überquert jemand die neue Straße?
+  const STEHT = { ...punkte('einmuendung', 'mit'), wer: 'frau' }, SCHRAEG = -0.75, wartend = (t = 0) => { s.geht('frau', STEHT.w, STEHT.bord, 0); s.gehend.frau.g.rotation.y += SCHRAEG * (1 - t); }; // steht schräg an der Ecke, die Richtung verrät nichts
   async function mensch(name, dann) {
-    const T = TEXT[name], P = punkte('einmuendung', name); if (name === 'mit') P.bord = auf_x(P.w, -3); /* der erste Schritt auf die Straße ist schon zu sehen */ an('einmuendung'); U.beginn(name, auf(ROLLT)); spaeter(FAHREN); const sek = 2 * (HALT - ROLLT) / 2.4; kommt(P, sek + 0.4); await Promise.all([rolle(HALT, sek, { aus: 0.99, k: eckeK(), fest: true, tun: t => ({ fuss: weich((t - 0.9) * 10) }) }), lauf(sek + 0.4)]);
+    const T = TEXT[name], P = name === 'mit' ? schonDrauf(punkte('einmuendung', 'mit')) : name === 'steht' ? STEHT : punkte('einmuendung', name); an('einmuendung'); U.beginn(name, auf(ROLLT)); spaeter(FAHREN); const sek = 2 * (HALT - ROLLT) / 2.4; if (name === 'steht') wartend(); else kommt(P, sek + 0.4); await Promise.all([rolle(HALT, sek, { aus: 0.99, k: eckeK(), fest: true, tun: t => ({ fuss: weich((t - 0.9) * 10) }) }), lauf(sek + 0.4)]);
     await entscheiden(FAHREN, T, name === 'ecke' ? 'faehrt' : 'wartet'); await lauf(0.5); await dann(P); await U.geschafft(name);
   }
   const mit = n => mensch(n, async P => { await bewege(0.3, { blick: 28 }); await hinueber(P); await bewege(0.3, { blick: 0 }); }), entgegen = n => mensch(n, async P => { await bewege(0.3, { blick: 28 }); await hinueber(P); await bewege(0.3, { blick: 0 }); await abbiegen(); });
   const ecke = n => mensch(n, async P => { lauf(6, t => { s.geht(P.wer, P.w, P.bord + SCHNELL.joggerin * 6 * t); }); await lauf(0.5); await abbiegen(); });
+
+  const steht = n => mensch(n, async P => { await bewege(0.3, { blick: 28 }); await lauf(0.6); await lauf(0.5, t => wartend(weich(t))); await hinueber(P); await bewege(0.3, { blick: 0 }); await abbiegen(); });
 
   // ---------- Stopp 4: enger Bogen
   const WEIT = Weg([[HALT_X, F], [SPUR, F], [SPUR, 10.5]], 3.2), ENG = { lang: 8.2, bei: m => BOGEN.bei(HALT + m) };
@@ -192,7 +199,7 @@
   const FAELLE = [['mit'], ['entgegen'], ['mit', 'entgegen'], ['ecke']], FOLGE = [0, 1, 3, 2]; let fall = -1, durchgang = 0, gemischt = 0; // zuerst vom Bekannten zum Schwereren, zwei Fußgänger zugleich kommen zuletzt
   function ziehen() { const v = window.radlFilm && radlRechts.vorgabe; if (v >= 0) return FAELLE[v]; if (durchgang < FOLGE.length) return FAELLE[fall = FOLGE[durchgang++]]; let n; do n = Math.floor(Math.random() * FAELLE.length); while (n === fall); return FAELLE[fall = n]; }
   async function selbst() {
-    const T = TEXT.selbst, leute = U.ziehen('fall', ziehen).map(n => ({ n, ...punkte('kreuzung', n) })), jogger = leute.some(P => P.wer === 'joggerin'), z = { ecke: false, gesehen: false, nochmal: false, arm: false, warten: leute.some(P => P.n !== 'ecke') }; an('kreuzung'); document.body.classList.add('selbst'); U.beginn('selbst', auf(beiX(START - 3))); an('kreuzung');
+    const T = TEXT.selbst, leute = U.ziehen('fall', ziehen).map(n => ({ n, ...(n === 'mit' ? schonDrauf : P => P)(punkte('kreuzung', n)) })), jogger = leute.some(P => P.wer === 'joggerin'), z = { ecke: false, gesehen: false, nochmal: false, arm: false, warten: leute.some(P => P.n !== 'ecke') }; an('kreuzung'); document.body.classList.add('selbst'); U.beginn('selbst', auf(beiX(START - 3))); an('kreuzung');
     let fertig, frei = false; const ende = new Promise(gut => { fertig = gut; }), sperren = zu => { frei = !zu; for (const k of antworten.children) k.disabled = zu; }, weit = () => z.ecke ? eckeK() : ab(nahe(), s.haltung.x), zu = async () => { if (!s.fenster) return; await hintenWeg(); await Promise.all([bewege(0.3, { blick: 0 }), flug(weit(), 0.6)]); };
     const TUN = {
       async schauen() { // schauen darf er immer, auch nach dem Warten noch einmal
@@ -239,7 +246,7 @@
   const schritteVon = o => Object.fromEntries(Object.entries(o).map(([n, tun]) => [n, sauber(tun)])), brett = i => () => $('teil' + i).click();
   if (window.radlFilm) window.radlRechts = { schritt: U.schritt, zeichnen: U.zeichnen, U, s, TEXT, HILFE, SCHRITTE, FAELLE, get sicht() { return U.sicht; }, get anzahl() { return U.anzahl; }, vorgabe: -1 }; // für die Prüfung
   U.starten({ standbild, teile: [
-    { knopf: 'teil1', schritte: schritteVon({ film, schritte, blick, zeichen, mit, bogen, ecke, entgegen, ende1: n => U.ende(n, () => fahrt('einmuendung'), [['Weiter zu Teil 2', brett(2)]]) }) },
+    { knopf: 'teil1', schritte: schritteVon({ film, schritte, blick, zeichen, mit, bogen, ecke, entgegen, steht, ende1: n => U.ende(n, () => fahrt('einmuendung'), [['Weiter zu Teil 2', brett(2)]]) }) },
     { knopf: 'teil2', vorspann: vorspann2, schritte: schritteVon({ ampel, selbst, ende2: n => U.ende(n, () => fahrt('kreuzung'), [['Zur Auswahl', () => U.auswahl()]]) }) }
   ] });
 })();
