@@ -1,0 +1,9 @@
+/* Station 7 Ampel und Polizei. Wegweiser, Übersicht und Merksatzkarten kommen aus schilder-station.css, hier steht nur, was anders ist: vier Karten statt drei, dazu Bilder von Polizei und Ampel */
+.wegweiser button span{white-space:nowrap}
+#merksatz li,#merksatz li div{min-width:0;overflow:hidden}
+#merksatz>p{margin:4px 0 0;font-size:19px;line-height:1.4}
+#merksatz li:last-child img,#merksatz img{height:96px}#merksatz img[src*=schilder]{height:58px}#merksatz img[src*=polizei]{margin:0 -8px}
+@media(min-width:1000px) and (min-height:521px){#merksatz ul{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}#merksatz li:last-child img,#merksatz img{height:132px}#merksatz img[src*=schilder]{height:62px}#merksatz img[src*=polizei]{margin:0 -22px}#merksatz b{font-size:20px}}
+@media(max-width:520px){#merksatz>p{font-size:16px}#merksatz li:last-child img,#merksatz img{height:74px}#merksatz img[src*=schilder]{height:44px}#merksatz ul{gap:9px}}
+@media(max-height:520px){#merksatz>p{font-size:14px}#merksatz ul{grid-template-columns:repeat(4,minmax(0,1fr))}#merksatz li:last-child img,#merksatz img{height:72px}#merksatz img[src*=schilder]{height:38px}#merksatz img[src*=polizei]{margin:0 -14px}}
+#ordnen .bildkarte canvas{object-fit:contain;background:var(--hh)} /* die Ampel ist hoch, sie darf nicht abgeschnitten werden */
