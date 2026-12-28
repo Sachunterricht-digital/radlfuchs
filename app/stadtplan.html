@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Radlfuchs: Stadtplan</title>
+<meta name="claude:search" content="Stadtplan der Lern-App Radlfuchs: 14 Stationen zur Verkehrserziehung mit dem Fahrrad. Station antippen, der Fuchs fährt hin.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4f3f8">
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="icon" href="bilder/fuchs.webp">
+</head>
+<body class="plan">
+<nav class="liste" aria-label="Stationen">
+  <a class="kopf" href="index.html"><i></i><b>Radlfuchs<small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20"/></svg>Zur Startseite</small></b></a>
+  <ul id="stationen"></ul>
+</nav>
+<div id="karte"></div>
+<main class="leiste">
+  <div class="worte" id="worte" aria-live="polite"><h1 id="titel">Stadtplan</h1><p id="aufgabe">Tippe auf eine Station.</p></div>
+  <button class="laut" id="ton" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" width="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.2h4L12.5 5v14l-5-4.2h-4z"/><path class="welle" d="M16 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="stumm" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+  <span class="offen" id="offen" hidden>Wird noch gebaut</span>
+</main>
+<script src="js/stationen.js"></script>
+<script src="js/verkehr.js"></script>
+<script src="js/karte.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/menue.js"></script>
+</body>
+</html>

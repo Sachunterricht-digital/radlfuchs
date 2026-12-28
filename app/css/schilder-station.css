@@ -1,0 +1,59 @@
+/* Station 5 Straßenschilder 1. Gemeinsames steht in station.css und vorfahrt.css.
+   Wegweiser mit vier Brettern: zwei Teile mit Zahl, Merksatz und Arbeitsblatt. fertig: Dieser Teil ist gelöst, statt der Zahl steht ein Haken */
+.wegweiser.mitblatt{width:280px;aspect-ratio:256/392;top:calc(50% - 280px)}.wegweiser>svg{top:auto;bottom:0;height:100%}
+.mitblatt button,.mitblatt button+button{height:19%;font-size:23px;display:flex;align-items:center;gap:11px;padding:0 13% 0 11%;text-align:left}
+.mitblatt button{top:2%}.mitblatt button+button{top:23%}
+.mitblatt #zummerksatz,.mitblatt #zumblatt{left:9%;width:80%;height:15.4%;top:44.4%;font-size:20px;padding:0 12% 0 14%;justify-content:center;transform:rotate(-1deg)}.mitblatt #zumblatt{top:61.4%;transform:rotate(1deg)}
+.wegweiser button b{flex:none;width:1.55em;height:1.55em;border-radius:50%;background:var(--p);color:#fff;font:700 1em/1.55em Poppins,sans-serif;text-align:center}
+.wegweiser button span{white-space:nowrap}
+.wegweiser .fertig b{color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M3 10.5l6 6L21 3.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/58% no-repeat var(--richtig)}
+/* Merksatz: dieselben drei Karten wie die Übersicht in Teil 1, gleicher Wortlaut. Schmal stehen die Schilder links neben dem Text */
+#merksatz{width:480px}#merksatz ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:14px}
+#merksatz li{display:grid;grid-template-columns:172px 1fr;grid-template-rows:auto 1fr;column-gap:18px}#merksatz li::before{content:none}#merksatz li{counter-increment:none;padding:0;margin:0}
+#merksatz li div{grid-row:1/3;height:112px;background:var(--hh);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px}#merksatz img{flex:0 1 auto;min-width:0;height:62px;object-fit:contain}#merksatz li:last-child img{height:46px}
+#merksatz b{font:700 22px/1.2 Poppins,sans-serif;color:var(--p);margin-top:6px}#merksatz li p{font-size:18.5px;line-height:1.4;margin:4px 0 0}
+@media(min-width:1000px) and (min-height:521px){#merksatz{width:min(800px,calc(100vw - 370px))}#merksatz ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#merksatz li{display:block;text-align:center}#merksatz li div{height:150px;gap:10px}#merksatz img{height:80px}#merksatz li:last-child img{height:58px}#merksatz b{display:block;margin-top:12px}#merksatz li p{text-wrap:balance}}
+/* Übersicht: die Gruppen von Schildern als ruhige Karten. spalten: drei oder vier nebeneinander */
+#tafel{touch-action:auto}
+#tafel ul{list-style:none;padding:0 24px;margin:0;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,330px));gap:20px;justify-content:center;align-items:stretch}
+#tafel li{display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(18,48,63,.2);padding:10px 10px 18px;text-align:center}
+#tafel canvas{display:block;width:100%;border-radius:10px;height:min(30vh,230px);object-fit:contain;background:var(--hh)}
+#tafel b{font:700 24px/1.2 Poppins,sans-serif;color:var(--p);margin:14px 6px 6px}
+#tafel p{font-size:20px;line-height:1.4;margin:0 6px;text-wrap:balance}
+/* Drei Felder: das Schild liegt oben in der Mitte, die Felder darunter nebeneinander */
+.ordnen.orte.dreifach{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:18px;padding:22px 24px 20px}
+.dreifach .mitte{grid-column:1/4;order:0}.dreifach .sammelfeld,.dreifach .mitte+.sammelfeld{order:1;padding:14px 10px}
+.dreifach .ortskarte{--b:min(400px,calc((100vh - var(--unten,160px))*.52*1.2))}.dreifach .ortskarte canvas{aspect-ratio:1.34}
+.dreifach .gesammelt{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start}.dreifach .klein{width:min(108px,calc(50% - 8px));max-width:none}
+/* Auf dem Bild: Name der Gruppe am Schild */
+.wortschild{position:absolute;transform:translate(-50%,-100%);background:var(--p);color:#fff;border-radius:11px;padding:8px 18px;font:700 27px/1.2 Poppins,sans-serif;white-space:nowrap;border:3px solid #fff}
+/* Antworten mit Schildern */
+.wahl button{width:158px}.wahl canvas{background:var(--hh)}
+.wahl .nochmal{border-style:dashed;border-color:#7fa9b6}.wahl .nochmal canvas{background:#fff}
+@media(max-width:1000px) and (min-width:760px){.wegweiser.mitblatt{width:240px;top:calc(50% - 250px)}.mitblatt button,.mitblatt button+button{font-size:19.5px}.mitblatt #zummerksatz,.mitblatt #zumblatt{font-size:17px}#tafel p{font-size:18px}.wahl{gap:10px}.wahl button{width:128px}}
+@media(max-aspect-ratio:1/1) and (min-width:521px){
+  .ordnen.orte.dreifach{padding-top:92px}#tafel.vier ul{--n:2!important}.dreifach .ortskarte{--b:min(480px,calc((100vh - var(--unten,160px))*.46))}
+  .station .zeile:has(.wahl){flex-wrap:wrap}.station .zeile:has(.wahl) .frage{flex:1 1 60%}.station .zeile:has(.wahl) .antworten{order:3;flex:1 1 100%}
+}
+@media(max-width:520px){
+  .wegweiser.mitblatt{width:196px;top:78px}.mitblatt button,.mitblatt button+button{font-size:16px;gap:7px}.mitblatt #zummerksatz,.mitblatt #zumblatt{font-size:14.5px}
+  #merksatz{width:auto}#merksatz li{grid-template-columns:136px 1fr;column-gap:12px}#merksatz li div{height:88px;padding:6px}#merksatz img{height:50px}#merksatz li:last-child img{height:36px}#merksatz b{font-size:18px;margin-top:2px}#merksatz li p{font-size:16px;line-height:1.32;margin-top:2px}
+  #tafel{padding-top:76px;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}#tafel ul{grid-template-columns:1fr;gap:9px;padding:0 12px}#tafel li{display:grid;grid-template-columns:112px 1fr;grid-template-rows:auto 1fr;column-gap:12px;text-align:left;padding:7px}#tafel canvas{grid-row:1/3;height:82px}#tafel b{font-size:17px;margin:3px 0 1px}#tafel p{font-size:15.5px;line-height:1.3;margin:0;text-wrap:wrap}
+  .ordnen.orte.dreifach{padding:76px 8px 8px;gap:8px}.dreifach .ortskarte{--b:min(230px,calc((100vh - var(--unten,160px) - 76px)*.52))}.dreifach .klein{width:calc(50% - 4px)}.dreifach .sammelfeld{padding:8px 4px}
+  .wortschild{font-size:19px;padding:5px 12px}.wahl button{width:auto}
+}
+@media(max-height:520px){
+  .wegweiser.mitblatt{width:auto;height:calc(100vh - 82px);max-height:300px;top:8px}.mitblatt button,.mitblatt button+button{font-size:16px;gap:7px}.mitblatt #zummerksatz,.mitblatt #zumblatt{font-size:14px}
+  #merksatz{width:66vw}#merksatz ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}#merksatz li{display:block;text-align:center}#merksatz li div{height:84px;padding:6px}#merksatz img{height:46px}#merksatz li:last-child img{height:34px}#merksatz b{display:block;font-size:16px;margin-top:6px}#merksatz li p{font-size:14px;line-height:1.28;margin-top:2px}
+  #tafel{padding:8px 0 8px 190px}#tafel ul{gap:10px;padding:0 12px 0 0}#tafel li{padding:6px 6px 8px}#tafel canvas{height:20vh}#tafel b{font-size:16px;margin:5px 2px 2px}#tafel p{font-size:13.5px;line-height:1.25;margin:0 2px}
+  .ordnen.orte.dreifach{grid-template-columns:auto repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);padding:10px 14px 10px 190px;gap:10px}.dreifach .mitte{grid-column:1;order:0}.dreifach .ortskarte{--b:min(200px,24vw)}.dreifach .sammelfeld>b{font-size:15px}.dreifach .klein{width:calc(50% - 4px);max-width:62px}
+  .wortschild{font-size:18px;padding:4px 11px}.wahl button{width:96px}
+}
+/* Schmales Fenster hochkant, etwa das iPad mit geteiltem Bildschirm */
+@media(max-aspect-ratio:1/1) and (min-width:521px) and (max-width:760px){#merksatz{top:92px}#tafel{padding-top:80px}#tafel ul{gap:12px;padding:0 14px}#tafel.vier li{padding:7px 7px 10px}#tafel.vier canvas{height:11vh}#tafel.vier b{font-size:19px;margin:8px 4px 3px}#tafel.vier p{font-size:16px;line-height:1.3}}
+/* Fünf Knöpfe (vier Schilder und „Noch einmal ansehen“) */
+@media(max-width:520px){.wahl button{font-size:12.5px}.wahl:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(3,1fr)}.wahl:has(button:nth-child(5)) canvas{height:50px;object-fit:contain}}
+@media(max-height:520px){.wahl:has(button:nth-child(5)) button{width:82px;font-size:11.5px;padding-left:2px;padding-right:2px}}
+/* Merksatz: die eine Ausnahme unter den drei Gruppen */
+#merksatz .ausnahme{display:flex;align-items:center;justify-content:center;gap:14px;font-size:19px;line-height:1.35;margin-top:16px}#merksatz .ausnahme img{height:50px;flex:none}
+@media(max-width:520px),(max-height:520px){#merksatz .ausnahme{gap:10px;font-size:15px;margin-top:8px}#merksatz .ausnahme img{height:34px}}

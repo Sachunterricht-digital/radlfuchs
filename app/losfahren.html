@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4f3f8">
+<title>Radlfuchs: Losfahren</title>
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="stylesheet" href="css/perspektivwechsel.css">
+<link rel="stylesheet" href="css/uebung.css">
+<link rel="stylesheet" href="css/station.css">
+<link rel="icon" href="bilder/fuchs.webp">
+</head>
+<body class="perspektive station waehlt" data-station="2">
+<!-- Immer da, in jedem Zustand an derselben Stelle -->
+<nav class="oben" id="oben" aria-label="Stadtplan und Ton">
+  <a class="heim" id="zumplan" href="stadtplan.html#station-2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/></svg><b><span>Zum </span>Stadtplan</b></a>
+  <button class="rund" id="ton" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h4L12.5 5v14l-5-4.2h-4z"/><path class="an" d="M16 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="aus" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+</nav>
+<div id="buehne" role="img" aria-label="Der Fuchs sitzt am rechten Fahrbahnrand auf dem Fahrrad"></div>
+<div id="auflage"></div>
+<section class="ordnen" id="ordnen" hidden></section>
+
+<!-- Station: Liste, Wegweiser, Merksatz, Leiste -->
+<nav class="liste" id="liste" aria-label="Stationen">
+  <ul id="stationen"></ul>
+</nav>
+<div class="wegweiser" id="wegweiser"><button id="zuruebung">Übung</button><button id="zummerksatz" aria-expanded="false" aria-controls="merksatz">Merksatz</button></div>
+<section class="zettel" id="merksatz" aria-labelledby="merktitel" hidden>
+  <button id="merksatzzu" aria-label="Merksatz schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2 id="merktitel">Merksatz</h2>
+  <p>Vor dem Losfahren schaust du über die linke Schulter nach hinten. Wenn die Straße frei ist, gibst du ein Handzeichen nach links. Dann fährst du mit beiden Händen am Lenker los.</p>
+</section>
+<main class="stationsleiste" id="stationsleiste">
+  <div class="worte"><h1>2&ensp;Losfahren</h1><p>Du lernst, wie du sicher vom Fahrbahnrand losfährst.</p></div>
+  <p class="heft">Arbeitsheft<br>Seite 17 und 18</p>
+</main>
+
+<!-- Übung -->
+<footer class="leiste" id="leiste">
+  <div class="zeile">
+    <button class="blaettern zur" id="zurueckblaettern" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button>
+    <div class="frage" id="frage" aria-live="polite"><small id="stopp"></small><h1 id="titel"></h1><p id="text"></p></div>
+    <div class="antworten" id="antworten"></div>
+    <button class="blaettern vor" id="weiter" aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></button>
+  </div>
+</footer>
+<script src="bibliothek/drei.js"></script>
+<script src="js/fuchs-raum.js"></script>
+<script src="js/fuchsrad.js"></script>
+<script src="js/szene.js"></script>
+<script src="js/strasse.js"></script>
+<script src="js/stations-szene.js"></script>
+<script src="js/losfahren-szene.js"></script>
+<script src="js/stationen.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/uebung.js"></script>
+<script src="bibliothek/qrcode.js"></script>
+<script src="js/station.js"></script>
+<script src="js/ordnen.js"></script>
+<script src="js/gefuehrt.js"></script>
+<script src="js/losfahren.js"></script>
+</body>
+</html>
