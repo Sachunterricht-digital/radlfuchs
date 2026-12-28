@@ -6,7 +6,7 @@
    KARTEN  Schilder zum Sortieren. gruppe: 'muss', 'darf' oder 'ab'
    FAELLE  art = Weg neben der Straße (wege-szene.js), schild, felder = { Name: [x, Breite, Aufschrift] }, gut = richtige Antworten. 'ab' ist immer der Knopf „Absteigen und schieben“
    Fachlich: StVO Anlage 2 (237, 239, 240, 241, 242.1, 244.1, 254, Zusatzzeichen Radverkehr frei: Schrittgeschwindigkeit), Anlage 3 (325.1, 325.2: Schrittgeschwindigkeit, Fußgänger weder gefährden noch behindern), § 10 beim Herausfahren.
-   Der Gehweg ohne Zusatzschild kommt nicht vor: Bis zum zehnten Geburtstag dürfen Kinder dort fahren, das gilt in der 4. Klasse nur noch für einen Teil */
+   Der Gehweg ohne Zusatzschild ist nie selbst das Thema: Bis zum zehnten Geburtstag dürfen Kinder dort fahren, das gilt in der 4. Klasse nur noch für einen Teil. Neben der Fahrradstraße liegt einer, dort geht es um das Schild */
 (function () {
   'use strict';
   const { MITTE, HOCH } = RadlWegeSzene, { Weg } = RadlLinks, { R } = RadlVorfahrt.MASSE, $ = id => document.getElementById(id);
@@ -26,7 +26,7 @@
     w5: { stopp: 'Fahrt 5 von 6', frage: WO, hilfe: { geh: 'Auf dem Gehweg gehen die Fußgänger. Lies, was auf dem Schild steht.', ab: 'Radfahren ist hier nicht verboten. Lies, was auf dem Schild steht.' }, gut: [GENAU, 'Das ist eine Fahrradstraße. Hier fahren die Fahrräder auf der Fahrbahn.'] },
     w6: { stopp: 'Fahrt 6 von 6', frage: ['Wo darf der Fuchs hier fahren?', 'Hier gibt es zwei Möglichkeiten. Tippe auf beide Wege.'], hilfe: { ab: 'Lies das kleine Schild. Was bedeutet es für den Fuchs?' }, eins: [GENAU, 'Dort darf der Fuchs fahren. Wo darf er auch fahren?'], gut: [GENAU, 'Der Fuchs darf auf der Fahrbahn fahren. Auf dem Gehweg darf er auch fahren, aber nur so langsam wie ein Fußgänger.'] },
     ende2: { frage: ['Teil 2 geschafft', 'Du weißt, wo du mit dem Fahrrad fährst.'] },
-    spiel: { stopp: 'Spielstraße', frage: ['So sehen Anfang und Ende aus.', 'Das Schild heißt auch „verkehrsberuhigter Bereich“. Viele sagen Spielstraße.'] },
+    spiel: { stopp: 'Spielstraße', frage: ['So sehen Anfang und Ende aus.', 'Der genaue Name ist „verkehrsberuhigter Bereich“. Viele sagen Spielstraße.'] },
     tempo: { stopp: 'In der Spielstraße', frage: ['Wie fährt der Fuchs hier weiter?', 'Vor ihm geht eine Frau auf der Straße.'], hilfe: { schnell: 'Hier dürfen alle auf der Straße gehen und spielen. Kann der Fuchs dann noch schnell genug anhalten?', ab: 'Absteigen muss er nicht. Radfahren ist hier erlaubt.' }, gut: [GENAU, 'In der Spielstraße fahren alle so langsam, wie ein Fußgänger geht. Das gilt auch für Autos.'] },
     kind: { stopp: 'In der Spielstraße', frage: ['Was macht der Fuchs jetzt?', 'Ein Kind spielt mitten auf der Straße.'], hilfe: { klingel: 'Schau auf das Schild: Darf das Kind hier spielen?', vorbei: 'Das Kind achtet auf seinen Ball. Es kann plötzlich loslaufen.' }, gut: [GENAU, 'Das Kind darf hier spielen. Der Fuchs wartet, bis der Weg frei ist.'] },
     hinaus: { stopp: 'Ende der Spielstraße', frage: ['Wer fährt zuerst?', 'Der Fuchs fährt aus der Spielstraße heraus. Von links kommt ein blaues Auto.'], hilfe: { fuchs: 'Hier gilt nicht rechts vor links. Woher kommt der Fuchs?' }, gut: [GENAU, 'Wer aus der Spielstraße kommt, muss alle anderen vorlassen, auch Fußgänger auf dem Gehweg.'] },
@@ -47,7 +47,7 @@
   const FORMEN = [
     { bild: ['237', '240', '241-30'], name: 'Du musst', text: 'Blauer Kreis mit Fahrrad. Du musst auf diesem Weg fahren.' },
     { bild: [['239', FREI], ['242.1', FREI]], name: 'Du darfst', text: 'Das kleine Schild erlaubt Radfahren. Fahre so langsam wie ein Fußgänger.' },
-    { bild: ['242.1', '254'], name: 'Du steigst ab', text: 'Hier ist Radfahren verboten. Du darfst dein Fahrrad schieben.' }];
+    { bild: ['242.1', '254'], name: 'Du steigst ab', text: 'Hier ist Radfahren verboten. Du kannst dein Fahrrad schieben.' }];
   const SPIEL = { bild: ['325.1', '325.2'], name: 'Spielstraße', text: 'Fahre so langsam wie ein Fußgänger. Beim Herausfahren musst du alle anderen vorlassen.' };
   const BEGINN = 28, START = 34, STRASSE = [1.65, 2.7, 'Fahrbahn']; // hier beginnt der Weg, hier steht der Fuchs bei der Frage
   const FAELLE = {
@@ -87,7 +87,7 @@
   function wort(text, x, y, z) { const e = document.createElement('b'); e.className = 'wortschild'; e.textContent = text; e.style.opacity = 0; auflage.append(e); return { e, z, stelle() { const p = s.aufSchirm(x, y, z), b = e.offsetWidth / 2 + 12; U.stelle(e, { x: Math.max(b, Math.min(innerWidth - b, p.x)), y: Math.max(56, p.y) }); } }; }
   const zeigeWorte = worte => { s.nach = () => { for (const w of worte) if (w.e.isConnected && w.e.style.opacity !== '0') w.stelle(); }; };
   async function film1() {
-    if (!await schilderDa()) return; let worte = [], leute = []; const w = Weg([[MITTE.strasse, 58], [MITTE.strasse, 49], [MITTE.rad, 43.4], [MITTE.rad, 24], [MITTE.weg, 19], [MITTE.weg, 3.6]], 3);
+    if (!await schilderDa()) return; beschreiben('Der Fuchs fährt zuerst auf einem Radweg, dann auf einem gemeinsamen Weg und kommt zu einer Fußgängerzone'); let worte = [], leute = []; const w = Weg([[MITTE.strasse, 58], [MITTE.strasse, 49], [MITTE.rad, 43.4], [MITTE.rad, 24], [MITTE.weg, 19], [MITTE.weg, 3.6]], 3);
     await blende(() => { tafelWeg(); s.wegraeumen(); s.wege([[95, 'geh'], [46, 'rad'], [24, 'gemeinsam'], [1, 'zone']]); s.stelle({ ...RUHE, fuss: 0 }); aufWeg(w, 0);
       for (const [n, x, z] of [['237', 6.65, 45.5], ['240', 7.65, 23.5], ['242.1', 6.9, 0.8]]) s.tafel([n], x, z, 0); leute = [...paar(6.6, 13), ...paar(-1.5, -7)]; sicht(folgt(MITTE.strasse, 58)); worte = [wort('Radweg', 6.65, 3.05, 45.5), wort('Gemeinsamer Weg', 7.65, 3.05, 23.5), wort('Fußgängerzone', 6.9, 3.2, 0.8)]; });
     zeigeWorte(worte); let zeit = 0; await lauf(12.5, t => { const p = aufWeg(w, w.lang * strecke(t, 0.08, 0.2)); gehen(leute, t * 12.5 * 0.75); zeit = t; sicht(folgt(p.x, p.z)); for (const q of worte) { const weit = p.z - q.z; q.e.style.opacity = weich((12 - weit) / 2) * (q.z < 5 ? 1 : weich((weit - 2.4) / 1.4)); } });
@@ -119,7 +119,7 @@
     beschreiben(name === 'passt1' ? 'Der Fuchs fährt auf dem linken, roten Teil des Weges. Rechts neben der weißen Linie gehen eine Frau und ein Kind. Das Schild ist verhüllt' : 'Der Fuchs fährt auf einem grauen Weg ohne Linie. Auf demselben Weg gehen eine Frau und ein Kind. Das Schild ist verhüllt');
     flug(k, 2.8); await lauf(3, t => { fuchs(F.fuchs, misch(33, 25.5, t * (1.6 - 0.6 * t)), { fuss: weich((t - 0.8) * 5) }); gehen(leute, 2.4 * t, 1 - weich((t - 0.85) * 7)); });
     await new Promise(gut => { U.bilder(['237', '240', '241-30'].map(z => [NAME[z], z, RadlSchildbild.karte([z], { hoch: 0.86 })]), (w, b) => { if (w !== F.schild) { U.blass(b); U.hinweis(T.hilfe[w]); return; } U.richtig(b); sagen(T.gut, true); gut(); }); nachruecken(k); });
-    s.enthuellen(); await lauf(0.6); await lauf(3.6, t => { fuchs(F.fuchs, misch(25.5, 16, t * t * (2 - t)), { fuss: 1 - weich(t * 6) }); gehen(leute, 2.4 + 3.6 * t); }); await U.geschafft(name);
+    s.enthuellen(); beschreiben(`Das Schild ist jetzt zu sehen: ${NAME[F.schild]}. Der Fuchs fährt weiter`); await lauf(0.6); await lauf(3.6, t => { fuchs(F.fuchs, misch(25.5, 16, t * t * (2 - t)), { fuss: 1 - weich(t * 6) }); gehen(leute, 2.4 + 3.6 * t); }); await U.geschafft(name);
   }
 
   // ---------- Teil 2: Schild ansehen, Weg antippen, der Fuchs fährt ihn
