@@ -25,8 +25,9 @@ const soll = (gut, was) => { if (!gut && !fehler.has(was)) { fehler.add(was); co
       for (const [name, { g }] of Object.entries(s.gehend)) {
         if (!g.visible) { delete lagen[name]; continue; } const { x, z } = g.position, v = lagen[name], d = v ? Math.hypot(x - v.x, z - v.z) : 0, geht = d > 0.004 && d < 0.6; lagen[name] = { x, z }; const drauf = Math.abs(x) < R && z > R, nah = Math.hypot(x - h.x, z - h.z); if (rollt) engstes = Math.min(engstes, nah);
         if (drauf && rollt && h.x > -4.6 && h.z < 16) melde(`Fuchs biegt ab, ${name} ist noch auf der Straße`); if (rollt && nah < 1.5) melde(`Fuchs fährt ${nah.toFixed(2)} m an ${name} vorbei`); if (kreuzung && geht && drauf && s.ph !== 0) melde(name + ' geht bei Rot'); if (kreuzung && geht && Math.abs(z) < R && Math.abs(x) > R) melde(name + ' geht bei Rot über die Straße des Fuchses');
-        if (!drauf && Math.abs(z) > R && Math.abs(x) > R) { const bord = z > 0 ? (x < 0 ? (x < -ECKE ? z - R : z > ECKE ? -R - x : 2.5 - Math.hypot(x + ECKE, z - ECKE)) : (x > ECKE ? z - R : z > ECKE ? x - R : 2.5 - Math.hypot(x - ECKE, z - ECKE))) : 1; if (bord < -0.02) melde(`${name} geht neben dem Gehweg auf der Fahrbahn`); }
+        if (!drauf && Math.abs(z) > R && Math.abs(x) > R) { const bord = z > 0 ? (x < 0 ? (x < -ECKE ? z - R : z > ECKE ? -R - x : 2.5 - Math.hypot(x + ECKE, z - ECKE)) : (x > ECKE ? z - R : z > ECKE ? x - R : 2.5 - Math.hypot(x - ECKE, z - ECKE))) : 1; if (bord < -0.02) melde(`${name} geht neben dem Gehweg auf der Fahrbahn`); if (bord > 2.65) melde(`${name} geht über die Wiese`); }
       }
+      const da = Object.entries(s.gehend).filter(([, { g }]) => g.visible).map(([n, { g }]) => [n, g.position]); da.forEach(([a, p], i) => da.slice(i + 1).forEach(([c, q]) => { if (Math.hypot(p.x - q.x, p.z - q.z) < 0.7) melde(`${a} und ${c} laufen ineinander`); }));
     };
   });
   const vor = sek => p.evaluate(async s => { for (let i = 0; i < s * 20; i++) { radlRechts.schritt(1 / 20); for (let k = 0; k < 10; k++) await 0; wache(); } }, sek);
@@ -71,6 +72,7 @@ const soll = (gut, was) => { if (!gut && !fehler.has(was)) { fehler.add(was); co
 
   // Die sechs Schritte: ruhiges Bild, alles lesbar, Sätze verdecken und einzeln aufdecken, danach die Kamerafahrt
   const schritte = async genau => {
+    await vor(0.6);
     const T = TEXT.schritte, zaehlt = () => p.evaluate(() => { const k = [...document.querySelectorAll('.schritt')].filter(e => e.getClientRects().length); return { da: k.length, zu: k.filter(e => e.classList.contains('zu')).length, saetze: k.map(e => e.lastChild.textContent).join('|') }; }), soviele = async (zu, wo) => { const z = await zaehlt(); soll(z.da === 6 && z.zu === zu, `${wo}: ${z.da} Bilder, ${z.zu} verdeckt statt ${zu}`); };
     soll((await steht(T.frage, 'schritte')).offen === 0, 'Die sechs Schritte stehen nicht still'); await soviele(0, 'Schritte');
     if (genau) {
@@ -107,7 +109,7 @@ const soll = (gut, was) => { if (!gut && !fehler.has(was)) { fehler.add(was); co
     T = TEXT.selbst; await steht(T.frage, 'selbst'); await ruhe('selbst'); await alles('selbst'); for (const w of ['rechts', 'bremsen', 'warten', 'abbiegen']) await nein(w, HILFE.hinten);
     await tut('schauen', T.schaut); soll(!!(await lage()).joggerin === (+FALL !== 1), 'hinter dem Fuchs ist nicht, wer kommt'); await alles('selbst schaut'); await nein('bremsen', HILFE.zeigen); await nein('abbiegen', HILFE.zeigen); await nein('warten', HILFE.nochnicht); await tut('rechts', T.arm); await nein('rechts', HILFE.arm); await nein('schauen', HILFE.arm); await nein('abbiegen', HILFE.haende); await alles('selbst arm');
     await tut('bremsen', T.ecke); await alles('selbst ecke'); await nein('rechts', HILFE.gezeigt); await nein('bremsen', HILFE.schon); let l = await lage(); soll(l.h.rechts === 0 && l.h.fuss === 1, 'Fuchs steht nicht mit beiden Händen am Lenker');
-    if (+FALL === 3) await nein('warten', HILFE.niemand); else { await nein('abbiegen', HILFE.mensch); await nein('schauen', HILFE.mensch); await tut('warten', T.frei); await alles('selbst gewartet'); await nein('warten', HILFE.niemand); await tut('schauen', T.schaut); }
+    if (+FALL === 3) { await nein('warten', HILFE.niemand); await nein('abbiegen', HILFE.noch); await tut('schauen', T.schaut); } else { await nein('abbiegen', HILFE.mensch); await nein('schauen', HILFE.mensch); await tut('warten', T.frei); await alles('selbst gewartet'); await nein('warten', HILFE.niemand); await nein('abbiegen', HILFE.noch); await tut('schauen', T.schaut); }
     await tut('abbiegen', T.gut, true); await bild('selbst-gut'); await imBild('selbst gut'); await weiter('selbst'); await ende(TEXT.ende2, 'ende2'); await klick('1'); await vor(0.3); await blaettern(['ampel', 'selbst']); await doppelt();
     await klick('1'); await vor(1); await ruhe('noch einmal'); await steht(TEXT.ampel.frage, 'noch einmal');
   }

@@ -132,10 +132,11 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **`app/rechts-abbiegen.html`:** Station 8 Rechts abbiegen, Vorschau, Branch `claude/project-thread-8bmzl7`, noch nicht auf `main`. Baut auf Straßenschilder 1 (PR 15) auf
   - **Aufbau (Auftrag von Thomas, 28.12.2026):** wie die fertigen Stationen, ohne Zwischenfragen gebaut. Kurze Animation, sechs Schritte als ruhige Bilder, Übung in zwei Teilen, Arbeitsblatt. Rückmeldung von Thomas steht aus
   - **Kern:** Wer abbiegt, lässt die Fußgänger zuerst gehen, auch bei Grün. Entscheidend ist, wohin jemand geht, nicht wo er steht
-  - **Teil 1 Ruhige Straße:** sechs Stopps. Dreimal dieselbe Frage „Wartet der Fuchs oder fährt er?“, nur der Weg der Fußgänger ändert sich (geradeaus hinüber, um die Ecke, von der anderen Seite)
-  - **Teil 2 Ampelkreuzung:** Wer hat auch Grün? Danach führen die SuS den Fuchs selbst, vier Fälle (`FAELLE`)
+  - **Teil 1 Ruhige Straße:** sechs Stopps. Dreimal dieselbe Frage „Muss der Fuchs noch warten?“, nur der Weg der Fußgänger ändert sich (geradeaus hinüber, um die Ecke, von der anderen Seite)
+  - **Teil 2 Ampelkreuzung:** Wer hat auch Grün? Danach führen die SuS den Fuchs selbst, vier Fälle (`FAELLE`): in den ersten vier Durchgängen schrittweise schwerer (`FOLGE`), danach zufällig und mit gemischten Karten
   - **Sechs Schritte:** gleicher Wortlaut in App, Merksatz und Arbeitsblatt, immer an allen Stellen ändern
-  - **Fachlich:** StVO § 9 Abs. 1 und 3, § 37. Ein zweiter Blick nach hinten zählt nie als Fehler. Noch mit der Verkehrspolizei klären: ob vor dem Bogen ein zweiter Blick verlangt wird
+  - **Fachlich:** StVO § 9 Abs. 1 und 3, § 37. Direkt vor dem Abbiegen schaut der Fuchs noch einmal nach hinten, das ist Pflicht (§ 9 Abs. 1 Satz 4, seit der Durchsicht am 28.12.2026). Noch mit der Verkehrspolizei klären: über welche Schulter der zweite Blick geht
+  - **Durchsicht mit Codex Astra (28.12.2026):** Didaktik von Übung und Blatt und der Code. Alle Lösungen stimmen. Geändert: zweiter Blick, Merksatz genauer, Aufgabe 6 des Blatts verrät die Zeichnung nicht mehr, zwei Fußgänger gehen aneinander vorbei, Ampeln auf kleinen Bildschirmen frei. Bewusst geblieben: Nummern auf den Bildkarten (Regel von Thomas) und die Sätze unter den Bildern auf dem Blatt
   - **Bewusst ausgespart:** toter Winkel (Station 13) und der grüne Pfeil (Station 7)
   - **Dateien:** `js/rechts-abbiegen.js` (Texte und Ablauf), `js/rechts-szene.js` (baut auf `links-szene.js` auf, die Einmündung ist um 180 Grad gedreht), `css/rechts-abbiegen.css`. Für alle Stationen nutzbar: `js/schritte.js` (Schritte als ruhige Bilder, Sätze verdecken und aufdecken)
   - **Arbeitsblatt noch nicht öffentlich:** wie bei Station 4 (`blattKommt`)

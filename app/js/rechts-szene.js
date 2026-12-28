@@ -4,7 +4,8 @@
    RadlRechts.beiX(x)         Meter auf diesem Weg für einen Ort vor dem Bogen
    MASSE.HALT                 hier wartet der Fuchs auf Fußgänger: am Anfang des Bogens, an der Ampelkreuzung zwischen den beiden Fußgängerfurten
    geht(wer, weg, m, gang)    Fußgänger auf einem Weg, m = gegangene Meter, gang 0 steht, 1 geht. Ohne weg verschwindet er. wer: 'mann' | 'joggerin' | 'frau'
-   wege(ort)                  Wege der Fußgänger: mit = in dieselbe Richtung wie der Fuchs über die neue Straße, ecke = um die Ecke in die neue Straße hinein, entgegen = von der anderen Seite, neben = über die Straße des Fuchses
+   wege(ort)                  Wege der Fußgänger: mit = in dieselbe Richtung wie der Fuchs über die neue Straße, ecke = um die Ecke in die neue Straße hinein, entgegen = von der anderen Seite, neben = über die Straße des Fuchses.
+                              mit und entgegen liegen 80 cm auseinander, so gehen zwei aneinander vorbei
    Über die rechte Schulter sieht der Fuchs den Gehweg neben sich und die Straße hinter sich (hintenBlick) */
 (function (global) {
   'use strict';
@@ -12,9 +13,9 @@
   const VOR = 60, RUND = 3.3, HALT = VOR - F - RUND + 0.8;    // Meter gerade Strecke vor der Ecke, Radius des engen Bogens, Haltepunkt
   const BOGEN = Weg([[-VOR, F], [-F, F], [-F, 40]], RUND), QUERT = { einmuendung: 6.7, kreuzung: 7.5 }; // hier überqueren Fußgänger die neue Straße
   const WEGE = Object.fromEntries(Object.entries(QUERT).map(([ort, z]) => [ort, {
-    mit: Weg([[-46, 4.75], [-5.4, 4.75], [-4.3, z], [4.6, z], [30, z - 2.6]], 0.9),
+    mit: Weg([[-46, 4.75], [-5.4, 4.75], [-4.3, z + 0.4], [4.3, z + 0.4], [6.4, 4.75], [30, 4.75]], 0.9),
     ecke: Weg([[-46, 4.75], [-4.95, 4.75], [-4.55, z], [-4.55, 34]], 1.1),
-    entgegen: Weg([[30, 4.75], [6.4, 4.75], [4.3, z], [-4.6, z], [-4.75, 34]], 0.9),
+    entgegen: Weg([[30, 4.75], [6.4, 4.75], [4.3, z - 0.4], [-4.6, z - 0.4], [-4.75, 34]], 0.9),
     neben: Weg([[-6.5, 4], [-6.5, -8]], 1)
   }]));
 
