@@ -4,6 +4,7 @@
    tafel(namen, x, z, dreh)   ein einzelnes Schild (vorfahrt-szene.js)
    umriss(name, x, z)         Schild, das zuerst nur seine Form zeigt. Gibt eine Funktion zurück: zeigen(0 bis 1) blendet das Bild ein
    ball(x, z), kind(x, z, dreh)   gehören zu diesem Schritt, wegraeumen() nimmt sie mit
+   kurvenlinien(arme)         Linien im Bogen, wenn die Vorfahrtstraße abknickt. beschildern() ruft das selbst auf
    gelb(von, nach)            Vorfahrtstraße als gelbes Band, auch um die Ecke. Gibt eine Funktion für die Deckung zurück
    RadlSchildbild             Schilder als flache Bilder für Karten und Knöpfe: laden(namen), karte([namen], { b, h, grund }) */
 (function (global) {
@@ -24,11 +25,20 @@
       this.inTafeln(() => {
         KR.linien.call(this); const q = R + 0.75, ORT = { w: [-6.4, q, -90], o: [6.4, -q, 90], n: [-q, -7.4, 180], s: [q, 7.4, 0] }; this.huellen = [];
         for (const [a, namen] of Object.entries(arme)) { const [x, z, dreh] = ORT[a]; this.schild(namen, x, z, dreh); if (wie === 'huelle') this.huelle(this.tafeln.children[this.tafeln.children.length - 1]); }
-        if (wie !== 'huelle') this.haltlinien(arme); this.arme = arme;
+        if (wie !== 'huelle') { this.haltlinien(arme); this.kurvenlinien(arme); } this.arme = arme;
       });
       this.schatten();
     }
     haltlinien(arme) { for (const [a, n] of Object.entries(arme)) if (n[0] === '206') { const v = { s: [R / 2, 5.95], n: [-R / 2, -5.95], o: [5.95, -R / 2], w: [-5.95, R / 2] }[a], quer = a === 's' || a === 'n'; this.streifen(quer ? R - 0.12 : 0.5, quer ? 0.5 : R - 0.12, ...v); } }
+    // Knickt die Vorfahrtstraße ab, muss ihr Verlauf auf der Kreuzung erkennbar sein (VwV-StVO zu Zeichen 306 und 307): Leitlinie im Bogen 3 m Strich, 3 m Lücke, unterbrochene Linie am äußeren Rand 1,5 m und 1,5 m
+    kurvenlinien(arme) {
+      const A = { w: [-1, 0], o: [1, 0], n: [0, -1], s: [0, 1] }, zwei = Object.keys(arme).filter(a => arme[a][0] === '306' && /^1002-/.test(arme[a][1] || '')); if (zwei.length !== 2) return;
+      const r = R + 2.5, cx = (A[zwei[0]][0] + A[zwei[1]][0]) * r, cz = (A[zwei[0]][1] + A[zwei[1]][1]) * r, mitte = Math.atan2(cz, -cx); if (!cx || !cz) return; // 2,5 m Eckradius
+      const bogen = (radius, breit, strich, zahl) => { for (let i = 0; i < zahl; i++) {
+        const w = strich / radius, m = new T.Mesh(new T.RingGeometry(radius - breit / 2, radius + breit / 2, 16, 1, mitte + (2 * i - zahl + 1) * w - w / 2, w), new T.MeshBasicMaterial({ color: '#ffffff' })); m.rotation.x = -Math.PI / 2; m.position.set(cx, 0.045, cz); m.name = 'kurvenlinie'; this.extra.add(m);
+      } };
+      bogen(r, 0.14, 3, 1); bogen(r + R - 0.13, 0.25, 1.5, 5);
+    }
     huelle(g) { // Sack über dem Schild, wie auf einer Baustelle. Er verdeckt auch die Form
       const h = new T.Group(), weg = g.children.filter(m => m.geometry && m.geometry.type === 'PlaneGeometry'); for (const m of weg) m.visible = false; h.position.y = 2.6; g.add(h);
       this.quader(1.08, 1.18, 0.16, '#d8c49a', 0.018, h, 0.07, '#8a6f3f'); const z = new T.Mesh(new T.PlaneGeometry(0.86, 0.86), new T.MeshBasicMaterial({ map: fragezeichen(), transparent: true, depthWrite: false })); z.position.z = 0.09; h.add(z); this.huellen.push({ h, weg });
