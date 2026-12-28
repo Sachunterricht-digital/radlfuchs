@@ -141,7 +141,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`werkzeuge/wege-pruefen.cjs`:** letzter Wert wählt die Teile (1 bis 4), so laufen drei gleichzeitig. Misst Abstand und Tempo neben Fußgängern nach
 - **Zwischentest (gebaut 28.12.2026, Vorschau, App nicht online):** Quiz mit 16 Aufgaben zu den Stationen 2 bis 6, dazu ein Blatt auf Papier
   - Dateien: `app/zwischentest.html`, `js/zwischentest.js` (oben alle Aufgaben mit Lösung und Erklärung), `css/zwischentest.css`, Bilder in `bilder/test/`
-  - Ablauf: keine Hilfen, kein Ton, keine Rückmeldung je Aufgabe. Blättern und Ändern geht bis zum Abgeben, offene Aufgaben werden vorher genannt. Danach Punkte je Station, Link zur Station bei Lücken, alle Lösungen mit Erklärung. Nichts wird gespeichert
+  - Ablauf: keine Hilfen, kein Ton, keine Rückmeldung je Aufgabe. Blättern und Ändern geht bis zum Abgeben, offene Aufgaben werden vorher genannt. Danach Punkte je Station, Link zur Station bei Lücken, alle Lösungen mit Erklärung. Der Stand bleibt nur im selben Tab (`sessionStorage`) und kommt nach „Zurück“ oder Neuladen wieder, ein neuer Aufruf beginnt von vorn
   - Im Stadtplan ein Halt ohne Nummer nach Station 6 (`RadlZwischentest` in `js/stationen.js`), damit sich die Nummern der Stationen nicht verschieben
   - Bilder kommen aus den echten Szenen der Stationen: `node werkzeuge/test-bilder.cjs <Ziel> [Namen]`, danach verkleinert als WebP
   - Prüfung: `node werkzeuge/zwischentest-pruefen.cjs [Ordner|-] B H`. Sie rechnet auch die Kreuzungen mit Rechts vor Links nach
