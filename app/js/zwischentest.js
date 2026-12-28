@@ -44,7 +44,7 @@
   // ---------- Start
   function start() {
     leeren(); merken(''); oben('', false); fuss.hidden = true; const s = seite('start'), t = neu('div', s); neu('h1', t, { textContent: 'Zwischentest' });
-    neu('h2', t, { textContent: 'Aufgabe' }); neu('p', t, { textContent: `Löse ${N} Aufgaben zu den Stationen 2 bis 6. Du kannst zurückblättern und deine Antworten ändern.` });
+    neu('h2', t, { textContent: 'Aufgabe' }); neu('p', t, { textContent: `Löse ${N} Aufgaben zu den Stationen 2 bis 6. Du kannst zurückblättern und deine Antworten ändern. Am Ende siehst du, welche Aufgaben du richtig gelöst hast.` });
     neu('h2', t, { textContent: 'Ziel' }); neu('p', t, { textContent: 'Du findest heraus, was du schon kannst und was du noch einmal üben solltest.' });
     neu('button', t, { textContent: 'Los geht’s', onclick: () => zeigen(0) }, 'knopf'); neu('img', s, { src: 'bilder/fuchs.webp', alt: '' });
   }
