@@ -62,7 +62,7 @@ const passend = { // Was sieht man, wenn der Fuchs dieses Schild hat? kommt = je
   { const v = Object.keys(KURVE).filter(a => VORRANG[KURVE[a][0]]); soll(v.sort().join() === 'o,s' && Object.values(KURVE).every(k => /^1002-/.test(k[1])), 'abknickende Vorfahrtstraße ist falsch beschildert'); }
 
   // ---------- Station
-  await passt('Station'); await bild('station'); soll((await lage()).offen === 0, 'Bild steht nicht'); await p.click('#zummerksatz'); await passt('Merksatz'); await bild('merksatz'); await p.click('#merksatzzu'); await p.waitForTimeout(500); await blatt('#zumblatt', 'Station');
+  await passt('Station'); await bild('station'); soll((await lage()).offen === 0, 'Bild steht nicht'); await p.click('#zummerksatz'); await passt('Merksatz'); await bild('merksatz'); soll(await p.evaluate(() => [...document.querySelectorAll('#merksatz li')].map(l => l.querySelector('b').textContent + l.querySelector('p').textContent).join() === radlSchilder.FORMEN.map(f => f.name + f.text).join() && [...document.querySelectorAll('#merksatz img')].every(i => i.naturalWidth)), 'Merksatz weicht von der Übersicht ab oder ein Schild fehlt'); await p.click('#merksatzzu'); await p.waitForTimeout(500); await blatt('#zumblatt', 'Station');
   soll(await p.evaluate(() => { const L = radlSchilder, s = L.s, w = [...document.querySelectorAll('.wegweiser button')].map(e => e.getBoundingClientRect()), o = s.standort('fuchs'), q = s.aufSchirm(o.x, 1, o.z); return q.x > L.sicht.links && q.x < innerWidth && q.y < innerHeight - L.sicht.unten && !w.some(r => q.x > r.left && q.x < r.right && q.y > r.top && q.y < r.bottom); }), 'Fuchs ist am Anfang verdeckt');
 
   // ---------- Teil 1

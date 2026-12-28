@@ -1,13 +1,13 @@
 /* Station 5 Straßenschilder 1. Hier stehen Texte und Ablauf. Motor ist gefuehrt.js, Rahmen station.js, Kreuzung und Schilder schilder-szene.js.
    Kern: Form und Farbe eines Schildes zeigen, worum es geht. Das Quiz „Schilder erkennen“ fragt einzelne Schilder ab, hier geht es um das System dahinter.
-   Teil 1 Gefahr und Verbot: Der Fuchs fährt an drei Schildern vorbei, zuerst sieht man nur die Form (film1). Danach die drei Gruppen als ruhiges Modell, neun Schilder sortieren, ein Gefahrzeichen in Aktion,
+   Teil 1 Gefahr und Verbot: Der Fuchs fährt an drei Schildern vorbei, zuerst sieht man nur die Form (film1). Danach die drei Gruppen als ruhiges Modell, acht Schilder sortieren, ein Gefahrzeichen in Aktion,
           dann drei Verbote: Gilt das auch für ein Fahrrad?
    Teil 2 Vorfahrt: Die vier Vorfahrtsschilder als ruhiges Modell. Vier Rätsel: Alle Schilder sind verhüllt, die SuS schließen aus dem Fahren auf das Schild (FAELLE). Danach ein Schild von hinten,
           eine Kreuzung nach dem Zeichen 301 und die abknickende Vorfahrtstraße.
    KARTEN  Schilder zum Sortieren. gruppe: 'gefahr', 'verbot' oder 'vorfahrt'
    FAELLE  Rätsel: arme = Schilder an der Kreuzung (der Fuchs kommt immer aus s), film = was passiert, sieht = dasselbe als Text für VoiceOver, wahl = Antworten, gut = richtige Antworten
    Eine falsche Antwort endet nie im Unfall, und niemand verstößt gegen eine Regel.
-   Fachlich: StVO Anlage 1 (102, 123, 136, 138), Anlage 2 (205, 206, 250, 254, 260, 267), Anlage 3 (301, 306, Zusatzzeichen 1002). Wer der abknickenden Vorfahrtstraße folgt, muss das ankündigen.
+   Fachlich: StVO Anlage 1 (123, 136, 138), Anlage 2 (205, 206, 250, 254, 260, 267), Anlage 3 (301, 306, Zusatzzeichen 1002). Wer der abknickenden Vorfahrtstraße folgt, muss das ankündigen.
    Zeichen 306 gilt, bis ein Zeichen 205, 206 oder 307 kommt, Zeichen 301 nur an der nächsten Kreuzung. Bei Zeichen 250 dürfen Fahrräder geschoben werden */
 (function () {
   'use strict';
@@ -47,14 +47,13 @@
     { z: '138-10', gruppe: 'gefahr', sicht: DREIECK + 'Darin ist ein Fahrrad.', gut: 'Das Schild warnt: Hier sind Fahrräder unterwegs.', hilfe: 'Achte auf die Form. Wohin zeigt die Spitze?' },
     { z: '254', gruppe: 'verbot', sicht: RUND + 'Darin ist ein Fahrrad.', gut: 'Das gleiche Bild, aber eine andere Form: Hier ist Radfahren verboten.', hilfe: 'Achte auf die Form. Das Schild ist rund und hat einen roten Rand.' },
     { z: '206', gruppe: 'vorfahrt', sicht: 'Ein rotes Schild mit acht Ecken. Darauf steht Stop.', gut: 'Acht Ecken hat nur das Stoppschild.', hilfe: 'Zähle die Ecken. Ist das Schild wirklich rund?' },
-    { z: '102', gruppe: 'gefahr', sicht: DREIECK + 'Darin ist ein schwarzes Kreuz.', gut: 'Das Schild warnt vor einer Kreuzung. Dort gilt rechts vor links.', hilfe: 'Dieses Schild gibt niemandem Vorfahrt, es warnt nur. Wohin zeigt die Spitze?' },
     { z: '306', gruppe: 'vorfahrt', sicht: 'Ein gelbes Viereck mit weißem Rand. Es steht auf der Spitze.', gut: 'Das gelbe Viereck auf der Spitze zeigt die Vorfahrtstraße.', hilfe: 'Das Schild ist kein Dreieck und nicht rund. Es hat eine eigene Form.' },
     { z: '267', gruppe: 'verbot', sicht: 'Ein roter Kreis mit einem weißen Balken.', gut: 'Rund und rot: Hier darf kein Fahrzeug hineinfahren.', hilfe: 'Achte auf Form und Farbe. Das Schild ist rund und rot.' },
     { z: '123', gruppe: 'gefahr', sicht: DREIECK + 'Darin arbeitet ein Mensch mit einer Schaufel.', gut: 'Das Schild warnt vor einer Baustelle.', hilfe: 'Achte auf die Form. Wohin zeigt die Spitze?' },
     { z: '205', gruppe: 'vorfahrt', sicht: 'Ein weißes Dreieck mit rotem Rand, die Spitze zeigt nach unten. Es ist leer.', gut: 'Die Spitze zeigt nach unten. Die anderen haben Vorfahrt.', hilfe: 'Vergleiche mit der Baustelle: Wohin zeigt die Spitze hier?' },
     { z: '301', gruppe: 'vorfahrt', sicht: DREIECK + 'Darin ist ein breiter schwarzer Pfeil nach oben, ein dünner Strich kreuzt ihn.', gut: 'Das ist die Ausnahme. Das Dreieck sieht aus wie eine Warnung, aber der breite Pfeil gibt dir Vorfahrt.', hilfe: 'Vorsicht, eine Ausnahme! Der breite Pfeil bist du. Der dünne Strich ist die andere Straße.' }
   ];
-  KARTEN[8].frage = TEXT.sortieren.besonders; TEXT.sortieren.hilfen = KARTEN.flatMap(k => [k.hilfe, k.gut]);
+  KARTEN.find(k => k.z === '301').frage = TEXT.sortieren.besonders; TEXT.sortieren.hilfen = KARTEN.flatMap(k => [k.hilfe, k.gut]);
   const FORMEN = [
     { bild: ['136-10', '123'], name: 'Gefahr', text: 'Dreieck mit der Spitze nach oben. Pass gut auf!' },
     { bild: ['254', '267'], name: 'Verbot', text: 'Rund und rot. Hier ist etwas verboten.' },
@@ -81,7 +80,7 @@
   };
   const folgt = (z, mehr) => ({ x: 2.6, y: 1.25, z: z - 3.4, az: -7, el: 13, halb: 3, fov: 38, breit: hoch() ? 0.95 : 1.3, ...mehr });
   const s = new RadlSchilderSzene($('buehne')), U = RadlGefuehrt({ szene: s, kamera: K.station, texte: TEXT }), { lauf, bewege, flug, sagen, weich, misch, klemm, strecke, auflage, antworten } = U, RUHE = RadlStationsSzene.RUHE;
-  const ALLE = ['102', '123', '136-10', '138-10', '205', '206', '250', '254', '260', '267', '274-30', '301', '306', '1002-10', '1002-11', '1002-20', '1002-21'];
+  const ALLE = ['123', '136-10', '138-10', '205', '206', '250', '254', '260', '267', '274-30', '301', '306', '1002-10', '1002-11', '1002-20', '1002-21'];
   const laden = () => Promise.all([RadlSchilderwelt.laden(ALLE), RadlSchildbild.laden(ALLE)]).then(() => true, () => false); let da = laden(), geladen = false; da.then(gut => { geladen = gut; if (gut && !RadlStation.uebt) { standbild(); U.zeichnen(); } });
   let dran = 0; const buehne = $('buehne'), ANFANG = buehne.getAttribute('aria-label'), beschreiben = text => buehne.setAttribute('aria-label', text);
   async function schilderDa() { const ich = dran; if (!await da) await (da = laden()); return ich === dran; } // ohne Schilder geht hier nichts, darum notfalls noch einmal laden
@@ -118,7 +117,7 @@
 
   // ---------- Schilder sortieren
   let schonSortiert = false; // beim ersten Mal vom Bekannten zum Neuen, die Ausnahme zum Schluss. Bei „Noch einmal“ gemischt
-  const mischen = () => { const f = KARTEN.map((_, i) => i); if (!schonSortiert) { schonSortiert = true; return f; } for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } for (const [erst, dann] of [[6, 7], [0, 1]]) { const a = f.indexOf(erst), b = f.indexOf(dann); if (b < a) { f[b] = erst; f[a] = dann; } } return f; }; // Zeichen 205 vergleicht mit der Baustelle, 254 mit dem Fahrrad im Dreieck. Diese beiden müssen vorher kommen
+  const mischen = () => { const f = KARTEN.map((_, i) => i); if (!schonSortiert) { schonSortiert = true; return f; } for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } const ort = z => f.indexOf(KARTEN.findIndex(k => k.z === z)); for (const [erst, dann] of [['123', '205'], ['138-10', '254']]) { const a = ort(erst), b = ort(dann); if (b < a) [f[a], f[b]] = [f[b], f[a]]; } return f; }; // Zeichen 205 vergleicht mit der Baustelle, 254 mit dem Fahrrad im Dreieck. Diese beiden müssen vorher kommen
   async function sortieren(name) {
     if (!await schilderDa()) return; U.beginn(name, {}); s.platz('kreuzung'); U.zeichnen();
     await RadlZuordnen.spielen({ ort: $('zuordnen'), felder: GRUPPEN, karten: U.ziehen(name, mischen).map(i => { const k = KARTEN[i]; return { bild: RadlSchildbild.karte([k.z], { b: 480, h: 358, hoch: 0.86 }), wert: k.gruppe, sicht: k.sicht, frage: k.frage, hilfe: k.hilfe, gut: k.gut }; }),
