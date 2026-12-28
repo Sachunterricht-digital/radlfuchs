@@ -15,7 +15,7 @@ const passend = { // Was sieht man, wenn der Fuchs dieses Schild hat? kommt = je
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), neu = async mehr => { const p = await b.newPage({ viewport: { width: W, height: H }, ...mehr }); p.setDefaultTimeout(6000); p.on('pageerror', e => !/^Transition was/.test(e.message) && soll(false, e.message)); p.on('console', m => m.type() === 'error' && soll(false, m.text())); await p.addInitScript(() => { window.radlFilm = true; }); return p; };
-  let p = await neu(), bilder = 0; const auf = async name => { await p.goto('file://' + path.resolve(__dirname, '../app/' + name)); }; const seite = async () => { await auf('strassenschilder.html'); await p.waitForFunction('window.radlSchilder && radlSchilder.da()', null, { timeout: 20000 }); await p.evaluate(() => document.fonts.ready); }; await seite();
+  let p = await neu(), bilder = 0; const auf = async name => { await p.goto('file://' + path.resolve(__dirname, '../app/' + name), { timeout: 20000 }); }; const seite = async () => { await auf('strassenschilder.html'); await p.waitForFunction('window.radlSchilder && radlSchilder.da()', null, { timeout: 20000 }); await p.evaluate(() => document.fonts.ready); }; await seite();
   if (ordner) fs.mkdirSync(ordner, { recursive: true });
   const bild = async name => { if (!ordner) return; await p.evaluate(() => radlSchilder.zeichnen()); await p.screenshot({ path: `${ordner}/${String(++bilder).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 82 }); };
   const vor = sek => p.evaluate(async s => { for (let i = 0; i < s * 20; i++) { radlSchilder.schritt(1 / 20); for (let k = 0; k < 10; k++) await 0; } }, sek);

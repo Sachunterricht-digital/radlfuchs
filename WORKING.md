@@ -129,6 +129,23 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Für neue Stationen wichtig:** Bei „Bewegung reduzieren“ dauert jede Fahrt nur 0,01 Sekunden. Muss man etwas beobachten, braucht es Standbilder (`bilderfolge`). Nach `U.bilder` und `U.knoepfe` wird die Leiste höher, danach die Kamera mit `flug` nachrücken lassen, sonst ist der Fuchs verdeckt
   - **Dateien:** `js/schilder-station.js` (Texte und Ablauf), `js/schilder-szene.js` (Kreuzung mit Schildern, Hüllen, Schildbilder), `css/schilder-station.css`. `js/zuordnen.js` kann jetzt auch drei Felder
   - **`werkzeuge/schilder-station-pruefen.cjs`:** spielt beide Teile durch, auch falsch und mit den Pfeilen. Nach jeder Änderung in den vier üblichen Größen laufen lassen
+- **Station 6 Straßenschilder 2 (gebaut 28.12.2026, Vorschau, App nicht online):** Thomas, 28.12.2026: in einem Lauf fertig bauen, Korrekturen danach
+  - **Kern:** Das Schild sagt, wo der Fuchs fahren muss, wo er fahren darf und wo er absteigt. Sonderfall Spielstraße
+  - **Teil 1 Blaue Schilder:** Fahrt vom Radweg über den gemeinsamen Weg in die Fußgängerzone, drei Gruppen als Übersicht, sieben Schilder sortieren, dann umgekehrt: Welches Schild passt zu diesem Weg?
+  - **Teil 2 Wo fahre ich?:** sechs Fahrten (`FAELLE` in `js/wege-station.js`). Schild ansehen, Weg antippen oder „Absteigen und schieben“, der Fuchs macht es vor. Die letzte Fahrt hat zwei Lösungen
+  - **Teil 3 Spielstraße:** Anfang und Ende, Tempo, spielendes Kind, Herausfahren. Dort gilt nicht rechts vor links, sondern § 10 StVO, darum kommt das Auto von links
+  - **Fachlich:** Blauer Kreis mit Fahrrad heißt Benutzungspflicht. „frei“ erlaubt es nur, dann Schrittgeschwindigkeit. Der Gehweg ohne Zusatzschild wird nicht abgefragt, denn dort dürfen Kinder bis zum zehnten Geburtstag fahren. Die Fahrradstraße steht nicht im Sortieren, weil „muss“ und „darf“ dort beide passen. Einbahnstraße und Zebrastreifen fehlen bewusst (Einbahnstraße erst nach Klärung mit der Verkehrspolizei, Zebrastreifen in Station 10). „Spielstraße“ ist der geläufige Name, der amtliche wird einmal genannt
+  - **Merksatz:** vier Karten, gleicher Wortlaut in Übersicht (`FORMEN`, `SPIEL`), Merksatz und Arbeitsblatt
+  - **Arbeitsblatt noch nicht öffentlich** (`blattKommt`). Es enthält eigene Fotos, die nicht zur Veröffentlichung freigegeben sind, darum zeigt `bilder/blatt-strassenschilder-2.webp` Seite 2 ohne Fotos
+  - **Dateien:** `js/wege-station.js` (Texte und Ablauf), `js/wege-szene.js` (Straße mit wechselnden Wegen: `wege([[von, art], ...])`, dazu die Ausfahrt aus der Spielstraße), `css/wege-station.css`. Zeichen 325.2 ist aus 325.1 mit rotem Schrägstrich gezeichnet
+  - **`werkzeuge/wege-pruefen.cjs`:** letzter Wert wählt die Teile (1 bis 4), so laufen drei gleichzeitig. Misst Abstand und Tempo neben Fußgängern nach
+- **Zwischentest (gebaut 28.12.2026, Vorschau, App nicht online):** Quiz mit 16 Aufgaben zu den Stationen 2 bis 6, dazu ein Blatt auf Papier
+  - Dateien: `app/zwischentest.html`, `js/zwischentest.js` (oben alle Aufgaben mit Lösung und Erklärung), `css/zwischentest.css`, Bilder in `bilder/test/`
+  - Ablauf: keine Hilfen, kein Ton, keine Rückmeldung je Aufgabe. Blättern und Ändern geht bis zum Abgeben, offene Aufgaben werden vorher genannt. Danach Punkte je Station, Link zur Station bei Lücken, alle Lösungen mit Erklärung. Nichts wird gespeichert
+  - Im Stadtplan ein Halt ohne Nummer nach Station 6 (`RadlZwischentest` in `js/stationen.js`), damit sich die Nummern der Stationen nicht verschieben
+  - Bilder kommen aus den echten Szenen der Stationen: `node werkzeuge/test-bilder.cjs <Ziel> [Namen]`, danach verkleinert als WebP
+  - Prüfung: `node werkzeuge/zwischentest-pruefen.cjs [Ordner|-] B H`. Sie rechnet auch die Kreuzungen mit Rechts vor Links nach
+  - Das Blatt und seine Lösung stehen nicht in der Übersicht der Arbeitsblätter, sonst sähen die SuS die Lösung vor dem Test
 - **`app/ampel-polizei.html`:** Station 7 Ampel und Polizei, Vorschau, Branch `claude/project-thread-f5dxqh`, noch nicht auf `main`. Baut auf Straßenschilder 1 (PR 15) auf
   - **Kern:** Welches Zeichen gilt, wenn mehrere da sind? Erst Polizei, dann Ampel, dann Schild, dann rechts vor links. Grün heißt „du darfst“, nicht „es ist frei“
   - **Teil 1, Ampel:** Fahrt über die Ampelkreuzung, vier Ampelbilder als Übersicht, Ampelbilder ordnen, freie und besetzte Kreuzung bei Grün, Gelb von weitem und kurz vor der Haltlinie, Ampel und Schild (Ampel an, Ampel aus), grüner Pfeil

@@ -13,6 +13,7 @@
   const $ = id => document.getElementById(id), b = document.body, nr = +b.dataset.station, liste = $('liste'), auf = $('zummerksatz'), SVG = 'http://www.w3.org/2000/svg', ort = global.RadlStationen.find(st => st.nr === nr), { blatt } = ort;
   for (const st of global.RadlStationen) { // gleiche Liste wie im Stadtplan
     const li = document.createElement('li'), a = document.createElement('a'), n = document.createElement('b'); a.href = st.seite || 'stadtplan.html#station-' + st.nr; n.textContent = st.nr; a.append(n, st.name); if (st.nr === nr) a.setAttribute('aria-current', 'page'); li.append(a); $('stationen').append(li);
+    const test = global.RadlZwischentest; if (test && st.nr === test.nach) { const t = document.createElement('li'); t.innerHTML = `<a href="${test.seite}"><b>${test.zeichen}</b>${test.name}</a>`; $('stationen').append(t); }
   }
   RadlTon.sparsam();
   const holz = (kasten, inhalt) => { const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', kasten); s.setAttribute('aria-hidden', 'true'); s.innerHTML = inhalt; return s; };
