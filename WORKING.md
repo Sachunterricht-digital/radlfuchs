@@ -129,6 +129,17 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Für neue Stationen wichtig:** Bei „Bewegung reduzieren“ dauert jede Fahrt nur 0,01 Sekunden. Muss man etwas beobachten, braucht es Standbilder (`bilderfolge`). Nach `U.bilder` und `U.knoepfe` wird die Leiste höher, danach die Kamera mit `flug` nachrücken lassen, sonst ist der Fuchs verdeckt
   - **Dateien:** `js/schilder-station.js` (Texte und Ablauf), `js/schilder-szene.js` (Kreuzung mit Schildern, Hüllen, Schildbilder), `css/schilder-station.css`. `js/zuordnen.js` kann jetzt auch drei Felder
   - **`werkzeuge/schilder-station-pruefen.cjs`:** spielt beide Teile durch, auch falsch und mit den Pfeilen. Nach jeder Änderung in den vier üblichen Größen laufen lassen
+- **`app/rechts-abbiegen.html`:** Station 8 Rechts abbiegen, Vorschau, Branch `claude/project-thread-8bmzl7`, noch nicht auf `main`. Baut auf Straßenschilder 1 (PR 15) auf
+  - **Aufbau (Auftrag von Thomas, 28.12.2026):** wie die fertigen Stationen, ohne Zwischenfragen gebaut. Kurze Animation, sechs Schritte als ruhige Bilder, Übung in zwei Teilen, Arbeitsblatt. Rückmeldung von Thomas steht aus
+  - **Kern:** Wer abbiegt, lässt die Fußgänger zuerst gehen, auch bei Grün. Entscheidend ist, wohin jemand geht, nicht wo er steht
+  - **Teil 1 Ruhige Straße:** sechs Stopps. Dreimal dieselbe Frage „Wartet der Fuchs oder fährt er?“, nur der Weg der Fußgänger ändert sich (geradeaus hinüber, um die Ecke, von der anderen Seite)
+  - **Teil 2 Ampelkreuzung:** Wer hat auch Grün? Danach führen die SuS den Fuchs selbst, vier Fälle (`FAELLE`)
+  - **Sechs Schritte:** gleicher Wortlaut in App, Merksatz und Arbeitsblatt, immer an allen Stellen ändern
+  - **Fachlich:** StVO § 9 Abs. 1 und 3, § 37. Ein zweiter Blick nach hinten zählt nie als Fehler. Noch mit der Verkehrspolizei klären: ob vor dem Bogen ein zweiter Blick verlangt wird
+  - **Bewusst ausgespart:** toter Winkel (Station 13) und der grüne Pfeil (Station 7)
+  - **Dateien:** `js/rechts-abbiegen.js` (Texte und Ablauf), `js/rechts-szene.js` (baut auf `links-szene.js` auf, die Einmündung ist um 180 Grad gedreht), `css/rechts-abbiegen.css`. Für alle Stationen nutzbar: `js/schritte.js` (Schritte als ruhige Bilder, Sätze verdecken und aufdecken)
+  - **Arbeitsblatt noch nicht öffentlich:** wie bei Station 4 (`blattKommt`)
+  - **`werkzeuge/rechts-abbiegen-pruefen.cjs`:** spielt beide Teile durch, auch falsch und mit den Pfeilen, und prüft bei jedem Schritt Bordstein, Hände am Lenker, Fußgänger und Ampel. Nach jeder Änderung in den vier üblichen Größen laufen lassen
 - **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt, also in den Kleinen Übungen und im Stadtplan
 - **Banner (entschieden 26.12.2026):** Bewegt sind nur Wolken und Schwanz, sonst steht alles still. Kein fahrender Radfahrer. Die drei Bilder `banner-schwanz*.webp` macht `werkzeuge/banner-schwanz.py` aus `banner.webp`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
