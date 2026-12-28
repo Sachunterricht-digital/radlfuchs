@@ -6,7 +6,7 @@
    ball(x, z), kind(x, z, dreh)   gehören zu diesem Schritt, wegraeumen() nimmt sie mit
    kurvenlinien(arme)         Linien im Bogen, wenn die Vorfahrtstraße abknickt. beschildern() ruft das selbst auf (schilderwelt.js)
    gelb(von, nach)            Vorfahrtstraße als gelbes Band, auch um die Ecke. Gibt eine Funktion für die Deckung zurück
-   RadlSchildbild             Schilder als flache Bilder für Karten und Knöpfe: laden(namen), karte([namen], { b, h, grund }) */
+   RadlSchildbild             Schilder als flache Bilder für Karten und Knöpfe: laden(namen), karte([namen], { b, h, grund }). namen: '237' oder ['239', '1022-10'] für ein Schild mit Zusatzschild */
 (function (global) {
   'use strict';
   const T = global.THREE, W = global.RadlSchilderwelt, KR = W.Kreuzung.prototype, { R } = global.RadlVorfahrt.MASSE;
@@ -56,10 +56,12 @@
   global.RadlSchildbild = {
     async laden(namen) { await Promise.all(namen.map(async n => { if (BILD[n]) return; const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(global.RadlSchilderBilder[n]); await i.decode(); BILD[n] = i; })); },
     da: n => !!BILD[n],
-    karte(namen, { b = 472, h = 352, grund = '#e4f3f8', hoch = 0.78 } = {}) { // nebeneinander, alle gleich hoch
+    karte(namen, { b = 472, h = 352, grund = '#e4f3f8', hoch = 0.78 } = {}) { // nebeneinander, alle gleich hoch. Eine Liste in der Liste: Schild mit Zusatzschild darunter
       const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = b; c.height = h; if (grund) { x.fillStyle = grund; x.fillRect(0, 0, b, h); }
-      const m = namen.map(n => { const i = BILD[n], k = (GROSS[n] || 0.9); return { i, b: i.width / i.height * k, h: k }; }), luecke = 0.14, breit = m.reduce((s, q) => s + q.b, 0) + luecke * (namen.length - 1), k = Math.min(h * hoch, b * 0.9 / breit); let l = (b - breit * k) / 2;
-      for (const q of m) { x.drawImage(q.i, l, (h - q.h * k) / 2, q.b * k, q.h * k); l += (q.b + luecke) * k; } return c;
+      const teil = n => { const i = BILD[n], k = (GROSS[n] || 0.9); return { i, b: i.width / i.height * k, h: k }; };
+      const m = namen.map(n => { if (!Array.isArray(n)) return { ...teil(n), t: null }; const o = teil(n[0]), u = teil(n[1]), k = 0.62 / o.h, w = o.b * k; return { b: w, h: 0.64 + w * u.h / u.b, t: [[o.i, w, 0.62, 0], [u.i, w, w * u.h / u.b, 0.64]] }; });
+      const luecke = 0.14, breit = m.reduce((s, q) => s + q.b, 0) + luecke * (namen.length - 1), k = Math.min(h * hoch, b * 0.9 / breit); let l = (b - breit * k) / 2;
+      for (const q of m) { const y = (h - q.h * k) / 2; if (q.t) for (const [i, w, hh, ab] of q.t) x.drawImage(i, l, y + ab * k, w * k, hh * k); else x.drawImage(q.i, l, y, q.b * k, q.h * k); l += (q.b + luecke) * k; } return c;
     }
   };
   global.RadlSchilderSzene = Szene;
