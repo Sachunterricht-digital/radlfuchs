@@ -124,7 +124,7 @@
 
     s.groesse(innerWidth, innerHeight, dichte);
     const U = { s, klemm, weich, misch, strecke, lauf, bewege, flug, sagen, hinweis, knoepfe, bilder, blass, richtig, nummer, haken: (x, y) => haken(x, y, auflage), aufsBild, stelle, fensterAuf, fensterZu, weiter, beginn, geschafft, ordnen, ende, starten, steigen, auswahl: () => auswahl(), fertig: i => ganzFertig.has(i), auflage, antworten,
-      beiTipp(fn) { tipp = fn; }, vonHinten, ansagen, strich, get ruhig() { return ruhig.matches; }, messen, ziehen, hochkant: () => innerWidth < innerHeight * 1.05, get sicht() { return sicht; }, set sicht(v) { sicht = v; ansicht = null; }, schritt, zeichnen, get anzahl() { return laeufe.size; } };
+      beiTipp(fn) { tipp = fn; }, vonHinten, ansagen, strich, get ruhig() { return ruhig.matches; }, messen, ziehen, angefangen, hochkant: () => innerWidth < innerHeight * 1.05, get sicht() { return sicht; }, set sicht(v) { sicht = v; ansicht = null; }, schritt, zeichnen, get anzahl() { return laeufe.size; } };
     return U;
   };
 })(window);
