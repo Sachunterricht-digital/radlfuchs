@@ -139,6 +139,13 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Arbeitsblatt noch nicht öffentlich** (`blattKommt`). Es enthält eigene Fotos, die nicht zur Veröffentlichung freigegeben sind, darum zeigt `bilder/blatt-strassenschilder-2.webp` Seite 2 ohne Fotos
   - **Dateien:** `js/wege-station.js` (Texte und Ablauf), `js/wege-szene.js` (Straße mit wechselnden Wegen: `wege([[von, art], ...])`, dazu die Ausfahrt aus der Spielstraße), `css/wege-station.css`. Zeichen 325.2 ist aus 325.1 mit rotem Schrägstrich gezeichnet
   - **`werkzeuge/wege-pruefen.cjs`:** letzter Wert wählt die Teile (1 bis 4), so laufen drei gleichzeitig. Misst Abstand und Tempo neben Fußgängern nach
+- **Zwischentest (gebaut 28.12.2026, Vorschau, App nicht online):** Quiz mit 16 Aufgaben zu den Stationen 2 bis 6, dazu ein Blatt auf Papier
+  - Dateien: `app/zwischentest.html`, `js/zwischentest.js` (oben alle Aufgaben mit Lösung und Erklärung), `css/zwischentest.css`, Bilder in `bilder/test/`
+  - Ablauf: keine Hilfen, kein Ton, keine Rückmeldung je Aufgabe. Blättern und Ändern geht bis zum Abgeben, offene Aufgaben werden vorher genannt. Danach Punkte je Station, Link zur Station bei Lücken, alle Lösungen mit Erklärung. Nichts wird gespeichert
+  - Im Stadtplan ein Halt ohne Nummer nach Station 6 (`RadlZwischentest` in `js/stationen.js`), damit sich die Nummern der Stationen nicht verschieben
+  - Bilder kommen aus den echten Szenen der Stationen: `node werkzeuge/test-bilder.cjs <Ziel> [Namen]`, danach verkleinert als WebP
+  - Prüfung: `node werkzeuge/zwischentest-pruefen.cjs [Ordner|-] B H`. Sie rechnet auch die Kreuzungen mit Rechts vor Links nach
+  - Das Blatt und seine Lösung stehen nicht in der Übersicht der Arbeitsblätter, sonst sähen die SuS die Lösung vor dem Test
 - **`app/fussgaenger.html`:** Station 10 Fußgänger, Vorschau, Branch `claude/project-thread-9yftgp`, noch nicht auf `main`. Baut auf Straßenschilder 1 (PR 15) auf
   - **Auftrag (Thomas, 28.12.2026):** in einem Lauf mit Übung, Blatt und Didaktik-Check gebaut, Korrekturen kommen danach
   - **Kern:** Schon wer über die Straße gehen möchte, zählt, nicht erst, wer auf dem Zebrastreifen geht. Auf dem Rad hat der Fuchs dort selbst keinen Vorrang

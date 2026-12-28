@@ -1,0 +1,56 @@
+/* Zwischentest (zwischentest.html): links das Bild, rechts Frage und Antworten, unten Zurück und Weiter. Hochkant steht das Bild oben */
+.test{--richtig:#23854a;--rand:max(24px,env(safe-area-inset-left));background:var(--hh);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.test>header{display:flex;align-items:center;gap:24px;padding:20px var(--rand) 0;min-height:76px}
+.heim{display:inline-flex;align-items:center;gap:10px;flex:none;background:#fff;border-radius:999px;padding:0 22px 0 16px;height:56px;color:var(--p);font:700 19px Poppins,sans-serif;box-shadow:0 3px 0 rgba(18,48,63,.2)}.heim svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#stand{margin-left:auto;font-weight:600;color:var(--p);white-space:nowrap}
+.weg{display:flex;gap:6px;flex:0 1 420px}.weg i{flex:1;height:12px;border-radius:6px;background:#fff;border:2px solid #a9c6d1}.weg .voll{background:var(--p);border-color:var(--p)}.weg .gut{background:var(--richtig);border-color:var(--richtig)}.weg .hier{outline:3px solid var(--g);outline-offset:2px}
+.test main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:20px var(--rand);outline:0}.test main h1:focus{outline:0}
+.test h1{font-size:30px;color:var(--p);text-wrap:balance}
+.test footer{position:sticky;bottom:0;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--rand) max(14px,env(safe-area-inset-bottom))}.test footer .knopf{min-width:180px;min-height:60px}
+.blaettern{width:60px;height:60px;border-radius:50%;background:var(--hh);color:var(--p);display:grid;place-items:center}.blaettern svg{width:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.blaettern:disabled{opacity:.35;cursor:default}
+.knopf.hell{background:#fff;color:var(--p);box-shadow:0 3px 0 rgba(18,48,63,.16)}
+/* Aufgabe */
+.aufgabe{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:32px;align-items:center}
+.aufgabe figure{position:relative}.aufgabe figure>img{width:100%;height:auto;border-radius:16px;background:#cfe3ea}
+.schild{position:absolute;right:14px;top:14px;background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:0 3px 0 rgba(18,48,63,.25)}.schild img{width:88px;height:auto}.schild img+img{width:66px}
+.worte p{margin-top:10px;text-wrap:pretty}
+.antworten{display:grid;gap:12px;margin-top:22px}
+.antworten button{display:flex;align-items:center;gap:16px;min-height:64px;padding:12px 18px;background:#fff;border:3px solid transparent;border-radius:14px;text-align:left;line-height:1.35;position:relative;box-shadow:0 3px 0 rgba(18,48,63,.16);transition:border-color .12s,transform .12s}
+.antworten button:not(:disabled):active{transform:scale(.985)}.antworten button:disabled{cursor:default;color:inherit}
+.antworten button>i{flex:none;width:30px;height:30px;border-radius:50%;border:3px solid var(--p);background:#fff;font:700 18px/24px Poppins,sans-serif;text-align:center;color:#fff}
+.antworten .an{border-color:var(--p)}.antworten .an>i{background:var(--p)}:not(.reihe)>.worte .an>i{box-shadow:inset 0 0 0 5px #fff}
+.reihe .antworten button>i{width:40px;height:40px;font-size:21px;line-height:34px}
+.antworten .gut{border-color:var(--richtig)}.antworten .gut>i{background:var(--richtig)!important;border-color:var(--richtig);box-shadow:none!important}
+:not(.reihe)>.worte .gut>i::after{content:"";display:block;width:8px;height:14px;margin:2px auto 0;border:solid #fff;border-width:0 3.500px 3.500px 0;transform:rotate(42deg)}
+/* Bilder und Schilder zum Antippen */
+.ohnebild{display:grid;align-content:center;grid-template-columns:minmax(0,1fr);max-width:1080px!important}.ohnebild h1{text-align:center}.ohnebild .worte>p{text-align:center}
+.ohnebild .antworten{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}.schilder .antworten{grid-template-columns:repeat(var(--n),minmax(0,230px));justify-content:center}
+.ohnebild .antworten button{flex-direction:column;justify-content:center;padding:12px;gap:12px;border-width:4px}.ohnebild .antworten button>img{width:100%;height:auto;border-radius:9px;order:-1}
+.ohnebild .antworten div{order:-1;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.antworten div img{height:150px;width:auto;max-width:100%}.antworten div img:not(:only-child){height:122px}.antworten div img+img{height:66px!important}
+.loesung{margin-top:20px;background:#fff;border-left:6px solid var(--p);border-radius:0 12px 12px 0;padding:14px 18px}.loesung.gut{border-color:var(--richtig)}.loesung h2{font-size:20px;color:var(--p)}.loesung.gut h2{color:var(--richtig)}.loesung p{margin-top:4px!important;text-align:left!important}
+/* Start, Abgabe, Ergebnis */
+.start{display:grid;grid-template-columns:minmax(0,560px) auto;gap:60px;align-items:center;justify-content:center}.start>img{width:min(280px,26vw);height:auto}.start h1,.ergebnis h1,.abgabe h1{font-size:38px}.start h2{font-size:21px;color:var(--p);margin-top:24px}.start .knopf{margin-top:32px;min-width:220px}
+.abgabe{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}.knoepfe{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px;justify-content:center}
+.ergebnis{max-width:900px!important;display:flex;flex-direction:column;justify-content:center}.ergebnis h1{text-align:center}.ergebnis ul{list-style:none;margin-top:28px;background:#fff;border-radius:16px;padding:6px 26px;box-shadow:0 3px 0 rgba(18,48,63,.16)}
+.ergebnis li{display:grid;grid-template-columns:minmax(0,1fr) 104px 345px;align-items:center;gap:16px;min-height:66px}.ergebnis li+li{border-top:2px solid var(--hh)}.ergebnis li>b{font:700 20px/1.25 Poppins,sans-serif;color:var(--p)}.ergebnis li>b i{font-style:normal;display:inline-block;width:34px}
+.punkte{display:flex;gap:8px}.punkte i{width:28px;height:28px;border-radius:50%;border:3px solid #a9c6d1}.punkte .gut{background:var(--richtig);border-color:var(--richtig)}
+.ergebnis em{font-style:normal;color:var(--richtig);font-weight:600}.ergebnis a:not(.knopf){color:var(--p);font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:flex;align-items:center}
+@media(max-width:1060px){.test h1{font-size:27px}.aufgabe{gap:24px}}
+@media(max-aspect-ratio:1/1){
+  .schilder .antworten{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .aufgabe:not(.ohnebild){grid-template-columns:minmax(0,1fr);align-content:start;gap:22px}.aufgabe figure>img{max-height:44vh;object-fit:cover}
+}
+@media(max-width:600px){
+  .test{--rand:14px}.test>header{padding-top:12px;gap:12px;flex-wrap:wrap;min-height:0}.heim{height:48px;font-size:17px;padding:0 16px 0 12px}.heim span{display:none}.weg{flex:1 1 100%;gap:4px}.weg i{height:9px}.test main{padding-top:16px}.test h1,.start h1,.ergebnis h1,.abgabe h1{font-size:23px}body.test{font-size:17px}
+  .aufgabe{gap:14px}.aufgabe figure>img{max-height:34vh}.schild{padding:6px;right:8px;top:8px}.schild img{width:54px}.schild img+img{width:42px}.antworten{margin-top:14px;gap:9px}.antworten button{min-height:54px;padding:9px 12px;gap:12px}
+  .bilder .antworten,.ohnebild.reihe .antworten{grid-template-columns:minmax(0,1fr)}.bilder.ohnebild button,.ohnebild.reihe button{flex-direction:row!important;justify-content:flex-start!important}.ohnebild .antworten button>img{width:auto;height:15.5vh;order:0;max-width:75%}
+  .schilder .antworten{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ohnebild .antworten div{height:132px}.antworten div img{height:104px}.antworten div img:not(:only-child){height:80px}.antworten div img+img{height:44px!important}
+  .start{grid-template-columns:1fr;gap:20px}.start>img{width:120px;order:-1}.ergebnis ul{padding:4px 14px}.ergebnis li{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0}.ergebnis li>:last-child{grid-column:1/3}.punkte i{width:22px;height:22px}.test footer{padding-top:10px}.test footer .knopf{min-height:54px}.blaettern{width:54px;height:54px}
+}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+  .test>header{padding-top:8px;min-height:0}.heim{height:44px;font-size:16px}.test main{padding-top:10px;padding-bottom:10px}body.test{font-size:16px}.test h1{font-size:20px}.start h1,.ergebnis h1,.abgabe h1{font-size:24px}.start h2{font-size:17px;margin-top:10px}.start .knopf{margin-top:14px}.start>img{width:130px}
+  .aufgabe:not(.ohnebild){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.aufgabe figure>img{max-height:calc(100vh - 140px);object-fit:cover}.schild img{width:52px}.schild img+img{width:40px}.worte p{margin-top:4px;line-height:1.35}.antworten{margin-top:8px;gap:7px}.antworten button{min-height:44px;padding:3px 12px;line-height:1.25}.reihe .antworten button>i{width:34px;height:34px;font-size:18px;line-height:28px}.test footer{padding-top:7px;padding-bottom:7px}.test footer .knopf{min-height:46px;padding:8px 20px}.blaettern{width:46px;height:46px}
+  .ohnebild .antworten{gap:12px;margin-top:10px}.ohnebild .antworten button{padding:6px;gap:5px}.ohnebild .antworten button>img{height:calc(100vh - 262px);width:auto;max-width:100%;object-fit:cover}.ohnebild .antworten div{height:calc(100vh - 258px)}.antworten div img{height:90%}.antworten div img:not(:only-child){height:60%}.antworten div img+img{height:32%!important}
+  .ergebnis li{min-height:44px}.ergebnis ul{margin-top:10px}.knoepfe{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){.test *{transition:none!important}}
