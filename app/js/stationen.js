@@ -28,7 +28,7 @@
     { nr: 9, name: 'Links abbiegen', text: 'Richtig nach links', x: 110, y: 434, fx: 163, fy: 491, blick: -1, halt: [['m1+', 152, 395], ['m1-', 156, 395]], abbieger: ['auto', ['west+', 'rad+', 'oben+'], -120, 395], nah: [-20, 288, 300, 236], seite: 'links-abbiegen.html', blatt: 'Links-abbiegen-Arbeitsblatt.pdf' },
     { nr: 10, name: 'Fußgänger', text: 'Rücksicht nehmen', x: 440, y: 434, fx: 493, fy: 496, blick: -1, halt: [['m3-', 482, 395], ['m3+', 480, 395]], seite: 'fussgaenger.html', blatt: 'Fussgaenger-Arbeitsblatt.pdf', blattKommt: true },
     { nr: 11, name: 'Kreisverkehr', text: 'Hinein und hinaus', x: 590, y: 122, fx: 701, fy: 95, blick: -1, halt: [['oben-', 690, 122], ['oben+', 684, 122]], seite: 'kreisverkehr.html', blatt: 'Kreisverkehr-Arbeitsblatt.pdf', blattKommt: true },
-    { nr: 12, name: 'Radwege', text: 'Schilder und Regeln', x: 87, y: 99, fx: 40, fy: 158, blick: 1, halt: [['rad-', 122, 160]], nah: [0, 20, 540, 300] },
+    { nr: 12, name: 'Radwege', text: 'Gefahren am Radweg', x: 87, y: 99, fx: 40, fy: 158, blick: 1, halt: [['rad-', 122, 160]], nah: [0, 20, 540, 300], seite: 'radwege.html', blatt: 'Radwege-Arbeitsblatt.pdf', blattKommt: true },
     { nr: 13, name: 'Toter Winkel', text: 'Vorsicht bei Lastwagen', x: 716, y: 364, fx: 770, fy: 368, blick: -1, halt: [['ost1-', 716, 395], ['ost1+', 712, 395]] },
     { nr: 14, name: 'Übungsfahrt', text: 'Alles zusammen', x: 222, y: 362, fx: 277, fy: 369, blick: -1, halt: [['m1-', 216, 395], ['m1+', 214, 395]] }
   ];
