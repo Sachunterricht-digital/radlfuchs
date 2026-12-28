@@ -6,7 +6,7 @@
   const T = global.THREE, G = Math.PI / 180, V = (x, y, z) => new T.Vector3(x, y, z);
   const ASPHALT = '#5f6772', WEG = '#f3e3c3', GRAS = '#a5d95f', KANTE = '#40525e', PETROL = '#1f5b69', GELB = '#ffd21a', GRUEN = '#35b565', ZIEGEL = '#e8825f';
   const R = 3.25, ECKE = 2.5;                                              // halbe Fahrbahn, Eckradius
-  const BREIT = { 102: 0.9, 123: 0.9, 205: 0.9, 206: 0.9, 301: 0.9, 306: 0.85, '325.1': 1, '220-10': 0.8 }; // sonst 0,6 m
+  const BREIT = { 102: 0.9, 123: 0.9, 205: 0.9, 206: 0.9, 301: 0.9, 306: 0.85, '325.1': 1, '325.2': 1, '220-10': 0.8, '242.1': 0.75, '244.1': 0.75 }; // sonst 0,6 m
   const RADWEG = { von: 4.25, gemeinsam: 3, rad: 2, geh: 2.4 };            // Wege neben der Straße, hinter dem Grünstreifen
   const KREIS = { aussen: 13, insel: 6.5, bahn: 9.75 };                    // Radien
   const TX = {};                                                           // Schilder als Texturen, für alle Orte
