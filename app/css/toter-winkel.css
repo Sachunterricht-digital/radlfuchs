@@ -7,7 +7,7 @@
 /* Runde Zeichen an den Stellen rund um den Lkw: weiß = noch nicht ausprobiert */
 .ort{position:absolute;pointer-events:auto;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fff;border:4px solid var(--p);padding:0;display:flex;align-items:center;justify-content:center;transition:transform .12s}
 .ort:active{transform:scale(.93)}.ort svg{width:36px;height:36px;fill:none;stroke:var(--p);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.ort.zu{background:#f2812f;border-color:#fff}.ort.zu svg{stroke:#fff}.ort.da{background:#fff6c9;border-color:#fff}.ort.hier{box-shadow:0 0 0 5px var(--p)}
+.ort.zu{background:#f2812f;border-color:#fff}.ort.zu svg{stroke:#fff}.ort.schlecht{background:#ffc766;border-color:#fff}.ort.da{background:#fff6c9;border-color:#fff}.ort.hier{box-shadow:0 0 0 5px var(--p)}
 /* Blick des Fahrers: Fenster rechts oben, der Lkw steht links davon */
 .fenster.fahrer i{background:none}.fenster.fahrer{left:auto;right:max(24px,env(safe-area-inset-right));top:max(24px,env(safe-area-inset-top))}
 /* Namen an den Linien der Räder */

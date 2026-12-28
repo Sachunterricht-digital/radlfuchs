@@ -70,14 +70,15 @@
       for (const n of ['links', 'rechts']) for (const b of this.blinkt[n]) b.visible = blinkt === n && an; for (const b of this.bremsen) b.visible = bremst; this.schatten();
     }
 
-    // ---------- Der Bereich rund um den Lkw als weiches Band, rechts am breitesten
+    // ---------- Der Bereich rund um den Lkw als weiches Band ohne Rand, rechts am breitesten. Eine Linie außen herum sähe wie eine genaue Grenze aus
     zoneBauen(eltern) {
-      const s = new T.Shape(), eck = (x, z, a, b) => s.quadraticCurveTo(x, z, a, b), v = VORN + 1.9, h = HINTEN - 3.4, r = HALB + 2.1, l = -HALB - 1; s.moveTo(v - 1.1, l); eck(v, l, v, l + 1); s.lineTo(v, r - 1.2); eck(v, r, v - 1.3, r); s.lineTo(h + 1.3, r); eck(h, r, h, r - 1.3); s.lineTo(h, l + 1); eck(h, l, h + 1, l); s.closePath();
-      const lkw = new T.Shape([[VORN, -HALB], [VORN, HALB], [HINTEN, HALB], [HINTEN, -HALB]].map(p => new T.Vector2(...p))); s.holes.push(lkw); const g = new T.ShapeGeometry(s, 16); g.rotateX(Math.PI / 2);
-      const m = this.feld = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#f2812f', transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })); m.position.y = 0.17; m.renderOrder = 1; m.visible = false; eltern.add(m);
-      const p = s.getSpacedPoints(220), st = []; for (let i = 0; i < 220; i += 1) { if (i % 4 > 2) continue; const a = p[i], b = p[i + 1], t = new T.PlaneGeometry(a.distanceTo(b) + 0.02, 0.09); t.rotateZ(Math.atan2(b.y - a.y, b.x - a.x)); t.translate((a.x + b.x) / 2, (a.y + b.y) / 2, 0); st.push(t); } const q = T.mergeGeometries(st); q.rotateX(Math.PI / 2); const rand = this.feldrand = new T.Mesh(q, new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })); rand.position.y = 0.01; rand.renderOrder = 2; m.add(rand);
+      const v = VORN + 2.2, h = HINTEN - 3.7, r = HALB + 2.4, l = -HALB - 1.3, D = 16, b = Math.round((v - h) * D), t = Math.round((r - l) * D), c = document.createElement('canvas'); c.width = b; c.height = t; const x = c.getContext('2d'), p = x.createImageData(b, t);
+      for (let i = 0; i < b; i++) for (let k = 0; k < t; k++) { // Deckung je Punkt: nach außen läuft das Band auf 1,3 m weich aus, unter dem Lkw ist nichts
+        const u = h + (i + 0.5) / D, w = l + (k + 0.5) / D, R = 1.9, qx = Math.max(h + R - u, u - v + R, 0), qz = Math.max(l + R - w, w - r + R, 0), innen = R - Math.hypot(qx, qz), nah = Math.min(1, Math.max(0, Math.min(innen, u - h, v - u, w - l, r - w) / 1.3)), unter = u > HINTEN && u < VORN && Math.abs(w) < HALB;
+        const n = (k * b + i) * 4; p.data[n] = p.data[n + 1] = p.data[n + 2] = unter ? 0 : 255 * nah * nah * (3 - 2 * nah); p.data[n + 3] = 255; }
+      x.putImageData(p, 0, 0); const g = new T.PlaneGeometry(v - h, r - l); g.rotateX(-Math.PI / 2); const m = this.feld = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#f2812f', alphaMap: new T.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false })); m.position.set((v + h) / 2, 0.17, (r + l) / 2); m.renderOrder = 1; m.visible = false; eltern.add(m);
     }
-    zone(d) { this.feld.visible = d > 0.01; this.feld.material.opacity = d * 0.62; this.feldrand.material.opacity = d; }
+    zone(d) { this.feld.visible = d > 0.01; this.feld.material.opacity = d * 0.74; }
 
     // ---------- Aus den Augen des Fahrers
     augen(c, { gier = 0, neig = 0, fov = 55 }, seite) {
