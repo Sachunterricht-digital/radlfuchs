@@ -24,6 +24,7 @@
 .uebt .wegweiser{transform:translateX(120%);transition:transform .4s ease-in,opacity .3s .1s,visibility 0s .4s}
 .zettel{position:absolute;right:max(22px,env(safe-area-inset-right));top:24px;width:366px;background:#fff;border-radius:16px;padding:22px 26px 24px;box-shadow:0 4px 0 rgba(18,48,63,.22);animation:einblenden .25s ease-out;user-select:text;-webkit-user-select:text}
 .zettel h2{font-size:28px;line-height:44px;color:var(--p)}.zettel p{font-size:23px;line-height:1.5;margin-top:8px}
+.kurz{width:440px}.kurz p{font-size:21px;line-height:1.4;margin-top:11px} /* Merksatz aus mehreren kurzen Sätzen, jeder in einem eigenen Absatz */
 .zettel button{position:absolute;right:12px;top:14px;width:56px;height:56px;border-radius:50%;background:var(--hh);display:grid;place-items:center}
 .zettel svg{width:24px;fill:none;stroke:var(--p);stroke-width:3;stroke-linecap:round}
 /* Arbeitsblatt: kleineres drittes Brett, dahinter der Zettel mit dem QR-Code. Am Ende der Übung liegt er auch über der Leiste */
@@ -89,7 +90,7 @@
 @media(max-aspect-ratio:1/1){.ordnen{--luecke:16px}.wahl{justify-content:center!important}.zeile{padding-bottom:4px}}
 @media(max-width:520px){
   .stationsleiste{flex-wrap:wrap;gap:8px 12px;padding:12px 20px max(14px,env(safe-area-inset-bottom))}.stationsleiste .worte{flex:1 1 60%}.stationsleiste h1{font-size:23px}.stationsleiste p{font-size:16px}.stationsleiste .knopf{flex:1 1 100%;min-height:52px;order:3}
-  .wegweiser{width:158px;right:8px;top:78px}.wegweiser button{font-size:19px}.zettel{left:12px;right:12px;top:80px;width:auto;padding:14px 18px 16px}.zettel h2{font-size:23px}.zettel p{font-size:18px;line-height:1.42}
+  .wegweiser{width:158px;right:8px;top:78px}.wegweiser button{font-size:19px}.zettel{left:12px;right:12px;top:80px;width:auto;padding:14px 18px 16px}.zettel h2{font-size:23px}.zettel p{font-size:18px;line-height:1.42}.kurz{width:auto}.kurz p{font-size:17px;margin-top:7px}
   .station .frage{flex:1 1 100%;order:-1}.station .zeile{justify-content:space-between}.station .antworten{flex:1 1 0;order:0;min-width:0}.station .antworten.wahl{flex:1 1 100%;order:-1}.antworten .knopf{min-width:0}.station .blaettern{order:0}
   .fenster{left:12px;top:80px;width:58vw}.fenster i{border-width:6px 6px 0}.fenster figcaption{font-size:14px;padding:6px 8px 7px}.frage small{font-size:15px}
   .wahl{gap:8px}.wahl button{flex:1 1 0;border-width:3px}.wahl span{font-size:14px}.abc{width:52px;height:52px;margin:-26px}.mass{font-size:17px}
@@ -97,7 +98,7 @@
 }
 @media(max-height:520px){
   .stationsleiste{min-height:66px;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}.stationsleiste h1{font-size:20px}.stationsleiste p{font-size:15px;margin-top:0}.stationsleiste .knopf{min-height:48px;padding:10px 20px;font-size:17px}
-  .wegweiser{width:190px;top:10px;right:max(20px,env(safe-area-inset-right))}.wegweiser button{font-size:22px}.zettel{top:10px;width:46vw;padding:10px 18px 12px}.zettel h2{font-size:21px}.zettel p{font-size:17px;line-height:1.4;margin-top:4px}
+  .wegweiser{width:190px;top:10px;right:max(20px,env(safe-area-inset-right))}.wegweiser button{font-size:22px}.zettel{top:10px;width:46vw;padding:10px 18px 12px}.zettel h2{font-size:21px}.zettel p{font-size:17px;line-height:1.4;margin-top:4px}.kurz{width:62vw}.kurz p{font-size:16px;line-height:1.33;margin-top:4px}.kurz h2+p{padding-right:48px}
   .fenster{top:72px;width:min(300px,34vw)}.fenster i{border-width:6px 6px 0}.fenster figcaption{font-size:14px;padding:5px 9px 6px}.frage small{font-size:14px;margin-bottom:2px}
   .wahl button{width:112px;border-width:3px}.wahl span{font-size:13px;padding:4px 2px 5px}.wahl{gap:10px}.abc{width:48px;height:48px;margin:-24px}.mass{font-size:16px}
   .ordnen{--luecke:10px;--kb:min(190px,calc((100vw - 220px - 30px)/4));--kh:calc((100vh - var(--unten,90px) - 38px)/2);padding:8px 0 8px 190px;gap:10px}.bildkarte{padding:5px;border-radius:12px}.bildkarte span{font-size:13px;line-height:1.15;height:46px}.platz>b{font-size:40px}.voll>b{font-size:16px;width:34px;height:34px;line-height:28px;left:-6px;top:-4px}
