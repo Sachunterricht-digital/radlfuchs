@@ -129,6 +129,16 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Für neue Stationen wichtig:** Bei „Bewegung reduzieren“ dauert jede Fahrt nur 0,01 Sekunden. Muss man etwas beobachten, braucht es Standbilder (`bilderfolge`). Nach `U.bilder` und `U.knoepfe` wird die Leiste höher, danach die Kamera mit `flug` nachrücken lassen, sonst ist der Fuchs verdeckt
   - **Dateien:** `js/schilder-station.js` (Texte und Ablauf), `js/schilder-szene.js` (Kreuzung mit Schildern, Hüllen, Schildbilder), `css/schilder-station.css`. `js/zuordnen.js` kann jetzt auch drei Felder
   - **`werkzeuge/schilder-station-pruefen.cjs`:** spielt beide Teile durch, auch falsch und mit den Pfeilen. Nach jeder Änderung in den vier üblichen Größen laufen lassen
+- **`app/ampel-polizei.html`:** Station 7 Ampel und Polizei, Vorschau, Branch `claude/project-thread-f5dxqh`, noch nicht auf `main`. Baut auf Straßenschilder 1 (PR 15) auf
+  - **Kern:** Welches Zeichen gilt, wenn mehrere da sind? Erst Polizei, dann Ampel, dann Schild, dann rechts vor links. Grün heißt „du darfst“, nicht „es ist frei“
+  - **Teil 1, Ampel:** Fahrt über die Ampelkreuzung, vier Ampelbilder als Übersicht, Ampelbilder ordnen, freie und besetzte Kreuzung bei Grün, Gelb von weitem und kurz vor der Haltlinie, Ampel und Schild (Ampel an, Ampel aus), grüner Pfeil
+  - **Teil 2, Polizei:** Polizistin auf der Kreuzung, drei Zeichen als Übersicht, warten oder fahren (Brust, Arm hoch, Seite, Rücken), Blick von oben, Polizei gegen Ampel, Rangfolge ordnen, vier Kreuzungen „Was gilt hier?“
+  - **Fachlich:** StVO §§ 36, 37 und 11. Hebt die Polizistin den Arm, wartet jeder vor der Kreuzung. Wer schon auf der Kreuzung ist, räumt sie. Der grüne Pfeil kommt nur einmal vor, die Schrittfolge gehört zu Station 8
+  - **Merksatz:** vier Karten mit Nummer, Bild und Satz (`RANG`), gleicher Wortlaut in App und Arbeitsblatt, immer an beiden Stellen ändern
+  - **Polizistin:** eigene Figur in `js/ampel-szene.js`, Weste mit „POLIZEI“, ohne Hoheitszeichen. Die Bilder `polizei-*.webp` macht `werkzeuge/polizei-bilder.cjs` daraus, nach jeder Änderung an der Figur neu erzeugen
+  - **Arbeitsblatt noch nicht öffentlich:** wie bei Station 4 (`blattKommt`)
+  - **Dateien:** `js/ampel-polizei.js` (Texte und Ablauf), `js/ampel-szene.js` (Ampeln, Schilder am Mast, Polizistin), `css/ampel-polizei.css`
+  - **`werkzeuge/ampel-polizei-pruefen.cjs`:** spielt alles durch, auch falsch und mit den Pfeilen, und rechnet unabhängig nach, was an der Kreuzung gilt. Aufruf mit Ordner für Bilder oder `-`, Breite, Höhe und Teil (1, 2 oder 3). Nach jeder Änderung in den vier üblichen Größen laufen lassen
 - **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt, also in den Kleinen Übungen und im Stadtplan
 - **Banner (entschieden 26.12.2026):** Bewegt sind nur Wolken und Schwanz, sonst steht alles still. Kein fahrender Radfahrer. Die drei Bilder `banner-schwanz*.webp` macht `werkzeuge/banner-schwanz.py` aus `banner.webp`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen
