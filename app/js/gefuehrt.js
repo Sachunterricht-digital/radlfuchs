@@ -100,7 +100,8 @@
       const nochmal = new Promise(gut => { knoepfe([['Noch einmal', 1]], gut); const a = document.createElement('a'); a.className = 'knopf hell'; a.href = $('zumplan').href; a.textContent = 'Zum Stadtplan'; for (const [n, tun] of mehr) { const k = knopf('knopf hell', n, tun); k.textContent = n; antworten.append(k); } if (!mehr.length) antworten.append(a); if (RadlStation.hatBlatt && teil === teilzahl - 1) { const k = knopf('knopf', 'blatt', () => RadlStation.blatt(k)); k.textContent = 'Weiter mit dem Arbeitsblatt'; antworten.prepend(k); antworten.classList.add('mitblatt'); } messen(); }); // mit eigenen Knöpfen wird es sonst zu eng, der Weg zum Stadtplan steht immer oben links
       fahrt(); await nochmal; geloest = new Set();
     }
-    async function steigen(fahrt) { const ich = lauft; koerper.classList.add('steigt'); await fahrt(); if (ich !== lauft) return; koerper.classList.remove('steigt'); eilig = false; } // Kamerafahrt ohne Leiste, ein Tipp auf das Bild überspringt sie
+    let steigtSeit = 0; // Der zweite Tipp eines Doppeltipps auf den Startknopf trifft schon das Bild, darum zählt ein Tipp erst nach 0,6 Sekunden
+    async function steigen(fahrt) { const ich = lauft; steigtSeit = uhr; koerper.classList.add('steigt'); await fahrt(); if (ich !== lauft) return; koerper.classList.remove('steigt'); eilig = false; } // Kamerafahrt ohne Leiste, ein Tipp auf das Bild überspringt sie
     const gezogen = {}, ziehen = (name, tun) => { const g = gezogen[name]; return g && g.runde === runde ? g.wert : (gezogen[name] = { runde, wert: tun() }).wert; };
     let auswahl = () => {};
     function groesse() {
@@ -108,7 +109,7 @@
     }
     function starten({ standbild, vorspann, schritte, teile = [{ knopf: 'zuruebung', vorspann, schritte }] }) {
       teilzahl = teile.length;
-      buehne.addEventListener('pointerdown', e => { if (koerper.classList.contains('steigt')) eilig = true; else if (tipp && !e.button) tipp(e.clientX, e.clientY); }); addEventListener('resize', groesse);
+      buehne.addEventListener('pointerdown', e => { if (koerper.classList.contains('steigt')) { if (uhr - steigtSeit > 0.6) eilig = true; } else if (tipp && !e.button) tipp(e.clientX, e.clientY); }); addEventListener('resize', groesse);
       const wieder = () => { s.schatten(); neu = true; }; s.r.domElement.addEventListener('webglcontextrestored', () => setTimeout(wieder)); addEventListener('pageshow', wieder); document.addEventListener('visibilitychange', wieder); // Das iPad kann das Bild im Hintergrund verwerfen
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(groesse);
       sicht = { k: anfang, ...RadlStation.rand() };
