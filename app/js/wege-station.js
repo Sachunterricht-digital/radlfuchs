@@ -12,7 +12,7 @@
   const { MITTE, HOCH } = RadlWegeSzene, { Weg } = RadlLinks, { R } = RadlVorfahrt.MASSE, $ = id => document.getElementById(id);
 
   // ---------- Texte
-  const GENAU = 'Genau.', WO = ['Wo fährt der Fuchs hier?', 'Schau auf das Schild und tippe auf den Weg.'], FREI = '1022-10';
+  const GENAU = 'Genau.', WO = ['Wo fährt der Fuchs hier?', 'Schau auf das Schild. Tippe auf den Weg oder auf den Knopf.'], FREI = '1022-10';
   const TEXT = {
     formen: { stopp: 'Blaue Schilder', frage: ['Hier lernst du drei Gruppen kennen.', 'Schau dir die Schilder an. Danach sortierst du selbst.'] },
     sortieren: { stopp: 'Schilder sortieren', frage: ['Was gilt hier für dich mit dem Fahrrad?', 'Ziehe das Schild auf ein Feld oder tippe auf das Feld.'] },
@@ -23,8 +23,8 @@
     w2: { stopp: 'Fahrt 2 von 6', frage: WO, hilfe: { strasse: 'Dann fährt der Fuchs am blauen Schild vorbei. Für wen ist der Weg daneben?', rechts: 'Dort gehen die Fußgänger. Auf welcher Seite des Schildes ist das Fahrrad?', ab: 'Radfahren ist hier nicht verboten. Schau, was das Schild zeigt.' }, gut: [GENAU, 'Auf dem Schild ist das Fahrrad links. Deshalb fährt der Fuchs auf der linken Seite.'] },
     w3: { stopp: 'Fahrt 3 von 6', frage: WO, hilfe: { strasse: 'Dann fährt der Fuchs am blauen Schild vorbei. Wer ist auf dem Schild zu sehen?', ab: 'Radfahren ist hier nicht verboten. Schau, wer auf dem Schild zu sehen ist.' }, gut: [GENAU, 'Diesen Weg benutzen alle zusammen. Der Fuchs fährt langsam und mit Abstand vorbei.'] },
     w4: { stopp: 'Fahrt 4 von 6', frage: WO, hilfe: { zone: 'Suche das Fahrrad auf dem Schild. Findest du eines?' }, gut: [GENAU, 'In der Fußgängerzone ist Radfahren verboten. Der Fuchs steigt ab und schiebt.'] },
-    w5: { stopp: 'Fahrt 5 von 6', frage: WO, hilfe: { geh: 'Auf dem Gehweg gehen die Fußgänger. Lies, was auf dem Schild steht.', ab: 'Radfahren ist hier nicht verboten. Lies, was auf dem Schild steht.' }, gut: [GENAU, 'Das ist eine Fahrradstraße. Hier fahren die Fahrräder auf der Fahrbahn.'] },
-    w6: { stopp: 'Fahrt 6 von 6', frage: ['Wo darf der Fuchs hier fahren?', 'Hier gibt es zwei Möglichkeiten. Tippe auf beide Wege.'], hilfe: { ab: 'Lies das kleine Schild. Was bedeutet es für den Fuchs?' }, eins: [GENAU, 'Dort darf der Fuchs fahren. Wo darf er auch fahren?'], gut: [GENAU, 'Der Fuchs darf auf der Fahrbahn fahren. Auf dem Gehweg darf er auch fahren, aber nur so langsam wie ein Fußgänger.'] },
+    w5: { stopp: 'Fahrt 5 von 6', frage: [WO[0], 'Der Fuchs ist schon zehn Jahre alt. Tippe auf den Weg oder auf den Knopf.'], hilfe: { geh: 'Nur Kinder unter zehn Jahren dürfen auf dem Gehweg fahren. Lies, was auf dem Schild steht.', ab: 'Radfahren ist hier nicht verboten. Lies, was auf dem Schild steht.' }, gut: [GENAU, 'Das ist eine Fahrradstraße. Hier fahren die Fahrräder auf der Fahrbahn.'] },
+    w6: { stopp: 'Fahrt 6 von 6', frage: ['Wo darf der Fuchs hier fahren?', 'Lies auch das kleine Schild. Tippe auf alle Wege, auf denen er fahren darf.'], hilfe: { ab: 'Lies das kleine Schild. Was bedeutet es für den Fuchs?' }, eins: [GENAU, 'Dort darf der Fuchs fahren. Wo darf er auch fahren?'], gut: [GENAU, 'Der Fuchs darf auf der Fahrbahn fahren. Auf dem Gehweg darf er auch fahren, aber nur so langsam wie ein Fußgänger.'] },
     ende2: { frage: ['Teil 2 geschafft', 'Du weißt, wo du mit dem Fahrrad fährst.'] },
     spiel: { stopp: 'Spielstraße', frage: ['So sehen Anfang und Ende aus.', 'Der genaue Name ist „verkehrsberuhigter Bereich“. Viele sagen Spielstraße.'] },
     tempo: { stopp: 'In der Spielstraße', frage: ['Wie fährt der Fuchs hier weiter?', 'Vor ihm geht eine Frau auf der Straße.'], hilfe: { schnell: 'Hier dürfen alle auf der Straße gehen und spielen. Kann der Fuchs dann noch schnell genug anhalten?', ab: 'Absteigen muss er nicht. Radfahren ist hier erlaubt.' }, gut: [GENAU, 'In der Spielstraße fahren alle so langsam, wie ein Fußgänger geht. Das gilt auch für Autos.'] },
@@ -33,7 +33,7 @@
     ende3: { frage: ['Geschafft', 'Du weißt, wo du fahren musst, wo du fahren darfst und wo du absteigst.'] }
   };
   for (const T of Object.values(TEXT)) if (T.hilfe) T.hilfen = Object.values(T.hilfe);
-  const GRUPPEN = [['muss', 'Du musst hier fahren'], ['darf', 'Du darfst hier fahren'], ['ab', 'Du steigst ab']], KREIS = 'Ein blauer Kreis. ', KLEIN = 'Darunter hängt ein kleines weißes Schild mit einem Fahrrad und dem Wort frei.';
+  const GRUPPEN = [['muss', 'Du musst hier fahren'], ['darf', 'Du darfst, musst aber nicht'], ['ab', 'Du steigst ab']], KREIS = 'Ein blauer Kreis. ', KLEIN = 'Darunter hängt ein kleines weißes Schild mit einem Fahrrad und dem Wort frei.';
   const KARTEN = [
     { z: ['237'], gruppe: 'muss', sicht: KREIS + 'Darin ist ein weißes Fahrrad.', gut: 'Das ist ein Radweg. Auf ihm musst du fahren.', hilfe: 'Der Kreis ist blau und zeigt ein Fahrrad. Vergleiche mit der Übersicht.' },
     { z: ['254'], gruppe: 'ab', sicht: 'Ein weißer Kreis mit rotem Rand. Darin ist ein Fahrrad.', gut: 'Der rote Rand zeigt ein Verbot. Hier darfst du nur schieben.', hilfe: 'Achte auf die Farbe. Was bedeutet der rote Rand?' },

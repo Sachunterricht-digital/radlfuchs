@@ -3,7 +3,7 @@
    const U = RadlGefuehrt({ szene, kamera, texte })
      kamera   Ansicht der Station: x, y, z Ziel, az Richtung (-90 = genau hinter dem Fuchs), el Höhe in Grad, halb = halbe Bildhöhe in Metern, breit = kleinstes Verhältnis Breite zu halb
      texte    je Schritt { stopp, frage: [Titel, Text], ... }. Alle Paare darin bestimmen die Höhe der Leiste. hilfen: Liste weiterer Hinweise
-   U.lauf(sek, t => ...)       Bewegung von 0 bis 1. U.bewege(sek, { blick: -122 }) bewegt den Fuchs, U.flug(kamera, sek, ueber) die Kamera, ueber: Ansicht, in deren Richtung sie einen Bogen macht. kamera als Funktion, wenn die Ansicht hochkant anders ist: Sie passt sich dann beim Drehen des iPads an
+   U.lauf(sek, t => ...)       Bewegung von 0 bis 1. Gibt die Funktion true zurück, ist die Bewegung sofort zu Ende. U.bewege(sek, { blick: -122 }) bewegt den Fuchs, U.flug(kamera, sek, ueber) die Kamera, ueber: Ansicht, in deren Richtung sie einen Bogen macht. kamera als Funktion, wenn die Ansicht hochkant anders ist: Sie passt sich dann beim Drehen des iPads an
    U.beginn(name, haltung)     räumt auf, stellt den Fuchs hin und zeigt die Frage
    U.sagen(paar, richtig)      neuer Text in der Leiste. U.hinweis(text): falsche Antwort, nie „Falsch!“
    U.knoepfe(liste, tun)       Antworten [[Name, Wert]], U.bilder(liste, tun) Antworten mit Bild [[Name, Wert, Bild]], U.richtig(knopf)
@@ -32,11 +32,11 @@
   global.RadlGefuehrt = function ({ szene: s, kamera: anfang, texte: TEXT }) {
     const $ = id => document.getElementById(id), koerper = document.body, buehne = $('buehne'), auflage = $('auflage'), leiste = $('leiste'), frage = $('frage'), antworten = $('antworten'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
     const { blaettern, weiter, haken } = RadlUebung, NOCHMAL = 'Schau noch einmal genau hin.', laeufe = new Set();
-    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, teilzahl = 1, lauft = 0, begonnen = false, runde = 0, uhr = 0, getippt = -1, gedreht = 0, ansicht = null; const ganzFertig = new Set();
+    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, teilzahl = 1, lauft = 0, begonnen = false, runde = 0, uhr = 0, getippt = -1, getipptUm = 0, gedreht = 0, ansicht = null; const ganzFertig = new Set();
 
     // ---------- Bewegungen
     const pause = () => {}, lauf = (dauer, tun = pause) => new Promise(fertig => { laeufe.add({ t: 0, dauer: !ruhig.matches ? dauer : tun === pause ? Math.min(dauer, 2.5) : 0.01, tun, fertig }); }); // „Bewegung reduzieren“: keine Fahrten, aber Zeit zum Lesen
-    function schritt(dt) { uhr += dt; if (!laeufe.size && !koerper.classList.contains('steigt')) eilig = false; for (const l of [...laeufe]) { if (!laeufe.has(l)) continue; l.t += dt / (eilig ? 0.01 : l.dauer); l.tun(klemm(l.t)); neu = true; if (l.t >= 1) { laeufe.delete(l); l.fertig(); } } }
+    function schritt(dt) { uhr += dt; if (!laeufe.size && !koerper.classList.contains('steigt')) eilig = false; for (const l of [...laeufe]) { if (!laeufe.has(l)) continue; l.t += dt / (eilig ? 0.01 : l.dauer); const ende = l.tun(klemm(l.t)) === true; neu = true; if (ende || l.t >= 1) { laeufe.delete(l); l.fertig(); } } }
     function zeichnen() { s.sehen(sicht.k, sicht.unten, sicht.links); s.malen(); neu = false; }
     function bild(zeit) {
       const echt = (zeit - letzte) / 1000 || 0; letzte = zeit;
@@ -117,7 +117,7 @@
       teile.forEach(({ knopf: id, vorspann, schritte }, nr) => RadlStation.uebung(async () => {
         const namen = Object.keys(schritte), ich = ++lauft; teil = nr; noetig = namen.length - 1; geloest = new Set();
         RadlTon.melodie(true); laeufe.clear(); stopp(namen[0]); if (vorspann) await steigen(vorspann); if (ich !== lauft) return;
-        while (ich === lauft) { runde++; await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen, { laeuft: () => laeufe.size > 0, eilen() { eilig = true; }, getippt() { const doppelt = uhr - getippt < 0.5; getippt = uhr; return doppelt; }, begonnen: () => begonnen }); }
+        while (ich === lauft) { runde++; await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen, { laeuft: () => laeufe.size > 0, eilen() { eilig = true; }, getippt() { const jetzt = performance.now(), doppelt = uhr - getippt < 0.5 && jetzt - getipptUm < 900; getippt = uhr; getipptUm = jetzt; return doppelt; }, begonnen: () => begonnen }); }
       }, id));
       standbild(); zeichnen(); if (!global.radlFilm) requestAnimationFrame(bild);
     }
