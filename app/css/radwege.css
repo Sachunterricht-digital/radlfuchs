@@ -1,0 +1,13 @@
+/* Station 12 Radwege. Gemeinsames steht in station.css und vorfahrt.css */
+/* Merksatz: drei Karten mit Bild aus der Übung, gleicher Wortlaut wie auf dem Arbeitsblatt. Schmal stehen die Bilder links neben dem Text */
+#merksatz{width:480px}#merksatz ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:14px}
+#merksatz li{display:grid;grid-template-columns:150px 1fr;grid-template-rows:auto 1fr;column-gap:18px;counter-increment:none;padding:0;margin:0}#merksatz li::before{content:none}
+#merksatz img{grid-row:1/3;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+#merksatz b{font:700 22px/1.2 Poppins,sans-serif;color:var(--p)}#merksatz li p{font-size:18.5px;line-height:1.4;margin:4px 0 0}
+@media(min-width:1000px) and (min-height:521px){#merksatz{width:min(800px,calc(100vw - 370px))}#merksatz ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}#merksatz li{display:block}#merksatz b{display:block;margin-top:12px}}
+/* Auf dem Bild: Buchstaben an den Blickrichtungen, Zahlen an den Stellen, Aufschrift bei „Bewegung reduzieren“ */
+.wegname,.stelle{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid var(--p);font:700 25px/1 Poppins,sans-serif;color:var(--p);box-shadow:0 3px 0 rgba(18,48,63,.25);transition:opacity .2s}
+.wegname:active,.stelle:active{transform:translate(-50%,-50%) scale(.95)}.wegname.blass,.stelle.blass{opacity:.5}.wegname.richtig,.stelle.richtig{background:var(--richtig);border-color:#fff;color:#fff}
+.wortschild{position:absolute;transform:translate(-50%,-100%);background:var(--p);color:#fff;border-radius:11px;padding:8px 18px;font:700 24px/1.2 Poppins,sans-serif;white-space:nowrap;border:3px solid #fff}
+@media(max-width:520px){#merksatz{width:auto}#merksatz ul{gap:10px}#merksatz li{grid-template-columns:96px 1fr;column-gap:12px}#merksatz b{font-size:17.5px}#merksatz li p{font-size:15.5px;line-height:1.32;margin-top:2px}.wegname,.stelle{width:46px;height:46px;font-size:20px}.wortschild{font-size:17px;padding:4px 10px}}
+@media(max-height:520px){#merksatz{width:min(640px,calc(100vw - 268px))}#merksatz ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}#merksatz li{display:block}#merksatz img{height:84px;aspect-ratio:auto}#merksatz b{display:block;font-size:16px;margin-top:6px}#merksatz li p{font-size:14px;line-height:1.3;margin-top:2px}.wegname,.stelle{width:46px;height:46px;font-size:19px}.wortschild{font-size:17px;padding:4px 10px}}
