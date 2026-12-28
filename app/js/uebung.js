@@ -4,7 +4,7 @@
                          Tippt jemand auf einen Pfeil, geht es sofort zum Schritt davor oder danach. raeumen() räumt dann laufende Bewegungen ab.
                          Endet, wenn der letzte Schritt vorbei ist. Die Liste darf unterwegs wachsen
                          lage (geführte Übungen): { laeuft(), eilen(), getippt(), begonnen() }. Bewegt sich gerade etwas, springt der Pfeil weiter nur ans Ende der Bewegung.
-                         getippt() merkt sich den Tipp und sagt, ob er gleich nach dem letzten kam. So überspringt ein Doppeltipp nie eine Aufgabe.
+                         getippt() merkt sich den Tipp und sagt, ob er gleich nach dem letzten kam. So überspringt ein Doppeltipp nie eine Aufgabe und keine Erklärung, auch wenn sie bei „Bewegung reduzieren“ sofort dasteht.
                          Ist in einem Schritt schon etwas gelöst, zeigt der Pfeil zurück zuerst diesen Schritt noch einmal von vorn, der nächste Tipp den davor
    start(kurz)           Startbild mit Aufgabe und Ziel (id startbild, Knopf id los). Nach dem Antippen spielt die Melodie und das runde Fenster öffnet sich.
                          Davor muss die Szene schon gemalt sein, das Fenster zeigt sie. kurz: nur der Anfang der Melodie
@@ -17,7 +17,7 @@
   function schritt(tun, lage) { // Ergebnis: 1 für weiter, -1 für zurück
     return new Promise((gut, schlecht) => {
       warten = null; bereit(false);
-      vor.onclick = () => { const doppelt = lage && lage.getippt(); if (warten) { RadlTon.tipp(); const w = warten; warten = null; bereit(false); w(); } else if (lage && lage.laeuft()) lage.eilen(); else if (!doppelt) gut([1, NEU]); };
+      vor.onclick = () => { const doppelt = lage && lage.getippt(); if (warten) { if (doppelt) return; RadlTon.tipp(); const w = warten; warten = null; bereit(false); w(); } else if (lage && lage.laeuft()) lage.eilen(); else if (!doppelt) gut([1, NEU]); };
       zurueck.onclick = () => { gut([lage && lage.begonnen() ? 0 : -1, NEU]); };
       tun().then(() => gut([1]), schlecht);
     });

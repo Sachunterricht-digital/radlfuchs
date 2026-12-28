@@ -32,7 +32,7 @@
     ruecken: { stopp: 'Zeichen 4 von 4', frage: [JETZT, DUNKEL], hilfen: ['Dann würde der Fuchs dem weißen Auto in den Weg fahren.'], gut: [GENAU, 'Der Fuchs sieht den Rücken der Polizistin. Das heißt dasselbe wie die Brust: Er muss warten.'] },
     oben: { stopp: 'Von oben', frage: ['Wer darf jetzt fahren?', 'Die Ampel ist aus. Schau, wohin die Polizistin schaut.'], hilfen: ['Dann würden die beiden Autos fahren, obwohl sie die Brust oder den Rücken der Polizistin sehen.'], gut: [GENAU, 'Der Fuchs und das blaue Auto sehen die Polizistin von der Seite. Sie dürfen fahren.'] },
     gegen1: { stopp: 'Ampel und Polizei, Bild 1', frage: [JETZT, STREIT], hilfen: ['Dann würde der Fuchs dem gelben Auto in den Weg fahren. Die Polizistin lässt jetzt das gelbe Auto fahren.'], gut: [GENAU, 'Die Polizei gilt vor der Ampel. Der Fuchs hält an, obwohl die Ampel grün ist.'] },
-    gegen2: { stopp: 'Ampel und Polizei, Bild 2', frage: [JETZT, STREIT], hilfen: ['Dann würde der Fuchs stehen, obwohl die Polizistin ihm den Weg freigibt.'], gut: [GENAU, 'Die Polizei gilt vor der Ampel. Der Fuchs darf fahren, obwohl die Ampel rot ist.'] },
+    gegen2: { stopp: 'Ampel und Polizei, Bild 2', frage: [JETZT, STREIT], hilfen: ['Dann würde der Fuchs nur auf die Ampel achten. Von welcher Seite sieht er die Polizistin?'], gut: [GENAU, 'Die Polizei gilt vor der Ampel. Der Fuchs darf fahren, obwohl die Ampel rot ist.'] },
     rang: { stopp: 'Rangfolge', frage: ['Was gilt zuerst?', 'Zuerst gilt die Polizei, dann die Ampel, dann das Schild. Sonst gilt rechts vor links.'] },
     ende2: { frage: ['Geschafft', 'Du weißt, welches Zeichen an der Kreuzung gilt.'] }
   };
@@ -51,7 +51,7 @@
     { bild: ['polizei-seite'], name: 'Seite', text: 'Du darfst fahren, wenn die Kreuzung frei ist.' },
     { bild: ['polizei-arm'], name: 'Arm hoch', text: 'Warte vor der Kreuzung. Gleich kommt ein neues Zeichen.' }];
   const RANG = [
-    { bild: ['polizei-brust', 'polizei-seite'], name: '1 Polizei', text: 'Brust oder Rücken: Warte. Seite: Du darfst fahren.' },
+    { bild: ['polizei-brust', 'polizei-seite'], name: '1 Polizei', text: 'Arm hoch, Brust oder Rücken: Warte. Seite: Du darfst fahren.' },
     { bild: ['ampel-gruen'], name: '2 Ampel', text: 'Schau auch bei Grün, ob die Kreuzung frei ist.' },
     { bild: ['schilder/Zeichen_205', 'schilder/Zeichen_306'], name: '3 Schild', text: 'Es gilt, wenn keine Ampel leuchtet.' },
     { bild: ['rechts-vor-links'], name: '4 Rechts vor links', text: 'Das gilt, wenn nichts anderes da ist.' }];

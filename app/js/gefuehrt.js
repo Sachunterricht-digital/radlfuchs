@@ -32,7 +32,7 @@
   global.RadlGefuehrt = function ({ szene: s, kamera: anfang, texte: TEXT }) {
     const $ = id => document.getElementById(id), koerper = document.body, buehne = $('buehne'), auflage = $('auflage'), leiste = $('leiste'), frage = $('frage'), antworten = $('antworten'), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
     const { blaettern, weiter, haken } = RadlUebung, NOCHMAL = 'Schau noch einmal genau hin.', laeufe = new Set();
-    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, teilzahl = 1, lauft = 0, begonnen = false, runde = 0, uhr = 0, getippt = -1, gedreht = 0, ansicht = null; const ganzFertig = new Set();
+    let neu = true, dichte = Math.min(devicePixelRatio || 1, 2), langsam = 0, letzte = 0, sicht = { k: anfang, links: 0, unten: 0 }, anlegen = null, texte = null, tipp = null, eilig = false, geloest = new Set(), noetig = 0, teil = 0, teilzahl = 1, lauft = 0, begonnen = false, runde = 0, uhr = 0, getippt = -1, getipptUm = 0, gedreht = 0, ansicht = null; const ganzFertig = new Set();
 
     // ---------- Bewegungen
     const pause = () => {}, lauf = (dauer, tun = pause) => new Promise(fertig => { laeufe.add({ t: 0, dauer: !ruhig.matches ? dauer : tun === pause ? Math.min(dauer, 2.5) : 0.01, tun, fertig }); }); // „Bewegung reduzieren“: keine Fahrten, aber Zeit zum Lesen
@@ -117,7 +117,7 @@
       teile.forEach(({ knopf: id, vorspann, schritte }, nr) => RadlStation.uebung(async () => {
         const namen = Object.keys(schritte), ich = ++lauft; teil = nr; noetig = namen.length - 1; geloest = new Set();
         RadlTon.melodie(true); laeufe.clear(); stopp(namen[0]); if (vorspann) await steigen(vorspann); if (ich !== lauft) return;
-        while (ich === lauft) { runde++; await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen, { laeuft: () => laeufe.size > 0, eilen() { eilig = true; }, getippt() { const doppelt = uhr - getippt < 0.5; getippt = uhr; return doppelt; }, begonnen: () => begonnen }); }
+        while (ich === lauft) { runde++; await blaettern(namen.map(n => ({ spiel: () => schritte[n](n) })), raeumen, { laeuft: () => laeufe.size > 0, eilen() { eilig = true; }, getippt() { const jetzt = performance.now(), doppelt = uhr - getippt < 0.5 && jetzt - getipptUm < 900; getippt = uhr; getipptUm = jetzt; return doppelt; }, begonnen: () => begonnen }); }
       }, id));
       standbild(); zeichnen(); if (!global.radlFilm) requestAnimationFrame(bild);
     }
