@@ -1,0 +1,28 @@
+/* Station 6 Straßenschilder 2. Gemeinsames steht in station.css, vorfahrt.css und schilder-station.css.
+   Wegweiser mit fünf Brettern: drei Teile mit Zahl, Merksatz und Arbeitsblatt */
+.wegweiser.mitblatt{width:290px;aspect-ratio:256/440;top:calc(50% - 306px)}.wegweiser.mitblatt>svg{height:87.3%}
+.mitblatt button,.mitblatt button+button{height:16.8%;top:0;font-size:21.5px}.mitblatt button+button{top:18.5%}.mitblatt #teil3{top:37%;transform:rotate(-1deg)}
+.mitblatt #zummerksatz,.mitblatt #zumblatt{height:13.6%;top:56%;font-size:19px}.mitblatt #zumblatt{top:71%}
+/* Merksatz: vier Karten */
+#merksatz li:last-child img,#merksatz li div img{height:58px}#merksatz li div{gap:8px}#merksatz li div span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}#merksatz li div span img{height:50px}#merksatz li div span img+img{height:30px}#merksatz li:last-child .breit img{height:44px}
+@media(min-width:1000px) and (min-height:521px){#merksatz{width:min(860px,calc(100vw - 370px))}#merksatz ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}#merksatz li div{height:124px}#merksatz li div img{height:76px}#merksatz li div span img{height:66px}#merksatz li div span img+img{height:38px}#merksatz li:last-child .breit img{height:72px}#merksatz li p{font-size:18px}}
+/* Übersicht mit nur einer Karte */
+#tafel.eine ul{grid-template-columns:minmax(0,560px)}#tafel.eine canvas{height:min(36vh,280px)}
+/* Auf dem Bild: großes Schild und Namen der Wege zum Antippen */
+.grossschild{position:absolute;right:max(22px,env(safe-area-inset-right));top:22px;width:158px;margin:0;background:#fff;border-radius:16px;padding:9px;box-shadow:0 3px 0 rgba(18,48,63,.2)}.grossschild canvas{display:block;width:100%;border-radius:9px}
+.wegname{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:52px;background:#fff;border:3px solid var(--p);border-radius:13px;padding:6px 16px;font:700 21px/1.2 Poppins,sans-serif;color:var(--p);white-space:nowrap;box-shadow:0 3px 0 rgba(18,48,63,.25);transition:opacity .2s}
+.wegname:active{transform:translate(-50%,-50%) scale(.96)}.wegname.blass{opacity:.45}.wegname.richtig{background:var(--richtig);border-color:#fff;color:#fff}
+@media(max-width:1000px) and (min-width:760px){.wegweiser.mitblatt{width:250px;top:calc(50% - 270px)}.mitblatt button,.mitblatt button+button{font-size:18.5px}.mitblatt #zummerksatz,.mitblatt #zumblatt{font-size:17px}.grossschild{width:134px}.wegname{font-size:19px}}
+@media(max-width:520px){
+  .wegweiser.mitblatt{width:206px;top:78px}.mitblatt button,.mitblatt button+button{font-size:15.5px}.mitblatt #zummerksatz,.mitblatt #zumblatt{font-size:14px}
+  #merksatz li div{height:80px!important}#merksatz li div img{height:38px}#merksatz li div span img{height:36px}#merksatz li div span img+img{height:21px}#merksatz li:last-child .breit img{height:34px}#merksatz ul{gap:9px}#merksatz li p{font-size:15px}
+  .grossschild{width:92px;top:78px;right:12px;padding:6px}.wegname{font-size:15.5px;padding:5px 10px;min-height:46px;border-width:2px}
+}
+@media(max-height:520px){
+  .wegweiser.mitblatt{width:auto;height:calc(100vh - 82px);max-height:340px;top:8px}.mitblatt button,.mitblatt button+button{font-size:15px}.mitblatt #zummerksatz,.mitblatt #zumblatt{font-size:14px}
+  #merksatz ul{grid-template-columns:repeat(4,minmax(0,1fr))}#merksatz li div{height:76px!important;gap:4px}#merksatz li div img{height:34px}#merksatz li div span img{height:36px}#merksatz li div span img+img{height:21px}#merksatz li:last-child .breit img{height:28px}#merksatz li p{font-size:13px}
+  .grossschild{width:84px;top:10px;right:14px;padding:5px}.wegname{font-size:15px;padding:4px 10px;min-height:44px;border-width:2px}
+}
+@media(min-width:1001px) and (min-height:521px){#antworten>.knopf{min-width:162px}}
+@media(max-width:1000px){#antworten.wahl span{font-size:14.5px;padding-left:2px;padding-right:2px}}@media(max-height:520px){#antworten.wahl span{font-size:12.5px}}
+@media(max-width:520px){#tafel.eine ul{grid-template-columns:1fr}#tafel.eine li{display:flex;text-align:center;padding:10px 10px 16px}#tafel.eine canvas{height:150px}#tafel.eine b{font-size:20px;margin:10px 0 4px}}

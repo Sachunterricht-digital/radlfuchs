@@ -23,8 +23,9 @@
     phase() { /* keine Ampel */ }
     schmelzen() {
       super.schmelzen(); const bauen = tun => { this.fest = new T.Group(); this.szene.add(this.fest); tun(); global.RadlSzene.prototype.schmelzen.call(this); const g = new T.Group(); for (const o of [...this.szene.children]) if (!o.isLight && !this.wolken.includes(o) && !Object.values(this.orte).includes(o)) g.add(o); this.szene.add(g); return g; };
-      this.orte.ausfahrt = bauen(() => this.ausfahrt()); this.orte.feldweg = bauen(() => this.feldweg());
+      for (const [name, tun] of Object.entries(this.weitereOrte())) this.orte[name] = bauen(tun);
     }
+    weitereOrte() { return { ausfahrt: () => this.ausfahrt(), feldweg: () => this.feldweg() }; } // Station 6 baut hier andere Orte (wege-szene.js)
     anfang() {
       super.anfang(); global.RadlHindernis.prototype.lieferwagen.call(this); const g = this.szene.children[this.szene.children.length - 1]; g.userData.blinker = []; g.visible = false; this.autos.lieferwagen = { g, r: [], b: [] };
       this.tafeln = new T.Group(); this.szene.add(this.tafeln); this.platz('kreuzung');
