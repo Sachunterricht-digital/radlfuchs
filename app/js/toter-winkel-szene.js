@@ -7,8 +7,8 @@
    Der große rechte Außenspiegel zeigt, was er wirklich zeigen würde: Er wird bei jedem Bild von innen mitgemalt (spiegeln)
    fahrerfenster = { gier, neig, fov }   kleines Bild im Fenster aus gefuehrt.js: der Blick des Fahrers
    zone(deckung)                     der Bereich, in dem der Fahrer jemanden schlecht oder gar nicht sieht
-   Fachlich: Die Hefte zeigen den toten Winkel mal spitz, mal rechteckig. Beides sind Vereinfachungen. Spitz ist die Lücke zwischen Seitenfenster und Spiegel (GUV-SI 8055), rechteckig sind die Bodenstreifen, die in Spiegeln
-   mindestens zu sehen sein müssen (UN-Regelung 46). Wie groß der tote Winkel ist, hängt von der Höhe des Fahrerhauses, von Fenstern, Spiegeln und der Größe des Kindes ab. Darum zeigt zone() ein weiches Band rund um den Lkw, keine Vermessung.
+   Fachlich: Wie groß der tote Winkel ist, hängt von der Höhe des Fahrerhauses, von Fenstern, Spiegeln und der Größe des Kindes ab. zone() zeigt ihn vereinfacht in der Form, die fast alle Grafiken verwenden (ADAC, Landesverkehrswacht NRW, DGUV, angesehen am 29.12.2026):
+   Dreiecke rechts und links ab dem Spiegel, dazu Flächen vor und hinter dem Lkw. Feste Vorgabe für alle Übungen und Arbeitsblätter (WORKING.md)
    Direkt neben der Tür und dicht vor dem Lkw folgt das aus der Höhe der Fensterkanten, hinten aus dem Aufbau. Neben dem Hinterrad ist man nur im Spiegel zu sehen */
 (function (global) {
   'use strict';
@@ -16,6 +16,8 @@
   const ACHSE = 4.2, VORN = 5.55, HINTEN = -1.9, HALB = 1.225, KANTE = 2.42, DACH = 3.3;       // Achsabstand, vorderes und hinteres Ende, halbe Breite, Unterkante der Fenster, Dach
   const AUGE = V(4.62, 2.9, -0.58), SPIEGEL = V(5.42, 2.74, 1.56), HALT = -16.5;                // Augen des Fahrers, rechter Spiegel, Hinterachse, wenn der Lkw an der Haltlinie steht
   const SPUR = 1.3, EINSCHLAG = 46;
+  // Toter Winkel als Vielecke in Metern vom Lkw aus: [nach vorn, nach rechts]. Der erste Punkt liegt am Lkw, der zweite am äußeren Ende. Links kleiner, weil der Fahrer links sitzt
+  const ENDE = HINTEN - 0.9, WINKEL = { rechts: [[SPIEGEL.x, HALB], [ENDE, HALB + 6.6], [ENDE, HALB]], links: [[SPIEGEL.x, -HALB], [ENDE, -HALB - 4.3], [ENDE, -HALB]], vorn: [[VORN, HALB], [VORN + 2.4, HALB + 0.4], [VORN + 2.4, -HALB - 0.4], [VORN, -HALB]], hinten: [[HINTEN, HALB], [HINTEN - 4, HALB + 0.6], [HINTEN - 4, -HALB - 0.6], [HINTEN, -HALB]] };
 
   // ---------- Bahnen: Einspurmodell. Stück = [Länge, Einschlag am Anfang, Einschlag am Ende] in Metern und Grad, plus = rechts
   const SCHRITT = 0.05;
@@ -33,6 +35,8 @@
 
   class ToterWinkel extends global.RadlRechts {
     anfang() { this.lkwBauen(); super.anfang(); }
+    baum(x, z, ...mehr) { if (x === 31 && z === -9) this.zufall(); else super.baum(x, z, ...mehr); } // Dieser Baum und dieser Busch stünden im rechten Dreieck neben dem parkenden Lkw und würden es verdecken
+    busch(x, z, k) { if (x !== 28 || z !== -7) super.busch(x, z, k); }
     wegraeumen() { super.wegraeumen(); this.lkw(); this.zone(0); this.fahrerfenster = null; this.fuchs.visible = true; }
 
     // ---------- Lkw. Das Fahrerhaus ist wirklich hohl: außen Blech, innen Lenkrad und Sitz, die Fenster sind offen
@@ -70,15 +74,15 @@
       for (const n of ['links', 'rechts']) for (const b of this.blinkt[n]) b.visible = blinkt === n && an; for (const b of this.bremsen) b.visible = bremst; this.schatten();
     }
 
-    // ---------- Der Bereich rund um den Lkw als weiches Band ohne Rand, rechts am breitesten. Eine Linie außen herum sähe wie eine genaue Grenze aus
+    // ---------- Der tote Winkel in der Form der Merkgrafik auf dem Arbeitsblatt: rechts und links ein Dreieck ab dem Spiegel, das nach hinten breiter wird, vor und hinter dem Lkw eine Fläche, etwa so breit wie der Lkw.
+    // Die Flächen reichen bis an den Lkw heran, weil eine Lücke dort wie ein sicherer Weg aussähe. Maße und Farbe immer an beiden Stellen ändern (WINKEL)
     zoneBauen(eltern) {
-      const v = VORN + 2.2, h = HINTEN - 3.7, r = HALB + 2.4, l = -HALB - 1.3, D = 16, b = Math.round((v - h) * D), t = Math.round((r - l) * D), c = document.createElement('canvas'); c.width = b; c.height = t; const x = c.getContext('2d'), p = x.createImageData(b, t);
-      for (let i = 0; i < b; i++) for (let k = 0; k < t; k++) { // Deckung je Punkt: nach außen läuft das Band auf 1,3 m weich aus, unter dem Lkw ist nichts
-        const u = h + (i + 0.5) / D, w = l + (k + 0.5) / D, R = 1.9, qx = Math.max(h + R - u, u - v + R, 0), qz = Math.max(l + R - w, w - r + R, 0), innen = R - Math.hypot(qx, qz), nah = Math.min(1, Math.max(0, Math.min(innen, u - h, v - u, w - l, r - w) / 1.3)), unter = u > HINTEN && u < VORN && Math.abs(w) < HALB;
-        const n = (k * b + i) * 4; p.data[n] = p.data[n + 1] = p.data[n + 2] = unter ? 0 : 255 * nah * nah * (3 - 2 * nah); p.data[n + 3] = 255; }
-      x.putImageData(p, 0, 0); const g = new T.PlaneGeometry(v - h, r - l); g.rotateX(-Math.PI / 2); const m = this.feld = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#f2812f', alphaMap: new T.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false })); m.position.set((v + h) / 2, 0.17, (r + l) / 2); m.renderOrder = 1; m.visible = false; eltern.add(m);
+      const D = 40, W = WINKEL, v = W.vorn[1][0], h = W.hinten[1][0], r = W.rechts[1][1], l = W.links[1][1], c = document.createElement('canvas'); c.width = Math.round((v - h) * D); c.height = Math.round((r - l) * D); const x = c.getContext('2d'); x.fillRect(0, 0, c.width, c.height); x.setTransform(D, 0, 0, D, -h * D, -l * D);
+      for (const n in W) { const e = W[n], g = x.createLinearGradient(e[0][0], 0, e[1][0], 0), grau = d => { const q = Math.round(d * 255); return `rgb(${q},${q},${q})`; }; g.addColorStop(0, grau(0.86)); g.addColorStop(0.35, grau(0.86)); g.addColorStop(1, grau(0.5)); x.fillStyle = g; x.beginPath(); e.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.fill(); } // zum Ende hin blasser
+      x.fillStyle = '#000'; x.fillRect(HINTEN, -HALB, VORN - HINTEN, 2 * HALB); const karte = new T.CanvasTexture(c); karte.anisotropy = 8; const g = new T.PlaneGeometry(v - h, r - l); g.rotateX(-Math.PI / 2); // unter dem Lkw ist nichts
+      const m = this.feld = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#f58a32', alphaMap: karte, transparent: true, opacity: 0, depthWrite: false })); m.position.set((v + h) / 2, 0.17, (r + l) / 2); m.renderOrder = 1; m.visible = false; eltern.add(m);
     }
-    zone(d) { this.feld.visible = d > 0.01; this.feld.material.opacity = d * 0.74; }
+    zone(d) { this.feld.visible = d > 0.01; this.feld.material.opacity = d; }
 
     // ---------- Aus den Augen des Fahrers
     augen(c, { gier = 0, neig = 0, fov = 55 }, seite) {
@@ -101,5 +105,5 @@
       this.fahrer.visible = da;
     }
   }
-  global.RadlToterWinkel = ToterWinkel; Object.assign(ToterWinkel, { bei, ortBei, BAHNEN, MASSE: { ...global.RadlRechts.MASSE, ACHSE, VORN, HINTEN, HALB, KANTE, AUGE, SPIEGEL, LKW: SPUR } });
+  global.RadlToterWinkel = ToterWinkel; Object.assign(ToterWinkel, { bei, ortBei, BAHNEN, WINKEL, MASSE: { ...global.RadlRechts.MASSE, ACHSE, VORN, HINTEN, HALB, KANTE, AUGE, SPIEGEL, LKW: SPUR } });
 })(window);
