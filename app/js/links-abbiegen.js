@@ -1,4 +1,4 @@
-/* Station 8 Links abbiegen. Hier stehen Texte und Ablauf. Motor ist gefuehrt.js, Rahmen station.js, Einmündung und Ampelkreuzung links-szene.js.
+/* Station 9 Links abbiegen. Hier stehen Texte und Ablauf. Motor ist gefuehrt.js, Rahmen station.js, Einmündung und Ampelkreuzung links-szene.js.
    Drei Teile, frei wählbar am Wegweiser:
    1 Ruhige Straße    zuerst die acht Schritte als ruhige Bilder zum Einprägen (links-schritte.js), dann acht Stopps an einer Einmündung ohne Schilder, danach vier Bilder ordnen
    2 Ampelkreuzung    der Fuchs hat Grün, der Gegenverkehr auch. Die SuS entscheiden jeden Schritt selbst, der Verkehr wechselt

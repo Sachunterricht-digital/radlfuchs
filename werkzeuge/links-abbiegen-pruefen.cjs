@@ -146,6 +146,6 @@ const soll = (gut, was) => { if (!gut && !fehler.has(was)) { fehler.add(was); co
 
   // Stadtplan und zurück
   for (const v of await p.evaluate(() => [...verstoss])) soll(false, v); const eng = await p.evaluate(() => engstes);
-  await Promise.all([p.waitForURL('**/stadtplan.html#station-8'), p.click('#zumplan')]); await p.waitForFunction('window.radlfuchs'); await p.waitForTimeout(400); await Promise.all([p.waitForURL('**/links-abbiegen.html'), p.click('.liste [data-nr="8"]')]); await p.waitForFunction('window.radlLinks', null, { timeout: 30000 });
+  await Promise.all([p.waitForURL('**/stadtplan.html#station-9'), p.click('#zumplan')]); await p.waitForFunction('window.radlfuchs'); await p.waitForTimeout(400); await Promise.all([p.waitForURL('**/links-abbiegen.html'), p.click('.liste [data-nr="9"]')]); await p.waitForFunction('window.radlLinks', null, { timeout: 30000 });
   hier = false; await b.close(); console.log(fehler.size ? fehler.size + ' Fehler' : `Alles in Ordnung (${W} x ${H}, Teil ${TEILE}, engster Abstand zu einem fahrenden Auto ${eng.toFixed(2)} m)`); process.exit(fehler.size ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

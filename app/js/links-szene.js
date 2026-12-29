@@ -1,4 +1,4 @@
-/* Station 8 Links abbiegen: zwei Orte in einer Szene. Baut auf stations-szene.js auf (stelle, faecher, band, fenster, karte), Maße in Metern.
+/* Station 9 Links abbiegen: zwei Orte in einer Szene. Baut auf stations-szene.js auf (stelle, faecher, band, fenster, karte), Maße in Metern.
    Der Fuchs kommt immer von Westen (+x ist vorn, +z ist rechts) und möchte nach links, also nach Norden (-z). Rechte Seite der neuen Straße: x = 2,45.
    ort('einmuendung' | 'kreuzung')     ruhige Wohnstraße ohne Linien, Schilder und Ampel (hier gilt Rechts vor Links) oder Ampelkreuzung aus szene.js
    phase(n)                            Ampelbild aus AMPEL. Fahrzeuge und Fußgänger schalten zusammen, feindliche Richtungen haben nie zugleich Grün

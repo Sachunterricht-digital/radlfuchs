@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4f3f8">
+<title>Radlfuchs: Straßenschilder 2</title>
+<link rel="stylesheet" href="css/radlfuchs.css">
+<link rel="stylesheet" href="css/perspektivwechsel.css">
+<link rel="stylesheet" href="css/uebung.css">
+<link rel="stylesheet" href="css/station.css">
+<link rel="stylesheet" href="css/vorfahrt.css">
+<link rel="stylesheet" href="css/schilder-station.css">
+<link rel="stylesheet" href="css/wege-station.css">
+<link rel="icon" href="bilder/fuchs.webp">
+</head>
+<body class="perspektive station waehlt" data-station="6">
+<!-- Immer da, in jedem Zustand an derselben Stelle -->
+<nav class="oben" id="oben" aria-label="Stadtplan und Ton">
+  <a class="heim" id="zumplan" href="stadtplan.html#station-6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/></svg><b><span>Zum </span>Stadtplan</b></a>
+  <button class="rund" id="ton" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h4L12.5 5v14l-5-4.2h-4z"/><path class="an" d="M16 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="aus" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+</nav>
+<div id="buehne" role="img" aria-label="Der Fuchs steht mit dem Fahrrad am Straßenrand. Rechts beginnt ein roter Weg, daneben steht ein rundes blaues Schild. Darauf ist ein weißes Fahrrad"></div>
+<div id="auflage"></div>
+<section class="ordnen" id="ordnen" hidden></section>
+<section class="ordnen" id="tafel" aria-label="Übersicht" hidden><ul></ul></section>
+<section class="ordnen orte" id="zuordnen" aria-label="Schilder zuordnen" hidden></section>
+
+<!-- Station: Liste, Wegweiser, Merksatz, Leiste -->
+<nav class="liste" id="liste" aria-label="Stationen">
+  <ul id="stationen"></ul>
+</nav>
+<div class="wegweiser" id="wegweiser"><button id="teil1"><b>1</b><span>Blaue Schilder</span></button><button id="teil2"><b>2</b><span>Wo fahre ich?</span></button><button id="teil3"><b>3</b><span>Spielstraße</span></button><button id="zummerksatz" aria-expanded="false" aria-controls="merksatz"><span>Merksatz</span></button></div>
+<section class="zettel" id="merksatz" aria-labelledby="merktitel" hidden>
+  <button id="merksatzzu" aria-label="Merksatz schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2 id="merktitel">Merksatz</h2>
+  <ul>
+    <li><div><img src="bilder/schilder/Zeichen_237.svg" alt="Radweg"><img src="bilder/schilder/Zeichen_240.svg" alt="Gemeinsamer Geh- und Radweg"><img src="bilder/schilder/Zeichen_241-30.svg" alt="Getrennter Geh- und Radweg"></div><b>Du musst</b><p>Blauer Kreis mit Fahrrad. Du musst auf diesem Weg fahren.</p></li>
+    <li><div><span><img src="bilder/schilder/Zeichen_239.svg" alt="Gehweg"><img src="bilder/schilder/Zusatzzeichen_1022-10.svg" alt="Fahrräder frei"></span><span><img src="bilder/schilder/Zeichen_242.1.svg" alt="Fußgängerzone"><img src="bilder/schilder/Zusatzzeichen_1022-10.svg" alt="Fahrräder frei"></span></div><b>Du darfst</b><p>Das kleine Schild erlaubt Radfahren. Fahre so langsam wie ein Fußgänger.</p></li>
+    <li><div><img src="bilder/schilder/Zeichen_242.1.svg" alt="Fußgängerzone"><img src="bilder/schilder/Zeichen_254.svg" alt="Radfahren verboten"></div><b>Du steigst ab</b><p>Hier ist Radfahren verboten. Du kannst dein Fahrrad schieben.</p></li>
+    <li><div class="breit"><img src="bilder/schilder/Zeichen_325.1.svg" alt="Anfang der Spielstraße"><img src="bilder/schilder/Zeichen_325.2.svg" alt="Ende der Spielstraße"></div><b>Spielstraße</b><p>Fahre so langsam wie ein Fußgänger. Beim Herausfahren musst du alle anderen vorlassen.</p></li>
+  </ul>
+</section>
+<main class="stationsleiste" id="stationsleiste">
+  <div class="worte"><h1>6&ensp;Straßenschilder 2</h1><p>Du weißt, wo du fahren musst und wo du fahren darfst.</p></div>
+  <p class="heft">Arbeitsheft<br>Seite 12 und 13</p>
+</main>
+
+<!-- Übung -->
+<footer class="leiste" id="leiste">
+  <div class="zeile">
+    <button class="blaettern zur" id="zurueckblaettern" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button>
+    <div class="frage" id="frage" aria-live="polite"><small id="stopp"></small><h1 id="titel"></h1><p id="text"></p></div>
+    <div class="antworten" id="antworten"></div>
+    <button class="blaettern vor" id="weiter" aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></button>
+  </div>
+</footer>
+<script src="bibliothek/drei.js"></script>
+<script src="js/fuchs-raum.js"></script>
+<script src="js/fuchsrad.js"></script>
+<script src="js/szene.js"></script>
+<script src="js/strasse.js"></script>
+<script src="js/stations-szene.js"></script>
+<script src="js/schilder-bilder.js"></script>
+<script src="js/schilderwelt.js"></script>
+<script src="js/links-szene.js"></script>
+<script src="js/hindernis-szene.js"></script>
+<script src="js/vorfahrt-szene.js"></script>
+<script src="js/schilder-szene.js"></script>
+<script src="js/wege-szene.js"></script>
+<script src="js/stationen.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/uebung.js"></script>
+<script src="bibliothek/qrcode.js"></script>
+<script src="js/station.js"></script>
+<script src="js/ordnen.js"></script>
+<script src="js/gefuehrt.js"></script>
+<script src="js/zuordnen.js"></script>
+<script src="js/wege-station.js"></script>
+</body>
+</html>

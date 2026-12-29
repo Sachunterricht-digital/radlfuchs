@@ -1,4 +1,4 @@
-/* Station 8 Links abbiegen, Teil 2: Kamerafahrt an der Ampelkreuzung, Entwurf mit Codex Astra. Baut auf links-szene.js auf.
+/* Station 9 Links abbiegen, Teil 2: Kamerafahrt an der Ampelkreuzung, Entwurf mit Codex Astra. Baut auf links-szene.js auf.
    Sie beginnt nah über der Kreuzung: Der Querverkehr wartet bei Rot, das blaue Auto fährt bei Grün geradeaus durch.
    Dann gleitet die Kamera in einem Bogen die Straße zurück und endet hinter dem Fuchs. Genau dort übernimmt die Übung.
    RadlLinksEinstieg.dauer        Sekunden

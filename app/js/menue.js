@@ -2,7 +2,7 @@
    Stationen ohne eigene Seite sind noch nicht gebaut: Der Fuchs fährt auf der Karte hin, unten steht „Wird noch gebaut“. */
 (function () {
   'use strict';
-  const { Karte, neu } = window.RadlKarte, STATIONEN = window.RadlStationen;
+  const { Karte, neu } = window.RadlKarte, STATIONEN = window.RadlStationen, TEST = window.RadlZwischentest;
   const $ = id => document.getElementById(id);
   const liste = $('stationen'), titel = $('titel'), aufgabe = $('aufgabe'), worte = $('worte'), offen = $('offen');
   let gewaehlt = 0, unterwegs = 0;
@@ -12,6 +12,7 @@
     if (st.seite) b.href = st.seite; else b.type = 'button';
     b.dataset.nr = st.nr; neu('b', '', b).textContent = st.nr; b.append(st.name);
     b.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); waehlen(st.nr); });
+    if (TEST && st.nr === TEST.nach) { const a = neu('a', '', neu('li', '', liste)); a.href = TEST.seite; neu('b', '', a).innerHTML = TEST.zeichen; a.append(TEST.name); }
   }
   const karte = new Karte($('karte'), { beiWahl: waehlen });
 
@@ -45,6 +46,6 @@
   if (!start) try { start = +localStorage.getItem('radlfuchs-station') || 0; } catch (e) { /* ohne Speicher */ }
   start = start >= 1 && start <= STATIONEN.length ? start : 1;
   karte.hinstellen(start); anzeigen(start);
-  if (start > 1 && !karteDa()) liste.children[start - 1].scrollIntoView({ block: 'center' });
+  if (start > 1 && !karteDa()) liste.querySelector(`[data-nr="${start}"]`).scrollIntoView({ block: 'center' });
   window.radlfuchs = { karte, tippen }; // für die Prüfung
 })();
