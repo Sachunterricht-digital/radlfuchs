@@ -42,6 +42,7 @@
     station: { x: -17.6, y: 1.2, z: 2.6, az: -66, el: 21, halb: 4.9, fov: 36, breit: 1.6 },
     sitz: (gier = 0, neig = 12) => ({ innen: 1, gier, neig, fov: 58, quer: hoch() ? 50 : 76 }),
     rund: () => ({ x: PX + (hoch() ? 3 : 4.2), y: 0.6, z: hoch() ? 1.2 : 2.6, az: 34, el: 40, halb: hoch() ? 7.6 : 5.9, fov: 36, breit: hoch() ? 0.92 : 1.75 }),
+    zone: () => ({ x: PX + 1.2, y: 0.2, z: 2.7, az: -84, el: 74, halb: 8, fov: 36, breit: 0.9 }), // von oben wie die Merkgrafik auf dem Arbeitsblatt: beide Dreiecke, vorn und hinten auf einen Blick
     tuer: () => ({ x: PX + 4.6, y: 1.4, z: 2.7, az: 58, el: 13, halb: 2.5, fov: 36, breit: 1.1 }),
     ecke: () => ({ x: hoch() ? -3.6 : -3.4, y: 0, z: hoch() ? 4.6 : 4.4, az: hoch() ? -112 : -128, el: 52, halb: hoch() ? 8 : 7, fov: 34, breit: hoch() ? 0.95 : 1.3 }),
     hinter: () => ({ x: hoch() ? 6.6 : 5.4, y: 1.1, z: hoch() ? 1.2 : 1.6, az: -90, el: hoch() ? 13 : 16, halb: hoch() ? 4.4 : 4, fov: 36, breit: hoch() ? 0.9 : 1.4 }), // zählt ab dem Fuchs
@@ -118,14 +119,14 @@
         s.fuchs.visible = true; s.stelle(haltungBei(f)); s.fahrerfenster = f.blick; const rahmen = auflage.querySelector('.fenster'); rahmen.hidden = false; rahmen.lastChild.textContent = f.spiegel ? 'Der Spiegel, vergrößert' : 'Das sieht der Fahrer.'; legen(); U.zeichnen(); sagen(T[f.n]); if (probiert.size === FELDER.length) gut();
       };
     });
-    await U.weiter(); s.fenster = s.fahrerfenster = null; U.aufsBild(''); s.fuchs.visible = false; s.schatten(); sagen(T.gut, true); RadlTon.richtig(); beschreiben('Der Lkw von schräg oben. Rund um ihn ist der tote Winkel orange markiert'); flug(kam = K.rund, 1.2); await lauf(1.2, t => s.zone(weich(t))); if (U.ruhig) s.zone(1); await U.geschafft(name);
+    await U.weiter(); s.fenster = s.fahrerfenster = null; U.aufsBild(''); s.fuchs.visible = false; s.schatten(); sagen(T.gut, true); RadlTon.richtig(); beschreiben('Der Lkw von oben. Der tote Winkel ist orange markiert: rechts und links ein Dreieck, dazu eine Fläche vor und eine hinter dem Lkw'); flug(kam = K.zone, 2.2); await lauf(2.2, t => s.zone(weich(klemm(t * 2 - 1)))); if (U.ruhig) s.zone(1); await U.geschafft(name);
   }
 
   // ---------- Der Blick des Fuchses auf den Lkw
   async function gesicht(name) {
-    const T = TEXT[name]; beschreiben('Der Lkw mit dem orange markierten toten Winkel. Darunter stehen drei Bilder zur Auswahl'); const auf = () => { U.beginn(name, { x: PX - 40 }); parkt(); s.zone(1); s.fuchs.visible = false; };
-    if (Math.abs(U.sicht.k.x - K.rund().x) > 0.5 || U.sicht.k.innen) await blende(() => { auf(); sicht(K.rund); }); else auf();
-    await waehlen([['Neben der Tür', 'tuer', BILDER.tuer], ['Weiter vorn', 'weit', BILDER.weit], ['Hinter dem Lkw', 'hinten', BILDER.hinten]], 'weit', T, K.rund, U.bilder);
+    const T = TEXT[name]; beschreiben('Der Lkw von oben mit dem toten Winkel als orange Dreiecke rechts und links und Flächen vorn und hinten. Darunter stehen drei Bilder zur Auswahl'); const auf = () => { U.beginn(name, { x: PX - 40 }); parkt(); s.zone(1); s.fuchs.visible = false; };
+    if (Math.abs(U.sicht.k.el - K.zone().el) > 1 || U.sicht.k.innen) await blende(() => { auf(); sicht(K.zone); }); else auf();
+    await waehlen([['Neben der Tür', 'tuer', BILDER.tuer], ['Weiter vorn', 'weit', BILDER.weit], ['Hinter dem Lkw', 'hinten', BILDER.hinten]], 'weit', T, K.zone, U.bilder);
     s.fuchs.visible = true; s.stelle(haltungBei(FELDER[4])); await flug(kam = () => ({ x: PX + 7.6, y: 1.2, z: 1.6, az: 122, el: 20, halb: 3.7, fov: 36, breit: hoch() ? 1.1 : 1.7 }), 1.6); await U.geschafft(name);
   }
 
@@ -190,7 +191,7 @@
   }
 
   // ---------- Schluss
-  async function fahrt1() { beschreiben('Der Lkw von oben, rund um ihn ist der tote Winkel orange'); parkt(); s.zone(1); s.fuchs.visible = false; sicht(K.rund); await lauf(9, t => sicht(() => ({ ...K.rund(), az: 34 - 70 * weich(t), el: 40 + 14 * weich(t) }))); }
+  async function fahrt1() { beschreiben('Der Lkw von oben. Der tote Winkel ist orange: rechts und links ein Dreieck, dazu eine Fläche vor und eine hinter dem Lkw'); parkt(); s.zone(1); s.fuchs.visible = false; sicht(K.zone); await lauf(9, t => sicht(() => ({ ...K.zone(), az: -70 - 28 * weich(t), el: 66 + 10 * weich(t) }))); }
   async function fahrt2() { // ruhiges Schlussbild: der richtige Platz an der Ampel
     beschreiben('Der Lkw blinkt rechts. Der Fuchs wartet mit Abstand hinter ihm'); kreuzung(ROT); s.stelle({ x: HINTER, z: F, fuss: 1 }); s.lkw('rechts', 0, RECHTS); sicht(K.ampel); await lauf(10, t => { s.lkw('rechts', 0, { ...RECHTS, an: t === 1 || takt(t * 10) }); sicht(() => { const k = K.ampel(); return { ...k, az: k.az + 14 * weich(t), el: k.el - 6 * weich(t) }; }); });
   }
