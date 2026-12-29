@@ -1,0 +1,11 @@
+/* Station 10 Fußgänger. Wegweiser, Merksatz und Antworten mit Bild kommen aus schilder-station.css, alles Gemeinsame aus station.css */
+#merksatz li:last-child img,#merksatz img{height:80px}
+@media(min-width:1000px) and (min-height:521px){#merksatz li div{height:130px}#merksatz li:last-child img,#merksatz img{height:98px}}
+/* Bilder zur Auswahl */
+.wahl button{width:196px}.wahl canvas{background:none}
+/* Großer Knopf zum Bremsen, blau wie alles, was man antippen kann */
+.antworten .bremse{max-width:560px;margin:0 auto;min-width:220px;min-height:76px;font-size:26px;background:var(--p);color:#fff}
+/* Drei lange Antworten untereinander, immer an derselben Stelle */
+.antworten.untereinander{flex-direction:column;align-items:stretch;gap:10px}.untereinander .knopf{min-height:52px;padding:8px 22px}
+@media(max-width:520px){#merksatz li:last-child img,#merksatz img{height:64px}.untereinander .knopf{min-height:48px;padding:6px 12px}.antworten .bremse{min-width:0;min-height:60px;font-size:21px}}
+@media(max-height:520px){#merksatz li:last-child img,#merksatz img{height:62px}.antworten.untereinander{gap:6px}.untereinander .knopf{min-height:42px;padding:4px 14px;font-size:15px}.antworten .bremse{min-width:150px;min-height:56px;font-size:20px}.wahl button{width:112px}}

@@ -1,0 +1,40 @@
+/* Station 4 Rechts vor Links. Alles Gemeinsame steht in station.css */
+#merksatz{width:440px}#merksatz p{font-size:21px;line-height:1.45}
+#merksatz p+p{margin-top:8px}
+#merksatz ol{counter-reset:s;list-style:none;padding:0;margin-top:12px}#merksatz li{counter-increment:s;font-size:19px;line-height:1.4;padding-left:1.45em;margin-top:5px}#merksatz li::before{content:counter(s)'.';display:inline-block;margin-left:-1.45em;width:1.45em;font-weight:700;color:var(--p)}
+/* Auf dem Bild: Beschriftung an der gelben Straße, Fahrzeuge zum Antippen, Zahlen in der Reihenfolge */
+.schildchen{position:absolute;transform:translate(-50%,-50%);background:#fff;border-radius:9px;padding:5px 14px;font:700 21px/1.3 Poppins,sans-serif;color:var(--p);white-space:nowrap;box-shadow:0 2px 0 rgba(18,48,63,.2)}
+.rang{position:absolute;width:50px;height:50px;margin:-25px;border-radius:50%;background:var(--richtig);border:3px solid #fff;color:#fff;font:700 24px/44px Poppins,sans-serif;text-align:center;animation:nummer .35s ease-out}
+.blende{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}
+/* Zuordnen: links und rechts ein Feld, in der Mitte das Bild */
+.ordnen.orte{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,auto) minmax(150px,1fr);align-items:stretch;gap:22px;padding:100px 24px 22px}
+.ordnen.orte[hidden]{display:none}
+.mitte{display:grid;place-items:center;min-height:0;order:2}.sammelfeld{order:1}.mitte+.sammelfeld{order:3}
+.ortskarte{--b:min(560px,calc(100vw - 420px),calc((100vh - var(--unten,160px) - 200px)*1.36));position:relative;width:var(--b);background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(18,48,63,.2);padding:10px;cursor:grab;touch-action:none}
+.ortskarte canvas{display:block;width:100%;aspect-ratio:1.36;object-fit:cover;border-radius:10px;pointer-events:none}
+.ortskarte span{display:block;padding:10px 0 3px;font:600 22px/1.25 Lexend,sans-serif;color:var(--p);text-align:center;pointer-events:none}
+.ortskarte small{position:absolute;right:18px;top:18px;background:#fff;border-radius:8px;padding:3px 10px;font:600 16px/1.3 Lexend,sans-serif;color:var(--p);pointer-events:none}
+.ortskarte.zieht{z-index:3;opacity:.93;box-shadow:0 16px 30px rgba(18,48,63,.34);cursor:grabbing}.ortskarte.kehrt{transition:transform .3s ease-out}.ortskarte.nein{animation:nein .4s}
+.ortskarte.gelegt{cursor:default;outline:5px solid var(--richtig)}
+.sammelfeld{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;border-radius:16px;border:3px dashed #7fa9b6;background:rgba(255,255,255,.6);padding:16px 10px;color:var(--p)}
+.sammelfeld>b{font:700 25px/1.2 Poppins,sans-serif;text-wrap:balance}
+.sammelfeld.nah,.sammelfeld:active{border-style:solid;border-color:var(--p);background:#fff3b8}
+.gesammelt{display:flex;flex-direction:column;align-items:center;gap:9px;min-height:0;flex:1;width:100%}
+.klein{display:block;flex:0 1 auto;min-height:0;max-width:150px;border:4px solid var(--richtig);border-radius:11px;overflow:hidden;background:#fff}.klein canvas{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-aspect-ratio:1/1){
+  .ordnen.orte{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:16px;padding:92px 24px 20px}
+  .mitte{grid-column:1/3;order:0}.sammelfeld{order:1}.ortskarte{--b:min(620px,calc(100vw - 48px),calc((100vh - var(--unten,160px) - 380px)*1.36))}
+  .gesammelt{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start}.klein{width:calc(33% - 9px)}
+}
+@media(max-width:520px){
+  .station .antworten:not(:empty){flex:1 1 100%;order:-1;flex-wrap:wrap}.leiste .antworten .knopf{flex:1 1 auto;min-height:52px;padding:10px 14px}
+  #merksatz{width:auto}#merksatz p{font-size:17px}#merksatz li{font-size:16px;margin-top:3px}.schildchen{font-size:16px;padding:3px 10px}.rang{width:40px;height:40px;margin:-20px;font-size:19px;line-height:34px}
+  .ordnen.orte{gap:10px;padding:78px 12px 10px}.ortskarte{--b:min(calc(100vw - 24px),calc((100vh - var(--unten,160px) - 268px)*1.36));padding:6px}.ortskarte span{font-size:17px;padding:6px 0 1px}.ortskarte small{font-size:13px;right:12px;top:12px}
+  .sammelfeld{padding:9px 6px;gap:7px}.sammelfeld>b{font-size:17px}.klein{border-width:3px;border-radius:8px;width:calc(33% - 6px)}.gesammelt{gap:6px}
+}
+@media(max-height:520px){
+  #merksatz{width:62vw}#merksatz p{font-size:16px;line-height:1.35}#merksatz ol{margin-top:4px}#merksatz li{font-size:15px;line-height:1.3;margin-top:2px}.schildchen{font-size:16px;padding:3px 10px}.rang{width:38px;height:38px;margin:-19px;font-size:18px;line-height:32px}
+  .ordnen.orte{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:10px 16px 10px 190px;gap:12px}.ortskarte{--b:min(calc(100vw - 460px),calc((100vh - var(--unten,90px) - 66px)*1.36));padding:6px}.ortskarte span{font-size:15px;padding:5px 0 0}.ortskarte small{font-size:12px;right:11px;top:11px;padding:1px 7px}
+  .sammelfeld{padding:8px 5px;gap:6px}.sammelfeld>b{font-size:16px}.gesammelt{gap:5px}.klein{max-width:62px;border-width:2px;border-radius:7px}
+}
+@media(prefers-reduced-motion:reduce){.rang{animation:none}}
