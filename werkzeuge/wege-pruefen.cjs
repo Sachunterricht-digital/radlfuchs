@@ -63,6 +63,7 @@ const WEGE = { 237: ['rad'], 240: ['weg'], '241-30': ['links'], '242.1': ['ab'],
 
   // ---------- Teil 2
   if (teile.includes('2')) {
+    await seite(); // jeder Teil beginnt am Wegweiser
     await p.click('#teil2'); await vor(0.8);
     for (const [n, f] of Object.entries(FAELLE)) {
       const T = TEXT[n]; await bis(T, n); await vor(0.6); await passt(n); await bild(n);
@@ -81,6 +82,7 @@ const WEGE = { 237: ['rad'], 240: ['weg'], '241-30': ['links'], '242.1': ['ab'],
 
   // ---------- Teil 3
   if (teile.includes('3')) {
+    await seite(); // jeder Teil beginnt am Wegweiser
     await p.click('#teil3'); await vor(0.7); await film('film3', 'Spielstraße'); await steht(TEXT.spiel.frage, 'Spielstraße'); await passt('Spielstraße'); await bild('spiel'); await weiter('spiel');
     for (const [n, gut] of [['tempo', 'gut'], ['kind', 'gut'], ['hinaus', 'auto']]) {
       const T = TEXT[n]; await bis(T, n); await vor(0.6); await passt(n); await bild(n); if (n === 'hinaus') soll(await p.evaluate(() => { const L = radlSchilder, x = L.s.autos.vorn.g.position.x, a = L.s.aufSchirm(x - 2.1, 0.7, 1.65), b = L.s.aufSchirm(x + 2.1, 0.7, 1.65); return a.x > -4 && b.x < innerWidth && a.y > 0; }), 'hinaus: das blaue Auto ist nicht ganz zu sehen'); for (const w of Object.keys(T.hilfe)) { await klick(w); await vor(0.1); soll((await lage()).text === T.hilfe[w], `${n}: Hilfe ${w}`); } await passt(n + ' Hilfe'); await klick(gut); await vor(0.1); await steht(T.gut, n, true); await passt(n + ' gut');
@@ -93,6 +95,7 @@ const WEGE = { 237: ['rad'], 240: ['weg'], '241-30': ['links'], '242.1': ['ab'],
 
   // ---------- Station, Pfeile, weniger Bewegung
   if (teile.includes('4')) {
+    await seite(); // jeder Teil beginnt am Wegweiser
     await seite(); platz = ''; await passt('Station'); await bild('station'); soll((await lage()).offen === 0, 'Bild steht nicht'); await p.click('#zummerksatz'); await passt('Merksatz'); await bild('merksatz'); soll(await p.evaluate(() => [...document.querySelectorAll('#merksatz li')].map(l => l.querySelector('b').textContent + l.querySelector('p').textContent).join() === [...radlSchilder.FORMEN, radlSchilder.SPIEL].map(f => f.name + f.text).join() && [...document.querySelectorAll('#merksatz img')].every(i => i.naturalWidth)), 'Merksatz weicht von der Übersicht ab oder ein Schild fehlt'); await p.click('#merksatzzu'); await p.waitForTimeout(500);
     soll(await p.evaluate(() => { const L = radlSchilder, s = L.s, w = [...document.querySelectorAll('.wegweiser button')].map(e => e.getBoundingClientRect()), q = s.aufSchirm(s.haltung.x, 1, s.haltung.z); return q.x > L.sicht.links + 20 && q.x < innerWidth && q.y < innerHeight - L.sicht.unten && !w.some(r => q.x > r.left - 30 && q.x < r.right && q.y > r.top && q.y < r.bottom); }), 'Fuchs ist am Anfang verdeckt');
     await p.click('#zumblatt'); await p.waitForTimeout(350); await bild('blatt'); soll(await p.evaluate(() => { const z = document.getElementById('blatt').getBoundingClientRect(); return z.left >= 0 && z.top >= 0 && z.right <= innerWidth && z.bottom <= innerHeight; }), 'Zettel zum Arbeitsblatt läuft aus dem Bild'); await p.click('#blattzu'); await p.waitForTimeout(450);
