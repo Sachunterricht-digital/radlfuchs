@@ -109,7 +109,7 @@
 
   // ---------- Eine Stelle: Bild steht, Frage, Antwort, weiterfahren bis zur nächsten
   const bilderDa = Promise.all(s.laedt).then(() => { s.schatten(); const X = -70 * M, Z = 14 * M, hand = { x: X + 0.05, y: 1.4, z: Z, az: -90, el: 20, halb: 1.12, fov: 24, breit: 1 }, pose = (o, kam = hand) => s.karte(() => s.stelle({ ...RadlStationsSzene.RUHE, x: X, z: Z, dreh: 0, fuss: 0, ...o }), kam, 236, 150);
-    const UNTEN = { x: -20 * M, z: 166 * M }, seite = { x: UNTEN.x + 0.3, y: 1.02, z: UNTEN.z, az: 0, el: 12, halb: 1.2, fov: 40, breit: 1 }, los = pose({ ...UNTEN, fuss: 0, weg: 0.6 }, seite), g = los.getContext('2d'), P = (x, y) => [x * los.width / 100, y * los.height / 100];
+    const UNTEN = { x: -20 * M, z: 166 * M }, seite = { x: UNTEN.x + 0.3, y: 1.04, z: UNTEN.z, az: 0, el: 12, halb: 1.42, fov: 40, breit: 1 }, los = pose({ ...UNTEN, fuss: 0, weg: 0.6 }, seite), g = los.getContext('2d'), P = (x, y) => [x * los.width / 100, y * los.height / 100];
     g.beginPath(); for (const p of [[73, 62], [83, 62], [83, 52], [97, 69], [83, 86], [83, 76], [73, 76]]) g.lineTo(...P(...p)); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 11; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#11b4c8'; g.fill(); // Pfeil: Er fährt
     const b = { schauen: pose({ blick: -122 }, { ...hand, az: -112, el: 22, z: Z - 0.05 }), links: pose({ links: 1 }), rechts: pose({ rechts: 1 }), anhalten: pose({ ...UNTEN, fuss: 1 }, seite), weiter: los }; standort(); return b; });
   let BILDER = null; bilderDa.then(b => { BILDER = b; U.zeichnen(); });

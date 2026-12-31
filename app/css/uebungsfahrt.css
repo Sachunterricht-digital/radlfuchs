@@ -33,14 +33,14 @@
 .selbst .zeile{flex-wrap:wrap;row-gap:12px}
 .selbst .frage{flex:1 1 0}
 .selbst .antworten.wahl{order:3;flex:1 1 100%;max-width:none;display:grid;grid-template-columns:repeat(5,minmax(0,172px));gap:14px;justify-content:center}
-.selbst .wahl button{width:100%}
+.selbst .wahl button{width:100%;display:flex;flex-direction:column}
 .selbst .wahl canvas{height:clamp(58px,9.5vh,92px);object-fit:cover}
-.selbst .wahl span{padding:6px 4px 7px;text-wrap:balance}
+.selbst .wahl canvas{flex:none}.selbst .wahl span{flex:1;display:grid;place-items:center;padding:6px 4px 7px;text-wrap:balance}
 @media(max-width:900px){.selbst .antworten.wahl{gap:10px}.selbst .wahl span{font-size:15px}}
 @media(max-width:520px){.selbst .frage h1{font-size:21px;white-space:nowrap}.selbst .zeile{row-gap:8px}.selbst .antworten.wahl{order:-1;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.selbst .wahl button{grid-column:span 2}.selbst .wahl button:nth-child(n+4){grid-column:span 3}.selbst .wahl canvas{height:50px}.selbst .wahl span{font-size:13px;padding:4px 2px 5px}
   .seite{font-size:16px;padding:3px 9px}.nachholen{padding:10px 12px;gap:7px}.nachholen h2{font-size:17px;margin:0;flex:1 1 100%}.nachholen a{font-size:15px;min-height:44px;padding-right:12px}}
 @media(max-height:520px){
-  .selbst .zeile{row-gap:4px}.selbst .antworten.wahl{grid-template-columns:repeat(5,minmax(0,150px));gap:8px}.selbst .wahl button{display:flex;align-items:center}.selbst .wahl canvas{flex:none;width:46px;height:44px;border-radius:10px 0 0 10px}.selbst .wahl span{flex:1;font-size:13px;padding:2px 3px;hyphens:auto}
+  .selbst .zeile{row-gap:4px}.selbst .antworten.wahl{grid-template-columns:repeat(5,minmax(0,150px));gap:8px}.selbst .wahl button{flex-direction:row;align-items:center}.selbst .wahl canvas{flex:none;width:46px;height:44px;border-radius:10px 0 0 10px}.selbst .wahl span{flex:1;font-size:13px;padding:2px 3px;hyphens:auto}
   .nachholen{padding:6px 12px;bottom:calc(var(--unten,90px) + 8px)}.nachholen h2{font-size:16px}.nachholen a{min-height:44px;font-size:14px;padding:3px 12px 3px 5px}.seite{font-size:15px;padding:2px 8px}
 }
 /* Merksatz */
