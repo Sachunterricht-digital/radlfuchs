@@ -17,7 +17,7 @@
   const LOS = 150; // sobald der Fuchs auf der unteren Straße hier ist
   const RAEDER = [
     ['', 'ziel', 'kN+', 86, 'oben-', 'vN-', 'vS+', 'unten+', 'kS-', 'hM-'],
-    ['', 'gegen', 'obenR+', 185, 'untenR+', 'unten-', 'untenL+', 'obenL+', 'vN-', 'hW-', 'untenL-', 'vS-', 'hW-'],
+    ['zebra+3.6', 'gegen', 'untenR+', 198, 'unten-', 'untenL+', 'obenL+', 'vN-', 'hW-', 'untenL-', 'vS-', 'hW-'],
     ['zebra', 'ziel', 'untenR-', 59, 'hO-', 'kS+', 'untenR-', 'obenR-', 'kN-', 'kS+', 'untenR-', 'hO-', 'hM-', 'hW-', 'untenL-', 'unten+', 'untenR-'],
     ['ampel', 'ziel', 'untenR+', 93, 'kS-', 'hO+', 'obenR-', 'kN-', 'kS+', 'untenR-', 'obenR-', 'oben-', 'obenL-', 'hW+', 'vS+'],
     ['radende+3', 'ziel', 'oben-', 90, 'obenL-', 'untenL-', 'unten+', 'untenR-', 'obenR-', 'oben-'],
@@ -27,11 +27,12 @@
     ['', 'ziel', 'unten-', 155, 'vS-', 'hM+', 'kN+', 'obenR+', 'untenR+', 'kS-', 'kN+', 'oben-'],
     ['', 'ziel', 'obenL-', 177, 'untenL-', 'unten+', 'untenR-', 'hO-', 'kS+', 'unten-', 'vS-', 'hW-'],
     ['rechts+3.6', 'ziel', 'kS-', 46, 'kN+', 'obenR+', 'untenR+', 'kS-', 'kN+', 'obenR+', 'hO-'],
-    ['hindernis+1.6', 'ziel', 'unten-', 59, 'vS-', 'vN+', 'oben+', 'obenR+', 'untenR+', 'unten-', 'vS-'],
+    ['hindernis+1.6', 'ziel', 'untenR+', 180, 'unten-', 'vS-', 'vN+', 'oben+', 'obenR+', 'untenR+', 'unten-', 'vS-'],
     ['rechts+3', 'ziel', 'obenR+', 105, 'hO-', 'kN+', 'oben-', 'vN-', 'hW-', 'obenL+', 'vN-'],
     ['hindernis+1.1', 'ziel', 'hO-', 53, 'kN+', 'oben-', 'obenL-', 'hW+', 'vS+', 'untenL+', 'hW+']
   ]; /*RAEDER*/
-  const WEIT = [300, 265];                                                // so weit seitlich oder oben und unten vom Fuchs ist sicher nichts mehr im Bild
+  const HELME = ['rot', 'blau', 'gelb', 'lila', 'gruen', 'gruen', 'rot', 'lila', 'weiss', 'weiss', 'blau', 'weiss', 'lila', 'rot'];   // Helm je Rad. Wer in einer Frage vorkommt, hat dort als Einziger im Bild diese Farbe
+  const WEIT = [360, 265];                                                // so weit seitlich oder oben und unten vom Fuchs ist sicher nichts mehr im Bild
   // Aufbau: [ab Stelle, bis Stelle, Straße, Meter, danach die Straßen]. '' heißt: von Anfang an da, 'schild+2.5': zweieinhalb Sekunden nach der Stelle schild
 
   // Stellen auf der Runde: Straße, Abstand der Fahrzeugspitze zur Haltlinie. Eigene Bedingung, wo es keine gibt
@@ -55,7 +56,7 @@
     fern(u) { const f = this.fuchs.u.ort; return Math.abs(u.ort.x - f.x) > WEIT[0] || Math.abs(u.ort.y - f.y) > WEIT[1]; }
     dazu() { // Räder für die nächsten Stellen
       if (!this.plan.length) return;
-      this.plan = this.plan.filter(e => { const [von, bis, kante, d, ...weg] = e; const [ab, warten] = von.split('+'); if (von && !(this.zeit >= this.wann[ab] + (+warten || 0))) return true; const r = this.rad('rad', kante, d, weg); r.bis = bis; r.eintrag = e; r.ab = this.zeit; if (von && !this.fern(r.u)) this.zuNah = r; this.raeder.push(r); return false; });
+      this.plan = this.plan.filter(e => { const [von, bis, kante, d, ...weg] = e; const [ab, warten] = von.split('+'); if (von && !(this.zeit >= this.wann[ab] + (+warten || 0))) return true; const r = this.rad('rad', kante, d, weg); r.bis = bis; r.eintrag = e; r.helm = HELME[RAEDER.indexOf(e)]; r.ab = this.zeit; if (von && !this.fern(r.u)) this.zuNah = r; this.raeder.push(r); return false; });
     }
     rad(typ, kante, d, route) {
       const r = { nr: ++this.nummer, typ, art: 'fahrzeug', wunsch: 0, stand: 'faehrt', arm: -1, route: route.slice() };
