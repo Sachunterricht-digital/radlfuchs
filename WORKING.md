@@ -157,7 +157,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - Dateien: `app/abschlusstest.html`, `js/abschlusstest.js` (alle Aufgaben), Bilder und Filme in `bilder/abschluss/`. Der Ablauf steht seitdem in `js/test-ablauf.js` und gilt für beide Tests, `css/zwischentest.css` auch
   - Ankreuzen: Eine oder mehrere Antworten können richtig sein, die SuS erfahren nicht, wie viele. Dazu drei Aufgaben mit Reihenfolge. Punkte gibt es nur, wenn die ganze Aufgabe stimmt. Diese Regel ist eine Annahme, der Bogen sagt dazu nichts
   - Fünf kurze Filme (stumm, etwa 5 Sekunden) halten an, bevor die Lösung zu sehen ist: `node werkzeuge/abschluss-filme.cjs <Ziel> [Namen] [probe]`. Bei „Bewegung reduzieren“ steht das letzte Bild da
-  - Neun realistische Bilder sind mit KI erstellt und so gekennzeichnet, zwei Schilderfotos sind von Thomas (dieselben wie auf dem Blatt zu Station 6)
+  - Zehn realistische Bilder sind mit KI erstellt und so gekennzeichnet, zwei Schilderfotos sind von Thomas (dieselben wie auf dem Blatt zu Station 6)
   - Nicht in den Stationen geübt: Helm, Handy, Hilfe bei einem Unfall, Licht und Warnweste, Ausfahrten, Ball auf der Straße. Dort hilft nur die Erklärung in der Lösung. Gedacht für das Endkapitel
   - Bewusst weggelassen: Einbahnstraße (erst mit der Verkehrspolizei klären)
   - Prüfung: `node werkzeuge/abschlusstest-pruefen.cjs [Ordner|-] B H`
