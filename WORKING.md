@@ -149,10 +149,18 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 - **Zwischentest (gebaut 28.12.2026, online seit 29.12.2026):** Quiz mit 16 Aufgaben zu den Stationen 2 bis 6, dazu ein Blatt auf Papier
   - Dateien: `app/zwischentest.html`, `js/zwischentest.js` (oben alle Aufgaben mit Lösung und Erklärung), `css/zwischentest.css`, Bilder in `bilder/test/`
   - Ablauf: keine Hilfen, kein Ton, keine Rückmeldung je Aufgabe. Blättern und Ändern geht bis zum Abgeben, offene Aufgaben werden vorher genannt. Danach Punkte je Station, Link zur Station bei Lücken, alle Lösungen mit Erklärung. Der Stand bleibt nur im selben Tab (`sessionStorage`) und kommt nach „Zurück“ oder Neuladen wieder, ein neuer Aufruf beginnt von vorn
-  - Im Stadtplan ein Halt ohne Nummer nach Station 6 (`RadlZwischentest` in `js/stationen.js`), damit sich die Nummern der Stationen nicht verschieben
+  - Im Stadtplan ein Halt ohne Nummer nach Station 6 (`RadlTests` in `js/stationen.js`), damit sich die Nummern der Stationen nicht verschieben
   - Bilder kommen aus den echten Szenen der Stationen: `node werkzeuge/test-bilder.cjs <Ziel> [Namen]`, danach verkleinert als WebP
   - Prüfung: `node werkzeuge/zwischentest-pruefen.cjs [Ordner|-] B H`. Sie rechnet auch die Kreuzungen mit Rechts vor Links nach
   - Das Blatt und seine Lösung stehen nicht in der Übersicht der Arbeitsblätter, sonst sähen die SuS die Lösung vor dem Test
+- **Abschlusstest (gebaut 31.12.2026, nicht online, Ja von Thomas offen):** 20 Aufgaben, 28 Punkte, bestanden ab 16, hervorragend ab 26. Form und Themen wie beim Prüfbogen der Radfahrprüfung (Auflage 2025/2026), alle Texte und Bilder sind eigene
+  - Dateien: `app/abschlusstest.html`, `js/abschlusstest.js` (alle Aufgaben), Bilder und Filme in `bilder/abschluss/`. Der Ablauf steht seitdem in `js/test-ablauf.js` und gilt für beide Tests, `css/zwischentest.css` auch
+  - Ankreuzen: Eine oder mehrere Antworten können richtig sein, die SuS erfahren nicht, wie viele. Dazu drei Aufgaben mit Reihenfolge. Punkte gibt es nur, wenn die ganze Aufgabe stimmt. Diese Regel ist eine Annahme, der Bogen sagt dazu nichts
+  - Fünf kurze Filme (stumm, etwa 5 Sekunden) halten an, bevor die Lösung zu sehen ist: `node werkzeuge/abschluss-filme.cjs <Ziel> [Namen] [probe]`. Bei „Bewegung reduzieren“ steht das letzte Bild da
+  - Neun realistische Bilder sind mit KI erstellt und so gekennzeichnet, zwei Schilderfotos sind von Thomas (dieselben wie auf dem Blatt zu Station 6)
+  - Nicht in den Stationen geübt: Helm, Handy, Hilfe bei einem Unfall, Licht und Warnweste, Ausfahrten, Ball auf der Straße. Dort hilft nur die Erklärung in der Lösung. Gedacht für das Endkapitel
+  - Bewusst weggelassen: Einbahnstraße (erst mit der Verkehrspolizei klären)
+  - Prüfung: `node werkzeuge/abschlusstest-pruefen.cjs [Ordner|-] B H`
 - **Doppeltipp auf den Pfeil weiter (28.12.2026, alle Stationen):** Der zweite Tipp zählt nie, auch wenn die Erklärung bei „Bewegung reduzieren“ sofort dasteht (`getippt` in `js/gefuehrt.js`, `js/uebung.js`). Als Doppeltipp gilt: weniger als 0,5 Sekunden Uhr der Übung und weniger als 0,9 echte Sekunden
 - **Gemeinsamer Stand (28.12.2026):** Alle Stationen 1 bis 13 und der Zwischentest liegen zusammen auf Branch `claude/project-thread-tkmhzt` (PR 15). Nach jedem Zusammenführen `node werkzeuge/stadtplan-start-pruefen.cjs 1180 820` laufen lassen, es öffnet jede Station aus dem Stadtplan und startet jeden Teil
 - **`app/ampel-polizei.html`:** Station 7 Ampel und Polizei, online seit 29.12.2026. Baut auf Straßenschilder 1 (PR 15) auf

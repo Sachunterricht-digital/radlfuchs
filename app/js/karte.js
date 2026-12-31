@@ -74,7 +74,7 @@
         b.setAttribute('aria-label', `Station ${st.nr}: ${st.name}`);
         this.nummern.set(st.nr, b);
       }
-      const t = global.RadlZwischentest; this.test = null; if (t && opt.beiWahl) { this.test = neu('a', 'nummer', this.oben); this.test.href = t.seite; this.test.setAttribute('aria-label', t.name); neu('span', '', this.test).innerHTML = t.zeichen; } // nur im Stadtplan
+      this.tests = (opt.beiWahl && global.RadlTests || []).map(t => { const el = neu('a', 'nummer', this.oben); el.href = t.seite; el.setAttribute('aria-label', t.name); neu('span', '', el).innerHTML = t.zeichen; return { el, x: t.x, y: t.y }; }); // nur im Stadtplan
       this.steher = neu('img', 'steher', this.oben); this.steher.src = 'bilder/fuchs-karte.webp'; this.steher.alt = ''; this.steher.hidden = true; this.steher.draggable = false;
       this.fuchs = { stand: 'weg', station: 0, ziel: 0, fahrer: null };
       this.sicht = null; this.sichtbar = true; this.letzte = 0;
@@ -114,7 +114,7 @@
       this.setze(this.wort, 253, 235);
       for (const a of this.ampeln) this.setze(a.el, a.x, a.y);
       for (const [nr, b] of this.nummern) this.setze(b, STATIONEN[nr - 1].x, STATIONEN[nr - 1].y);
-      if (this.test) this.setze(this.test, global.RadlZwischentest.x, global.RadlZwischentest.y);
+      for (const t of this.tests) this.setze(t.el, t.x, t.y);
       this.steherSetzen(); this.zeichnen();
       if (this.beiAnordnen) this.beiAnordnen();
     }
