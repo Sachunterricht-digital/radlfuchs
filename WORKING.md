@@ -148,7 +148,8 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **`werkzeuge/wege-pruefen.cjs`:** letzter Wert wählt die Teile (1 bis 4), so laufen drei gleichzeitig. Misst Abstand und Tempo neben Fußgängern nach
 - **Zwischentest (gebaut 28.12.2026, online seit 29.12.2026):** Quiz mit 16 Aufgaben zu den Stationen 2 bis 6, dazu ein Blatt auf Papier
   - Dateien: `app/zwischentest.html`, `js/zwischentest.js` (oben alle Aufgaben mit Lösung und Erklärung), `css/zwischentest.css`, Bilder in `bilder/test/`
-  - Ablauf: keine Hilfen, kein Ton, keine Rückmeldung je Aufgabe. Blättern und Ändern geht bis zum Abgeben, offene Aufgaben werden vorher genannt. Danach Punkte je Station, Link zur Station bei Lücken, alle Lösungen mit Erklärung. Der Stand bleibt nur im selben Tab (`sessionStorage`) und kommt nach „Zurück“ oder Neuladen wieder, ein neuer Aufruf beginnt von vorn
+  - **Neue Fassung (31.12.2026, noch nicht online):** Rückmeldung nach jeder Aufgabe und gleiche Ansicht wie der Abschlusstest, Wunsch von Thomas. Online ist noch die Fassung, die erst am Ende auflöst
+  - Ablauf (beide Tests): kein Ton. Nach „Prüfen“ steht gleich da, was stimmt und warum, danach ist die Aufgabe fest. Grün gefüllt = eigene richtige Antwort, gestrichelt = richtig, aber nicht angetippt, bei Reihenfolgen steht „bei dir 2“ daneben. Ohne Antwort heißt der Knopf „Überspringen“, offene Aufgaben kommen am Ende noch einmal dran. Dann das Ergebnis je Station, Link zur Station bei Lücken, alle Lösungen mit Erklärung. Der Stand bleibt nur im selben Tab (`sessionStorage`) und kommt nach „Zurück“ oder Neuladen wieder, ein neuer Aufruf beginnt von vorn
   - Im Stadtplan ein Halt ohne Nummer nach Station 6 (`RadlTests` in `js/stationen.js`), damit sich die Nummern der Stationen nicht verschieben
   - Bilder kommen aus den echten Szenen der Stationen: `node werkzeuge/test-bilder.cjs <Ziel> [Namen]`, danach verkleinert als WebP
   - Prüfung: `node werkzeuge/zwischentest-pruefen.cjs [Ordner|-] B H`. Sie rechnet auch die Kreuzungen mit Rechts vor Links nach
@@ -157,6 +158,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - Dateien: `app/abschlusstest.html`, `js/abschlusstest.js` (alle Aufgaben), Bilder und Filme in `bilder/abschluss/`. Der Ablauf steht seitdem in `js/test-ablauf.js` und gilt für beide Tests, `css/zwischentest.css` auch
   - Ankreuzen: Eine oder mehrere Antworten können richtig sein, die SuS erfahren nicht, wie viele. Dazu drei Aufgaben mit Reihenfolge. Punkte gibt es nur, wenn die ganze Aufgabe stimmt. Diese Regel ist eine Annahme, der Bogen sagt dazu nichts
   - Fünf kurze Filme (stumm, etwa 5 Sekunden) halten an, bevor die Lösung zu sehen ist: `node werkzeuge/abschluss-filme.cjs <Ziel> [Namen] [probe]`. Bei „Bewegung reduzieren“ steht das letzte Bild da
+  - Ergebnis in derselben Tabelle wie beim Zwischentest: sechs Gruppen (`gruppen`) statt der Stationen, dazu Punkte und der Satz zum Bestehen
   - Zehn realistische Bilder sind mit KI erstellt und so gekennzeichnet, zwei Schilderfotos sind von Thomas (dieselben wie auf dem Blatt zu Station 6)
   - Nicht in den Stationen geübt: Helm, Handy, Hilfe bei einem Unfall, Licht und Warnweste, Ausfahrten, Ball auf der Straße. Dort hilft nur die Erklärung in der Lösung. Gedacht für das Endkapitel
   - Bewusst weggelassen: Einbahnstraße (erst mit der Verkehrspolizei klären)

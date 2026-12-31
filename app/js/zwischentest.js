@@ -1,4 +1,4 @@
-/* Zwischentest nach Station 6: 16 Aufgaben zu den Stationen 2 bis 6, ohne Hilfen und ohne Ton. Den Ablauf und die Bedeutung aller Angaben beschreibt test-ablauf.js.
+/* Zwischentest nach Station 6: 16 Aufgaben zu den Stationen 2 bis 6, ohne Ton, mit Rückmeldung nach jeder Aufgabe. Den Ablauf und die Bedeutung aller Angaben beschreibt test-ablauf.js.
    Die Bilder macht werkzeuge/test-bilder.cjs. Prüfung: werkzeuge/zwischentest-pruefen.cjs */
 (function () {
   'use strict';
@@ -22,7 +22,7 @@
   ];
   RadlTest({
     name: 'Zwischentest', anker: 'zwischentest', ordner: 'test', aufgaben: AUFGABEN, schluss: 5,
-    aufgabe: `Löse ${AUFGABEN.length} Aufgaben zu den Stationen 2 bis 6. Du kannst zurückblättern und deine Antworten ändern. Am Ende siehst du, welche Aufgaben du richtig gelöst hast.`,
+    aufgabe: `Löse ${AUFGABEN.length} Aufgaben zu den Stationen 2 bis 6. Tippe nach jeder Aufgabe auf „Prüfen“. Dann siehst du gleich, was richtig ist.`,
     ziel: 'Du findest heraus, was du schon kannst und was du noch einmal üben solltest.'
   });
 })();
