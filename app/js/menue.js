@@ -2,7 +2,7 @@
    Stationen ohne eigene Seite sind noch nicht gebaut: Der Fuchs fährt auf der Karte hin, unten steht „Wird noch gebaut“. */
 (function () {
   'use strict';
-  const { Karte, neu } = window.RadlKarte, STATIONEN = window.RadlStationen, TEST = window.RadlZwischentest;
+  const { Karte, neu } = window.RadlKarte, STATIONEN = window.RadlStationen, TESTS = window.RadlTests;
   const $ = id => document.getElementById(id);
   const liste = $('stationen'), titel = $('titel'), aufgabe = $('aufgabe'), worte = $('worte'), offen = $('offen');
   let gewaehlt = 0, unterwegs = 0;
@@ -12,7 +12,7 @@
     if (st.seite) b.href = st.seite; else b.type = 'button';
     b.dataset.nr = st.nr; neu('b', '', b).textContent = st.nr; b.append(st.name);
     b.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); waehlen(st.nr); });
-    if (TEST && st.nr === TEST.nach) { const a = neu('a', '', neu('li', '', liste)); a.href = TEST.seite; neu('b', '', a).innerHTML = TEST.zeichen; a.append(TEST.name); }
+    for (const t of TESTS) if (t.nach === st.nr) { const a = neu('a', '', neu('li', '', liste)); a.href = t.seite; neu('b', '', a).innerHTML = t.zeichen; a.append(t.name); }
   }
   const karte = new Karte($('karte'), { beiWahl: waehlen });
 

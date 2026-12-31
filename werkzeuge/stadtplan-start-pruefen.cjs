@@ -12,7 +12,7 @@ server.listen(0, '127.0.0.1', async () => {
   const basis = `http://127.0.0.1:${server.address().port}/`, b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: W, height: H } }); let wo = 'Stadtplan';
   p.on('pageerror', e => /^Transition was/.test(e.message) || sag(false, `${wo}: ${e.message.slice(0, 200)}`)); p.on('response', r => { if (r.status() >= 400 && !/favicon/.test(r.url())) sag(false, `${wo}: fehlt ${r.url().replace(basis, '')}`); });
   const plan = async () => { await p.goto(basis + 'stadtplan.html'); await p.waitForSelector('#stationen a, #stationen button'); };
-  await plan(); const ziele = await p.evaluate(() => [...RadlStationen.filter(s => s.seite).map(s => ({ name: `${s.nr} ${s.name}`, seite: s.seite, nr: s.nr })), { name: 'Zwischentest', seite: RadlZwischentest.seite }]);
+  await plan(); const ziele = await p.evaluate(() => [...RadlStationen.filter(s => s.seite).map(s => ({ name: `${s.nr} ${s.name}`, seite: s.seite, nr: s.nr })), ...RadlTests]);
   if (ordner) fs.mkdirSync(ordner, { recursive: true });
   for (const z of ziele) {
     wo = z.name; await plan(); const link = p.locator(`#stationen a[href^="${z.seite}"]`).first();

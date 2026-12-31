@@ -32,6 +32,10 @@
     { nr: 13, name: 'Toter Winkel', text: 'Vorsicht bei Lastwagen', x: 716, y: 364, fx: 770, fy: 368, blick: -1, halt: [['ost1-', 716, 395], ['ost1+', 712, 395]], seite: 'toter-winkel.html', blatt: 'Toter-Winkel-Arbeitsblatt.pdf' },
     { nr: 14, name: 'Übungsfahrt', text: 'Alles zusammen', x: 222, y: 362, fx: 277, fy: 369, blick: -1, halt: [['m1-', 216, 395], ['m1+', 214, 395]] }
   ];
-  // Halt ohne Nummer: steht in der Liste nach Station 6 und auf der Karte im Schulhof. Keine Station, darum nicht in RadlStationen
-  global.RadlZwischentest = { nach: 6, name: 'Zwischentest', seite: 'zwischentest.html', x: 478, y: 300, zeichen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19.500 6.500"/></svg>' };
+  // Halte ohne Nummer: stehen in der Liste nach der Station „nach“ und auf der Karte bei x, y (Zwischentest im Schulhof, Abschlusstest auf dem Parkplatz). Keine Stationen, darum nicht in RadlStationen
+  const HAKEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19.500 6.500"/></svg>';
+  global.RadlTests = [
+    { nach: 6, name: 'Zwischentest', seite: 'zwischentest.html', x: 478, y: 300, zeichen: HAKEN },
+    { nach: 14, name: 'Abschlusstest', seite: 'abschlusstest.html', x: 752, y: 574, zeichen: HAKEN }
+  ];
 })(typeof window !== 'undefined' ? window : globalThis);

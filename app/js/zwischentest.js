@@ -1,11 +1,4 @@
-/* Zwischentest nach Station 6: 16 Aufgaben zu den Stationen 2 bis 6, ohne Hilfen und ohne Ton. Gemerkt wird der Stand nur in diesem Tab: Er kommt nach „Zurück“ im Browser und nach dem Neuladen wieder, ein neuer Aufruf beginnt von vorn.
-   Die SuS dürfen blättern und ihre Antworten ändern, bis sie den Test abgeben. Erst danach steht da, was stimmt, je Station mit Link zum Üben.
-   AUFGABEN  st = Station (0 = Schluss), frage, dazu (Zusatz), bild = Name in bilder/test, alt = was darauf zu sehen ist, schild = groß neben dem Bild
-             art 'wahl'     antworten = Texte, gut = Nummer der richtigen (0 = erste)
-             art 'bilder'   antworten = [Bild, Beschreibung], gut wie oben
-             art 'schilder' antworten = [Zeichen, Beschreibung], ein Schild mit Zusatzschild: '242.1+1022-10'
-             art 'reihe'    antworten = Texte oder [Bild, Beschreibung], gut = Nummern in der richtigen Reihenfolge
-             warum = Erklärung nach dem Abgeben
+/* Zwischentest nach Station 6: 16 Aufgaben zu den Stationen 2 bis 6, ohne Ton, mit Rückmeldung nach jeder Aufgabe. Den Ablauf und die Bedeutung aller Angaben beschreibt test-ablauf.js.
    Die Bilder macht werkzeuge/test-bilder.cjs. Prüfung: werkzeuge/zwischentest-pruefen.cjs */
 (function () {
   'use strict';
@@ -27,77 +20,9 @@
     { st: 6, art: 'wahl', frage: 'Wie schnell darf der Fuchs hier fahren?', bild: 'spielstrasse', schild: ['325.1'], alt: 'Der Fuchs steht am Anfang einer Spielstraße. Zwei Kinder spielen dort mit einem Ball.', antworten: ['So schnell wie auf jeder anderen Straße', 'Er darf hier gar nicht fahren.', 'So langsam wie ein Fußgänger'], gut: 2, warum: 'In der Spielstraße fahren alle so langsam wie ein Fußgänger. Kinder dürfen dort auf der Straße spielen.' },
     { st: 0, art: 'wahl', frage: 'Der Fuchs folgt der dicken Linie auf dem Zusatzschild. Welcher Satz stimmt?', bild: 'kurve', schild: ['306', '1002-20'], alt: 'Der Fuchs steht an einer Kreuzung. Neben ihm steht ein gelbes Viereck. Auf dem Zusatzschild führt die dicke Linie von unten nach rechts. Von links kommt ein gelbes Auto.', antworten: ['Der Fuchs fährt zuerst. Er braucht kein Handzeichen.', 'Das gelbe Auto fährt zuerst. Der Fuchs gibt ein Handzeichen nach rechts.', 'Der Fuchs fährt zuerst. Er gibt ein Handzeichen nach rechts.'], gut: 2, warum: 'Der Fuchs hat Vorfahrt. Die Vorfahrtstraße führt nach rechts, deshalb gibt er ein Handzeichen nach rechts.' }
   ];
-  const $ = id => document.getElementById(id), inhalt = $('inhalt'), fuss = $('fuss'), weiter = $('weiter'), zurueck = $('zurueck'), N = AUFGABEN.length;
-  const neu = (was, wo, werte = {}, klasse) => { const e = Object.assign(document.createElement(was), werte); if (klasse) e.className = klasse; if (wo) wo.append(e); return e; };
-  const pfad = z => `bilder/schilder/${/^10\d\d/.test(z) ? 'Zusatzzeichen' : 'Zeichen'}_${z}.svg`, liste = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];
-  let antwort, wo, fertig, seit = 0, letzter = {}; const SPEICHER = 'radlfuchs-zwischentest', DOPPELT = 400; // Millisekunden: der zweite Tipp eines Doppeltipps zählt nicht
-  const merken = ort => { try { sessionStorage.setItem(SPEICHER, JSON.stringify({ antwort, wo, fertig, ort })); } catch (e) { /* ohne Speicher */ } };
-
-  const voll = i => AUFGABEN[i].art === 'reihe' ? antwort[i].length === AUFGABEN[i].antworten.length : antwort[i] != null;
-  const stimmt = i => { const { gut } = AUFGABEN[i]; return Array.isArray(gut) ? gut.join() === antwort[i].join() : antwort[i] === gut; };
-  const leeren = () => { antwort = AUFGABEN.map(a => a.art === 'reihe' ? [] : null); wo = 0; fertig = false; };
-
-  function oben(text, wegDa) { $('stand').textContent = text; $('stand').hidden = !text; $('weg').hidden = !wegDa; if (wegDa) $('weg').replaceChildren(...AUFGABEN.map((_, i) => neu('i', null, {}, (i === wo ? 'hier ' : '') + (fertig ? stimmt(i) ? 'gut' : 'offen' : voll(i) ? 'voll' : '')))); }
-  function seite(klasse) { inhalt.replaceChildren(); inhalt.className = klasse; scrollTo(0, 0); return inhalt; }
-  const fokus = h => { h.tabIndex = -1; h.focus({ preventScroll: true }); };
-
-  // ---------- Start
-  function start() {
-    leeren(); merken(''); oben('', false); fuss.hidden = true; const s = seite('start'), t = neu('div', s); neu('h1', t, { textContent: 'Zwischentest' });
-    neu('h2', t, { textContent: 'Aufgabe' }); neu('p', t, { textContent: `Löse ${N} Aufgaben zu den Stationen 2 bis 6. Du kannst zurückblättern und deine Antworten ändern. Am Ende siehst du, welche Aufgaben du richtig gelöst hast.` });
-    neu('h2', t, { textContent: 'Ziel' }); neu('p', t, { textContent: 'Du findest heraus, was du schon kannst und was du noch einmal üben solltest.' });
-    neu('button', t, { textContent: 'Los geht’s', onclick: () => zeigen(0) }, 'knopf'); neu('img', s, { src: 'bilder/fuchs.webp', alt: '' });
-  }
-
-  // ---------- Eine Aufgabe. Nach dem Abgeben zeigt dieselbe Seite die Lösung
-  function zeigen(i) {
-    wo = i; const a = AUFGABEN[i], s = seite('aufgabe ' + a.art + (a.bild ? '' : ' ohnebild')); oben(`Aufgabe ${i + 1} von ${N}`, true); fuss.hidden = false; $('hinweis').textContent = '';
-    if (a.bild) { const f = neu('figure', s); neu('img', f, { src: `bilder/test/${a.bild}.webp`, alt: a.alt, width: 1080, height: 810 }); if (a.schild) { const k = neu('div', f, {}, 'schild'); for (const z of a.schild) neu('img', k, { src: pfad(z), alt: '' }); } }
-    const t = neu('div', s, {}, 'worte'), h = neu('h1', t, { textContent: a.frage }); if (a.dazu) neu('p', t, { textContent: a.dazu });
-    const g = neu('div', t, {}, 'antworten'), reihe = a.art === 'reihe'; g.style.setProperty('--n', a.antworten.length); g.setAttribute('role', 'group'); g.setAttribute('aria-label', a.frage);
-    const knoepfe = a.antworten.map((w, n) => {
-      const b = neu('button', g, { type: 'button' }), z = neu('i', b); z.setAttribute('aria-hidden', 'true'); b.dataset.n = n;
-      if (Array.isArray(w)) { if (a.art === 'schilder') { const d = neu('div', b); for (const x of w[0].split('+')) neu('img', d, { src: pfad(x), alt: '' }); } else neu('img', b, { src: `bilder/test/${w[0]}.webp`, alt: '', width: 640, height: 480 }); b.dataset.name = w[1]; } else { neu('span', b, { textContent: w }); b.dataset.name = w; }
-      if (fertig) b.disabled = true; else b.onclick = e => { const jetzt = performance.now(), zuFrueh = e.detail && (jetzt - seit < DOPPELT || (letzter.n === n && jetzt - letzter.um < DOPPELT)); if (zuFrueh) return; letzter = { n, um: jetzt }; if (reihe) { const l = antwort[i], p = l.indexOf(n); if (p < 0) l.push(n); else l.splice(p, 1); } else antwort[i] = n; malen(); merken('aufgabe'); }; return b;
-    });
-    function malen() {
-      knoepfe.forEach((b, n) => {
-        const p = reihe ? antwort[i].indexOf(n) : -1, an = reihe ? p >= 0 : antwort[i] === n, richtig = reihe ? a.gut.indexOf(n) + 1 : a.gut === n; b.classList.toggle('an', an);
-        if (reihe) b.firstChild.textContent = fertig ? richtig : p < 0 ? '' : p + 1; if (fertig) b.classList.toggle('gut', !!richtig);
-        b.setAttribute('aria-label', b.dataset.name + (fertig ? reihe ? `, richtig ist Platz ${richtig}` : (richtig ? ', richtige Antwort' : '') + (an ? ', deine Antwort' : '') : reihe && an ? `, Platz ${p + 1}` : '')); b.setAttribute('aria-pressed', an);
-      });
-      oben(`Aufgabe ${i + 1} von ${N}`, true);
-    }
-    if (fertig) { const l = neu('section', t, {}, 'loesung' + (stimmt(i) ? ' gut' : '')); neu('h2', l, { textContent: stimmt(i) ? 'Richtig gelöst' : voll(i) ? 'So ist es richtig' : 'Nicht gelöst. So ist es richtig' }); neu('p', l, { textContent: a.warum }); if (!stimmt(i) && reihe && antwort[i].length) neu('p', l, { textContent: a.bild ? 'Du hast so getippt: ' + antwort[i].map(n => a.antworten[n]).join(', ') + '.' : 'Du hast ' + ['zuerst', 'dann', 'zuletzt'].slice(0, antwort[i].length).map((w, k) => `${w} Bild ${antwort[i][k] + 1}`).join(', ') + ' angetippt.' }); }
-    malen(); zurueck.disabled = !i && !fertig; weiter.textContent = i < N - 1 ? 'Weiter' : fertig ? 'Zum Ergebnis' : 'Test abgeben'; fokus(h); seit = performance.now(); letzter = {}; merken('aufgabe');
-  }
-
-  // ---------- Vor dem Abgeben: Ist noch etwas offen?
-  function abgeben() {
-    const offen = AUFGABEN.map((_, i) => i).filter(i => !voll(i)); oben('', false); fuss.hidden = true; const s = seite('abgabe'), h = neu('h1', s, { textContent: 'Möchtest du den Test abgeben?' });
-    neu('p', s, { textContent: offen.length ? `${offen.length === 1 ? 'Diese Aufgabe ist' : 'Diese Aufgaben sind'} noch offen: ${liste(offen.map(i => i + 1))}.` : 'Du hast alle Aufgaben gelöst. Danach kannst du nichts mehr ändern.' }); merken('abgabe');
-    const g = neu('div', s, {}, 'knoepfe'), k = (text, hell, tun) => neu('button', g, { textContent: text, onclick: tun }, 'knopf' + (hell ? ' hell' : ''));
-    if (offen.length) { k('Zu den offenen Aufgaben', false, () => zeigen(offen[0])); k('Trotzdem abgeben', true, ergebnis); } else { k('Test abgeben', false, ergebnis); k('Noch einmal durchsehen', true, () => zeigen(0)); } fokus(h);
-  }
-
-  // ---------- Ergebnis je Station
-  function ergebnis() {
-    fertig = true; merken('ergebnis'); oben('', false); fuss.hidden = true; const s = seite('ergebnis'), punkte = AUFGABEN.filter((_, i) => stimmt(i)).length, h = neu('h1', s, { textContent: `Du hast ${punkte} von ${N} Aufgaben richtig gelöst.` }), ul = neu('ul', s);
-    for (const nr of [...new Set(AUFGABEN.map(a => a.st))]) {
-      const alle = AUFGABEN.map((a, i) => [a, i]).filter(([a]) => a.st === nr), gut = alle.filter(([, i]) => stimmt(i)).length, st = RadlStationen.find(x => x.nr === nr), li = neu('li', ul), w = neu('b', li); if (st) { neu('i', w, { textContent: nr }); w.append(st.name); } else w.textContent = 'Zum Schluss';
-      const p = neu('span', li, {}, 'punkte'); p.setAttribute('role', 'img'); p.setAttribute('aria-label', `${gut} von ${alle.length} richtig`); alle.forEach((_, i) => neu('i', p, {}, i < gut ? 'gut' : ''));
-      if (gut === alle.length) neu('em', li, { textContent: 'Das kannst du schon.' }); else if (st) neu('a', li, { href: st.seite, textContent: `Schau dir Station ${nr} noch einmal an.` }); else { const z = RadlStationen.find(x => x.nr === 5); neu('a', li, { href: z.seite, textContent: 'Schau dir Station 5 noch einmal an.' }); }
-    }
-    const g = neu('div', s, {}, 'knoepfe'); neu('button', g, { textContent: 'Lösungen ansehen', onclick: () => zeigen(0) }, 'knopf'); neu('button', g, { textContent: 'Test noch einmal machen', onclick: start }, 'knopf hell'); neu('a', g, { textContent: 'Zum Stadtplan', href: 'stadtplan.html#zwischentest' }, 'knopf hell'); fokus(h);
-  }
-
-  weiter.onclick = () => { if (wo < N - 1) zeigen(wo + 1); else if (fertig) ergebnis(); else abgeben(); };
-  zurueck.onclick = () => { if (wo > 0) zeigen(wo - 1); else if (fertig) ergebnis(); };
-  for (const a of AUFGABEN) for (const n of [a.bild, ...(a.antworten.filter(w => Array.isArray(w) && a.art !== 'schilder').map(w => w[0]))]) if (n) new Image().src = `bilder/test/${n}.webp`; // beim Blättern sofort da
-  window.radlTest = { AUFGABEN, get antwort() { return antwort; } };
-  function zurueckgekehrt() { // „Zurück“ aus einer Station oder neu geladen: dort weiter, wo der Test war
-    const n = performance.getEntriesByType('navigation')[0]; if (!n || n.type === 'navigate') return false;
-    try { const g = JSON.parse(sessionStorage.getItem(SPEICHER)); if (!g || !g.ort || g.antwort.length !== N) return false; ({ antwort, wo, fertig } = g); ({ aufgabe: () => zeigen(wo), abgabe: abgeben, ergebnis })[g.ort](); return true; } catch (e) { return false; }
-  }
-  if (!zurueckgekehrt()) start(); // für die Prüfung
+  RadlTest({
+    name: 'Zwischentest', anker: 'zwischentest', ordner: 'test', aufgaben: AUFGABEN, schluss: 5,
+    aufgabe: `Löse ${AUFGABEN.length} Aufgaben zu den Stationen 2 bis 6. Tippe nach jeder Aufgabe auf „Prüfen“. Dann siehst du gleich, was richtig ist.`,
+    ziel: 'Du findest heraus, was du schon kannst und was du noch einmal üben solltest.'
+  });
 })();
