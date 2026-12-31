@@ -1,9 +1,9 @@
 /* Öffnet jede Station so wie die SuS: Stadtplan, Tipp auf die Station, dann „Übung“ (Playwright nötig).
-   Aufruf: node werkzeuge/stadtplan-start-pruefen.cjs [Breite] [Höhe] [Ordner für Bilder]
+   Aufruf: node werkzeuge/stadtplan-start-pruefen.cjs [Breite] [Höhe] [Ordner für Bilder oder -] [Nummern, zum Beispiel 2,3,14, z für den Zwischentest, sonst alle]. So laufen mehrere Teile gleichzeitig
    Geprüft: Jede Station mit eigener Seite steht im Stadtplan, die Seite lädt ohne Fehler und ohne fehlende Dateien, jeder Teil startet, der Weg zurück führt in den Stadtplan.
    Nach jedem Zusammenführen von Stationen laufen lassen */
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs');
-const W = +process.argv[2] || 1180, H = +process.argv[3] || 820, ordner = process.argv[4], wurzel = path.resolve(__dirname, '../app'), fehler = [];
+const W = +process.argv[2] || 1180, H = +process.argv[3] || 820, ordner = process.argv[4] === '-' ? '' : process.argv[4], nur = (process.argv[5] || '').split(',').filter(Boolean), wurzel = path.resolve(__dirname, '../app'), fehler = [];
 const sag = (gut, was) => { if (!gut) { fehler.push(was); console.error('FEHLER: ' + was); } };
 const ART = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = http.createServer((a, r) => { const d = path.join(wurzel, decodeURIComponent(new URL(a.url, 'http://x').pathname)); if (!d.startsWith(wurzel) || !fs.existsSync(d) || fs.statSync(d).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': ART[path.extname(d)] || 'application/octet-stream' }); fs.createReadStream(d).pipe(r); });
@@ -15,6 +15,7 @@ server.listen(0, '127.0.0.1', async () => {
   await plan(); const ziele = await p.evaluate(() => [...RadlStationen.filter(s => s.seite).map(s => ({ name: `${s.nr} ${s.name}`, seite: s.seite, nr: s.nr })), { name: 'Zwischentest', seite: RadlZwischentest.seite }]);
   if (ordner) fs.mkdirSync(ordner, { recursive: true });
   for (const z of ziele) {
+    if (nur.length && !nur.includes(String(z.nr || 'z'))) continue;
     wo = z.name; await plan(); const link = p.locator(`#stationen a[href^="${z.seite}"]`).first();
     if (!await link.count()) { sag(false, `${wo}: kein Eintrag in der Liste`); continue; }
     await link.click(); await p.waitForURL(u => u.pathname.endsWith('/' + z.seite), { timeout: 8000 }).catch(() => {}); sag(p.url().includes(z.seite), `${wo}: Tipp führt zu ${p.url()}`); await p.waitForTimeout(1500);

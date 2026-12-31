@@ -11,7 +11,7 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
 
 - **Online seit 29.12.2026 (Ja von Thomas):** Die neue App liegt auf `main`: Startseite, Stadtplan, Freies Feld, Kleine Übungen, Station 2 bis 13 und das Quiz zum Zwischentest. Adresse: https://sachunterricht-digital.github.io/radlfuchs/app/
   - **Ab jetzt gilt:** Jeder Push auf `main` ist sofort für die SuS sichtbar. Neues entsteht auf einem Branch von `main` und kommt nach dem Ja von Thomas dazu
-  - **Offline:** Blatt und Lösung zum Zwischentest. Station 14 ist noch nicht gebaut
+  - **Offline:** Blatt und Lösung zum Zwischentest. Station 14 ist gebaut, aber noch nicht abgenommen
   - **Alte Adresse:** `index.html` im Hauptordner zeigt weiter den alten Simulator, bis Thomas die Umleitung auf `app/` freigibt
 - **`index.html`:** alter Simulator, unverändert aus dem alten Repo
 - **`landing.html`:** alte Startseite, Bild und Startknopf zeigen jetzt auf dieses Repo
@@ -235,6 +235,13 @@ Radlfuchs: freier Verkehrsübungsplatz fürs Fahrrad. Fahrzeuge, Ampeln und Verk
   - **Abnahme (Thomas, 29.12.2026):** alle Animationen der Stationen abgenommen, hier war nur noch die Form des toten Winkels zu ändern
   - **Dateien:** `js/toter-winkel.js` (Texte und Ablauf), `js/toter-winkel-szene.js` (Lkw, Blick des Fahrers, Bahnen), `css/toter-winkel.css`, baut auf `js/rechts-szene.js` auf
   - **`werkzeuge/toter-winkel-pruefen.cjs`:** spielt beide Teile durch, auch falsch, mit den Pfeilen und mit weniger Bewegung. Prüft mit Strahlen vom Auge des Fahrers, wo er den Fuchs wirklich sieht, dass der orange Bereich dazu passt, die vereinbarte Form hat und ganz im Bild ist, dass der Lkw nie über den Bordstein fährt und dass der Fuchs mindestens 4 m Abstand hält. Abschnitte (steuer, abbiegen, pfeile, ruhig) gleichzeitig in den vier üblichen Größen laufen lassen
+- **`app/uebungsfahrt.html`:** Station 14 Übungsfahrt, Entwurf vom 31.12.2026, Ja von Thomas offen, nicht online
+  - **Ablauf:** Bild am Rand des Übungsplatzes, kurzer Kameraflug nach oben, dann Vogelperspektive wie im Freien Feld. Die Strecke zeichnet sich ein, der Fuchs fährt eine Runde mit 13 Stopps. Immer dieselben fünf Knöpfe, nur die Lage wechselt. Ohne Nachdenken dauert sie rund 80 Sekunden
+  - **Bewusst weggelassen:** Ankreuzen und Punkte, das gehört in den Abschlusstest. Toter Winkel und Polizei, beides gibt es auf dem Platz nicht. Am Ende stehen nur die Stationen, die zu den Fehlern passen
+  - **Verkehr steht fest:** Die Fahrt läuft jedes Mal gleich ab, darum passt jede Frage zum Bild. `js/uebungsfahrt-platz.js` legt Runde, Stopps und Räder fest (baut auf `uebungsplatz.js` auf), `werkzeuge/uebungsfahrt-rechnen.cjs` prüft jede Lage, `werkzeuge/uebungsfahrt-suchen.cjs` findet passende Räder. Nach jeder Änderung an `verkehr.js`, `platz.js` oder `uebungsplatz.js` rechnen lassen
+  - **Rechts und links von oben:** Bei Rechts vor Links dreht sich die Karte nach einem Fehler, bis der Fuchs nach oben fährt, dazu stehen „links“ und „rechts“ neben ihm
+  - **Dateien:** `js/uebungsfahrt.js` (Texte und Ablauf), `js/uebungsfahrt-karte.js` (Bild von oben), `js/uebungsfahrt-szene.js` (räumlicher Platz für Startbild, Kameraflug und Knopfbilder), `js/uebungsfahrt-boden.js` (erzeugt von `werkzeuge/uebungsfahrt-boden.cjs`, nach jeder Änderung am Bodenbild neu erzeugen)
+  - **`werkzeuge/uebungsfahrt-pruefen.cjs`:** spielt die Übung durch, auch falsch, mit den Pfeilen und mit weniger Bewegung. Prüft, ob alles zur Frage frei zu sehen ist und ob während der Fahrt kein Rad im Bild auftaucht
 - **Kein Vorlesen (entschieden 26.12.2026):** Lautsprecher und Vorlesen fallen überall weg. Ein Tonschalter nur dort, wo es Geräusche oder Musik gibt, also in den Kleinen Übungen und im Stadtplan
 - **Banner (entschieden 26.12.2026):** Bewegt sind nur Wolken und Schwanz, sonst steht alles still. Kein fahrender Radfahrer. Die drei Bilder `banner-schwanz*.webp` macht `werkzeuge/banner-schwanz.py` aus `banner.webp`
 - **Startseite bleibt dünn (entschieden 25.12.2026):** nur, was es schon gibt. Texte zu Ablauf und Lektionen kommen erst dazu, wenn die Lektionen stehen

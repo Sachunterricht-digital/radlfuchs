@@ -30,7 +30,7 @@
     { nr: 11, name: 'Kreisverkehr', text: 'Hinein und hinaus', x: 590, y: 122, fx: 701, fy: 95, blick: -1, halt: [['oben-', 690, 122], ['oben+', 684, 122]], seite: 'kreisverkehr.html', blatt: 'Kreisverkehr-Arbeitsblatt.pdf' },
     { nr: 12, name: 'Radwege', text: 'Gefahren am Radweg', x: 87, y: 99, fx: 40, fy: 158, blick: 1, halt: [['rad-', 122, 160]], nah: [0, 20, 540, 300], seite: 'radwege.html', blatt: 'Radwege-Arbeitsblatt.pdf' },
     { nr: 13, name: 'Toter Winkel', text: 'Vorsicht bei Lastwagen', x: 716, y: 364, fx: 770, fy: 368, blick: -1, halt: [['ost1-', 716, 395], ['ost1+', 712, 395]], seite: 'toter-winkel.html', blatt: 'Toter-Winkel-Arbeitsblatt.pdf' },
-    { nr: 14, name: 'Übungsfahrt', text: 'Alles zusammen', x: 222, y: 362, fx: 277, fy: 369, blick: -1, halt: [['m1-', 216, 395], ['m1+', 214, 395]] }
+    { nr: 14, name: 'Übungsfahrt', text: 'Alles zusammen', x: 222, y: 362, fx: 277, fy: 369, blick: -1, halt: [['m1-', 216, 395], ['m1+', 214, 395]], seite: 'uebungsfahrt.html' }
   ];
   // Halt ohne Nummer: steht in der Liste nach Station 6 und auf der Karte im Schulhof. Keine Station, darum nicht in RadlStationen
   global.RadlZwischentest = { nach: 6, name: 'Zwischentest', seite: 'zwischentest.html', x: 478, y: 300, zeichen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19.500 6.500"/></svg>' };

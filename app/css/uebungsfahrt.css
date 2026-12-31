@@ -1,0 +1,50 @@
+/* Station 14 Übungsfahrt. Alles Gemeinsame steht in station.css.
+   Karte von oben, fünf Bildknöpfe in einer eigenen Reihe unter der Frage */
+.fahrtkarte{position:absolute;inset:0;overflow:hidden;background:#a9d86a;visibility:hidden;opacity:0}
+.fahrtkarte .grund{position:absolute;left:0;top:0;width:2080px;height:2080px;max-width:none;transform-origin:0 0;will-change:transform}
+.fahrtkarte .linien{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.fahrtkarte .linien g{transform-origin:0 0}
+.fahrtkarte .pfeil{fill:#11b4c8;stroke:#fff;stroke-width:3.2;paint-order:stroke;stroke-linejoin:miter;transition:opacity .25s}
+.fahrtkarte .runde{fill:none;stroke-linejoin:round;stroke-dasharray:1 1}
+.fahrtkarte .aussen{stroke:#fff;stroke-width:11}.fahrtkarte .innen{stroke:#11b4c8;stroke-width:6.5}
+.fahrtkarte .gelb{fill:#ffd21a;opacity:.7}
+.fahrtkarte .blick{fill:#fff6c9;opacity:0}
+.fahrtkarte .fig{position:absolute;left:0;top:0;width:0;height:0}
+.fahrtkarte .fig>*{position:absolute;overflow:visible}
+.fahrtkarte :is(.fuchs,.rad)>*{width:58.75px;height:70.5px;left:-29.375px;top:-35.25px}
+.fahrtkarte .fuss>*{width:37.5px;height:37.5px;left:-18.75px;top:-18.75px}
+.fahrtkarte .tafel>img{width:48px;height:48px;left:-24px;top:-24px;object-fit:contain}
+.fahrtkarte .tafel>svg{width:30px;height:62.5px;left:-15px;top:-31.25px}
+.fahrtkarte .helm{fill:var(--helm)}
+.fahrtkarte .rollt .fuss.l,.fahrtkarte .rollt .hand.r{animation:schritt .5s ease-in-out infinite alternate}
+.fahrtkarte .rollt .fuss.r,.fahrtkarte .rollt .hand.l{animation:schritt .5s ease-in-out infinite alternate-reverse}
+@keyframes schritt{from{transform:translateY(-2.4px)}to{transform:translateY(2.6px)}}
+.ampelkasten{fill:#1c2730;stroke:#fff;stroke-width:1.2}.ampelkasten~circle{fill:#47525b}
+.rot-an{fill:#f0352b!important}.gelb-an{fill:#ffc414!important}.gruen-an{fill:#35c451!important}
+.fahrtkarte :is(.rad,.fuss){transition:opacity .35s}.fern :is(.rad,.fuss){opacity:0}
+/* Zeichen auf dem Bild */
+.seite{position:absolute;translate:-50% -50%;background:#fff;border-radius:9px;padding:4px 12px;font:700 19px/1.3 Poppins,sans-serif;color:var(--p);white-space:nowrap}
+.seite.gelb{background:#ffd21a;color:var(--tinte)}
+.nachholen{position:absolute;left:50%;bottom:calc(var(--unten,160px) + 16px);translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:16px;padding:12px 18px;pointer-events:auto;animation:einblenden .25s ease-out}
+.nachholen h2{font:700 20px/1.3 Poppins,sans-serif;color:var(--p);margin-right:6px}
+.nachholen a{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:5px 16px 5px 6px;border-radius:24px;background:var(--hh);color:var(--p);font:600 17px/1.2 Lexend,sans-serif;text-decoration:none}
+.nachholen b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--p);color:#fff;font:700 17px/1 Poppins,sans-serif}
+/* Fünf Knöpfe */
+.selbst .zeile{flex-wrap:wrap;row-gap:12px}
+.selbst .frage{flex:1 1 0}
+.selbst .antworten.wahl{order:3;flex:1 1 100%;max-width:none;display:grid;grid-template-columns:repeat(5,minmax(0,172px));gap:14px;justify-content:center}
+.selbst .wahl button{width:100%;display:flex;flex-direction:column}
+.selbst .wahl canvas{height:clamp(58px,9.5vh,92px);object-fit:cover}
+.selbst .wahl canvas{flex:none}.selbst .wahl span{flex:1;display:grid;place-items:center;padding:6px 4px 7px;text-wrap:balance}
+@media(max-width:900px){.selbst .antworten.wahl{gap:10px}.selbst .wahl span{font-size:15px}}
+@media(max-width:520px){.selbst .frage h1{font-size:21px;white-space:nowrap}.selbst .zeile{row-gap:8px}.selbst .antworten.wahl{order:-1;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.selbst .wahl button{grid-column:span 2}.selbst .wahl button:nth-child(n+4){grid-column:span 3}.selbst .wahl canvas{height:50px}.selbst .wahl span{font-size:13px;padding:4px 2px 5px}
+  .seite{font-size:16px;padding:3px 9px}.nachholen{padding:10px 12px;gap:7px}.nachholen h2{font-size:17px;margin:0;flex:1 1 100%}.nachholen a{font-size:15px;min-height:44px;padding-right:12px}}
+@media(max-height:520px){
+  .selbst .zeile{row-gap:4px}.selbst .antworten.wahl{grid-template-columns:repeat(5,minmax(0,150px));gap:8px}.selbst .wahl button{flex-direction:row;align-items:center}.selbst .wahl canvas{flex:none;width:46px;height:44px;border-radius:10px 0 0 10px}.selbst .wahl span{flex:1;font-size:13px;padding:2px 3px;hyphens:auto}
+  .nachholen{padding:6px 12px;bottom:calc(var(--unten,90px) + 8px)}.nachholen h2{font-size:16px}.nachholen a{min-height:44px;font-size:14px;padding:3px 12px 3px 5px}.seite{font-size:15px;padding:2px 8px}
+}
+/* Merksatz */
+#merksatz{width:470px}#merksatz ol{counter-reset:s;list-style:none;padding:0;margin-top:10px}
+#merksatz li{counter-increment:s;font-size:21px;line-height:1.42;padding-left:1.45em;margin-top:9px}#merksatz li::before{content:counter(s)'.';display:inline-block;margin-left:-1.45em;width:1.45em;font-weight:700;color:var(--p)}
+@media(max-width:520px){#merksatz{width:auto}#merksatz li{font-size:17px;margin-top:6px}}
+@media(max-height:520px){#merksatz{width:62vw}#merksatz ol{margin-top:4px}#merksatz li{font-size:16px;line-height:1.34;margin-top:4px}}
