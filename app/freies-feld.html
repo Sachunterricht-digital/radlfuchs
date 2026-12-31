@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#e4f3f8">
 <link rel="stylesheet" href="css/radlfuchs.css">
 <link rel="stylesheet" href="css/freies-feld.css">
+<link rel="stylesheet" href="css/ideen.css">
 <link rel="icon" href="bilder/fuchs.webp">
 </head>
 <body class="feld">
@@ -20,7 +21,13 @@
     <div id="zeichenliste"></div>
   </section>
 </aside>
+<section class="idee" id="idee" aria-label="Aufgabe" tabindex="-1" hidden></section>
 <main class="platz" id="platz"></main>
+<section class="ideenwahl" id="ideenwahl" aria-labelledby="ideenkopf" hidden>
+  <h2 id="ideenkopf">Ideen für eine Übung</h2>
+  <button class="zu" id="ideenzu" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div class="ideenkarten" id="ideenkarten"></div>
+</section>
 <footer class="leiste feldleiste">
   <button class="schalter" id="regeln" type="button" role="switch" aria-checked="true"><i></i><span>Verkehrsregeln <b id="regelwort">an</b></span></button>
   <button class="knopf" id="alle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spielen" d="M6 3.5v17L20.5 12z"/><path class="halten" d="M5.5 4h4.6v16H5.5zM13.9 4h4.6v16h-4.6z"/></svg><span id="allewort">Alle losfahren</span></button>
@@ -44,5 +51,7 @@
 <script src="js/platz.js"></script>
 <script src="js/uebungsplatz.js"></script>
 <script src="js/freies-feld.js"></script>
+<script src="js/ideen-aufgaben.js"></script>
+<script src="js/ideen.js"></script>
 </body>
 </html>

@@ -80,7 +80,7 @@
   }
 
   const warumNicht = typ => platz.sz.uebung ? 'Der Platz ist voll. Erst ein Rad wegnehmen, dann passt wieder eines dazu' : typ === 'parkt' && platz.faehrt ? 'Das parkende Auto kommt vor dem Losfahren dazu' : platz.sz.gerade ? 'Am Zebrastreifen parkt niemand, dort bleibt die Sicht frei' : 'Zebrastreifen und Ampel stehen nie nah beieinander';
-  let hinweis = null;
+  let hinweis = null; const melder = { gezeichnet() {}, abgelegt() {}, geraten() {}, gewechselt() {} }; // hier hängt sich ideen.js ein
   function hinweisen(satz) {
     if (hinweis) hinweis.remove(); const h = hinweis = neu('p', 'hinweis', feld); h.textContent = satz; h.setAttribute('role', 'status');
     setTimeout(() => { h.remove(); if (hinweis === h) hinweis = null; }, 2000 + satz.length * 45);
@@ -124,17 +124,19 @@
     if (z.b) setTimeout(() => { z.b.gezogen = false; }, 60);
     if (!z.d) return;
     z.d.zieht = null; schmutzig = true; if (!korb && !abbruch && platz.festmachen) platz.festmachen(z.d);
+    if (!korb && !abbruch) melder.abgelegt(z.d);
     if (korb || abbruch && z.neu && !z.vorhanden) { platz.weg(z.d); return; }
     if (abbruch) { platz.bewegen(z.d, ...z.vorher); return; }
     const b = bilder.get(z.d); if (b) for (const e of b.el ? [b.el] : b.mehr) { e.classList.add('gleitet'); setTimeout(() => e.classList.remove('gleitet'), 230); }
     if (z.d.art === 'fahrzeug' || z.d.art === 'fuss') waehlen(z.d);
     if (z.d.art === 'schild' && z.neu && !z.vorhanden) hinweisen(ZUSAMMEN);
+    if (!korb && !abbruch) melder.geraten(z.d);
   }
   addEventListener('pointerup', e => zugEnde(e, false)); addEventListener('pointercancel', e => zugEnde(e, true));
   const ZUSAMMEN = 'Vorfahrtsschilder gehören zusammen: Die anderen Straßen bekommen das passende Schild dazu';
   function dingAnfassen(e, d) {
-    if (e.button || zug) return; e.stopPropagation();
-    if (inHand) return;
+    if (e.button || zug || inHand) return; // mit einem Teil in der Hand legt der Tipp es ab, auch dicht neben etwas anderem
+    e.stopPropagation();
     if (d.stand !== 'steht') { waehlen(d); return; }
     if (d.art === 'schild') { const a = d.tipparm; d.arm = a; d.typ = d.typen[a]; d.basis = { ...d.typen, [a]: undefined }; Object.assign(d, platz.schildOrt(a)); d.wx = d.x; d.wy = d.y; }
     if (d.art === 'parkt' && platz.faehrt) { hinweisen('Das parkende Auto bleibt während der Fahrt stehen'); return; }
@@ -148,7 +150,7 @@
   }
   feld.addEventListener('pointerdown', e => {
     if (e.button || e.target.closest('.bedienung,.griff') && !inHand) return;
-    if (inHand) { const t = inHand.typ, erstes = !platz.finde('schild'), d = platz.neu(t, ...zuWelt(e.clientX, e.clientY)); nehmen(null); if (d && d.art !== 'schild') waehlen(d); else if (d && erstes) hinweisen(ZUSAMMEN); e.preventDefault(); return; }
+    if (inHand) { const t = inHand.typ, erstes = !platz.finde('schild'), d = platz.neu(t, ...zuWelt(e.clientX, e.clientY)); nehmen(null); if (d && d.art !== 'schild') waehlen(d); else if (d && erstes) hinweisen(ZUSAMMEN); if (d) { melder.abgelegt(d); melder.geraten(d); } e.preventDefault(); return; }
     waehlen(null);
   });
   feld.addEventListener('contextmenu', e => e.preventDefault());
@@ -344,7 +346,7 @@
     for (const b of document.querySelectorAll('.teil')) b.setAttribute('aria-disabled', !platz.darf(b.dataset.typ));
     $('regeln').setAttribute('aria-checked', platz.regeln); $('regelwort').textContent = platz.regeln ? 'an' : 'aus';
   }
-  function zeichnen() { dingeZeichnen(); linienZeichnen(); pfeileZeichnen(); bedienungBauen(); leisteZeichnen(); }
+  function zeichnen() { dingeZeichnen(); linienZeichnen(); pfeileZeichnen(); bedienungBauen(); leisteZeichnen(); melder.gezeichnet(); }
 
   // ---------- Leiste unten
   $('alle').addEventListener('click', () => { if (platz.faehrt) pause = !pause; else { pause = false; platz.alleLos(); } waehlen(null); });
@@ -376,7 +378,7 @@
     feste = (S.fest ? S.fest(platz) : []).map(([typ, x, y, mass]) => { const auto = !!BILD[typ], e = koerper(typ, 'ding fest ' + (auto ? 'fahrzeug ' + typ : 'schild'), null); if (mass && !auto) { e.style.setProperty('--b', mass); e.style.setProperty('--h', mass); } feld.insertBefore(e, linien.nextSibling); return { e, x, y, winkel: auto ? mass : 0 }; });
     $('figurenwahl').textContent = $('zeichenliste').textContent = ''; $('zeichenwahl').hidden = !sz.schilder.length;
     sz.teile.forEach(t => teil(t, NAME[t], $('figurenwahl'))); sz.schilder.forEach(t => teil(t, NAME[t], $('zeichenliste')));
-    laden(merkzettel[name] || S.anfang || { dinge: [] }); anordnen(); zeichnen(); gestartet = true;
+    laden(merkzettel[name] || S.anfang || { dinge: [] }); anordnen(); zeichnen(); gestartet = true; melder.gewechselt();
   }
   function wechseln(an) { auswahl.hidden = !an; for (const e of document.querySelectorAll('.auswahl,.platz,.leiste')) e.inert = an; if (an) { if (gestartet) { merken(); pause = true; auswahl.querySelector(`[data-strasse=${strasse}]`).focus({ preventScroll: true }); } } }
   let feste = [], gestartet = false;
@@ -385,7 +387,7 @@
 
   // ---------- Takt
   function anordnen() {
-    const b = feld.clientWidth || 1, h = feld.clientHeight || 1, { kern, mitte = [0, 0] } = STRASSEN[strasse], k = Math.max(Math.min(b / kern[0], h / kern[1]), b / (2 * WELT), h / (2 * WELT));
+    const b = feld.clientWidth || 1, h = feld.clientHeight || 1, { kern, mitte = [0, 0] } = STRASSEN[strasse], voll = platz.sz.uebung ? 0 : Math.max(b, h) / (2 * WELT), k = Math.max(Math.min(b / kern[0], h / kern[1]), voll); // die Straßen reichen immer bis zum Rand, vom Übungsplatz ist immer alles zu sehen
     sicht = { k, ox: b / 2 - mitte[0] * k, oy: h / 2 - mitte[1] * k }; feld.style.setProperty('--k', k + 'px');
     boden.style.width = boden.style.height = 2 * WELT * k + 'px'; boden.style.transform = `translate(${sicht.ox - WELT * k}px,${sicht.oy - WELT * k}px)`;
     welt.setAttribute('transform', `translate(${sicht.ox} ${sicht.oy}) scale(${k})`); schmutzig = true;
@@ -407,5 +409,6 @@
   try { const s = JSON.parse(sessionStorage.getItem('radlfuchs-feld')); if (s && s.merkzettel && STRASSEN[s.strasse]) { merkzettel = s.merkzettel; strasseZeigen(s.strasse); } } catch (e) { /* nichts gemerkt */ }
   if (!gestartet) { anordnen(); wechseln(true); }
   requestAnimationFrame(takt);
-  window.radlfuchsFeld = { get platz() { return platz; }, strasseZeigen, wechseln, waehlen, zeichnen, laden, get sicht() { return sicht; }, set pause(p) { pause = p; }, neuZeichnen() { schmutzig = true; } }; // für die Prüfung
+  function raeumen() { waehlen(null); pause = false; if (platz.dinge.some(d => !d.fest)) { geraeumt = sichern(); platz.leeren(); return true; } return false; }
+  window.radlfuchsFeld = { melder, hinweisen, raeumen, get strasse() { return gestartet ? strasse : null; }, get platz() { return platz; }, strasseZeigen, wechseln, waehlen, zeichnen, laden, get sicht() { return sicht; }, set pause(p) { pause = p; }, neuZeichnen() { schmutzig = true; } }; // für die Prüfung
 })();

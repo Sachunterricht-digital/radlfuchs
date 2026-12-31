@@ -1,0 +1,54 @@
+/* Freies Feld: „Ideen für eine Übung“. Karten nach der Vorlage von Thomas (31.12.2026): weiß mit dünnem schwarzem Rand, die gewählte schwarz */
+.platz>.ideenknopf{left:auto;top:16px;right:16px;z-index:5}
+.ideenknopf,.ideentun button{border:2px solid #000;border-radius:6px;background:#fff;color:#000;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
+.ideenknopf{min-height:52px;padding:8px 20px;font-size:18px}
+.ideenknopf:active,.ideentun button:active,.ideenkarte:active{background:#000;color:#fff}
+.platz>.hinweis{top:80px}
+
+.ideenwahl{grid-row:idee-start/platz-end;grid-column:platz;align-self:start;z-index:6;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#000;padding:18px 20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;box-shadow:0 5px 0 rgba(18,48,63,.16);animation:herab .2s ease-out}
+@keyframes herab{from{transform:translateY(-14px);opacity:0}}
+.ideenwahl h2{font-size:26px}
+.ideenkarten{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ideenkarte{border:2px solid #000;border-radius:6px;background:#fff;color:#000;padding:18px 20px;text-align:left;min-height:128px;display:flex;flex-direction:column;justify-content:center;gap:5px;transition:background .15s,color .15s}
+.ideenkarte b,.ideenkarte h2{font:700 20px/1.25 Lexend,sans-serif;text-wrap:balance;hyphens:manual}
+.ideenkarte span,.ideenkarte p{font-size:17px;line-height:1.4;text-wrap:pretty}
+.ideenkarte[aria-pressed=true],.ideenkarte.gewaehlt{background:#000;color:#fff}
+@media(hover:hover){.ideenkarte:not(.gewaehlt):not([aria-pressed=true]):hover,.ideenknopf:hover,.ideentun button:hover{background:#eef6f9}}
+.zu{width:48px;height:48px;display:grid;place-items:center;border-radius:6px}
+.zu svg{width:24px;height:24px;fill:none;stroke:#000;stroke-width:2.6;stroke-linecap:round}
+.zu:active{background:#e6eef1}
+
+/* gewählte Aufgabe, über der Straße, verdeckt nichts */
+.idee{grid-area:idee;position:relative;background:#fff;color:#000;display:grid;grid-template-columns:clamp(190px,29%,290px) minmax(0,1fr) auto auto;align-items:center;gap:8px 18px;padding:12px 6px 12px 14px;outline:none}
+.idee .ideenkarte{align-self:stretch;min-height:116px;padding:12px 16px;view-transition-name:idee}
+.idee .ideenkarte h2{font-size:19px}.idee .ideenkarte p{font-size:17px;line-height:1.35}
+.ideenschritte{list-style:none;counter-reset:s;display:grid;gap:7px}
+.ideenschritte li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:17px;line-height:1.3;align-items:start}
+.ideenschritte li::before{content:counter(s);box-sizing:border-box;width:26px;height:26px;margin-top:-2px;border:2px solid #000;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1}
+.ideenschritte li.fertig::before{content:"";border-color:#1b7f45;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M3 10.5l6 6L21 3.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/62% no-repeat #1b7f45;animation:setzen .25s ease-out}
+@keyframes setzen{from{transform:scale(.4)}}
+.ideenschritte,.ideensatz{grid-row:1;grid-column:2;transition:opacity .15s}.ideenschritte.fort,.ideensatz.fort{visibility:hidden;opacity:0}
+.ideensatz{font-size:18px;line-height:1.45;text-wrap:pretty}
+.ideentun{display:grid;gap:8px}
+.ideentun button{min-height:48px;padding:6px 16px;font-size:16px}
+.ideentun .warum{display:none;background:var(--g)}.ideentun .warum.da{display:block;animation:setzen .25s ease-out}
+.idee .zu{align-self:start;margin-left:-10px}
+.feldleiste .knopf.bereit{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--g)}
+::view-transition-group(idee){animation-duration:.32s;animation-timing-function:cubic-bezier(.3,.8,.3,1)}
+
+@media(max-aspect-ratio:1/1){.idee{border-top:1px solid #c3dfe9}}
+@media(max-width:900px){.idee{grid-template-columns:24% minmax(0,1fr) auto auto;column-gap:14px}.ideenschritte li{font-size:16px;gap:8px}.ideentun button{padding:6px 12px}}
+@media(max-width:700px){
+  .ideenwahl{padding:12px 14px 16px;gap:8px}.ideenwahl h2{font-size:20px}.ideenkarten{grid-template-columns:1fr;gap:8px}.ideenkarte{min-height:0;padding:10px 14px;gap:1px}.ideenkarte b{font-size:17px}.ideenkarte span{font-size:15px}
+  .platz>.ideenknopf{top:10px;right:10px}.ideenknopf{min-height:46px;font-size:15px;padding:6px 12px}.platz>.hinweis{top:66px}
+  .idee{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:8px 4px 8px 10px}.idee .ideenkarte{min-height:0;padding:7px 12px;grid-column:1}.idee .ideenkarte h2{font-size:15px}.idee .ideenkarte p{font-size:14px}.idee .zu{grid-area:1/2;margin:0}
+  .ideenschritte,.ideensatz{grid-column:1/-1;grid-row:2}.ideenschritte{gap:4px}.ideenschritte li{font-size:14px;grid-template-columns:22px minmax(0,1fr);gap:8px}.ideenschritte li::before{width:22px;height:22px;font-size:12px}.ideensatz{font-size:15px;line-height:1.35}
+  .ideentun{grid-column:1/-1;grid-template-columns:auto auto;justify-content:start}.ideentun button{min-height:44px;font-size:14px;padding:4px 12px}.ideentun .warum{order:1}
+}
+@media(max-height:500px) and (min-aspect-ratio:1/1){
+  .ideenwahl{padding:8px 14px 12px;gap:6px}.ideenwahl h2{font-size:19px}.ideenkarten{gap:10px}.ideenkarte{min-height:0;padding:10px 12px}.ideenkarte b{font-size:16px}.ideenkarte span{font-size:14px;line-height:1.3}
+  .platz>.ideenknopf{top:8px;right:8px}.ideenknopf{min-height:46px;font-size:15px;padding:6px 14px}.platz>.hinweis{top:62px}
+  .idee{grid-template-columns:36% minmax(0,1fr) auto auto;padding:6px 2px 6px 8px;gap:4px 10px}.idee .ideenkarte{min-height:0;gap:2px;padding:6px 10px}.idee .ideenkarte h2{font-size:14px}.idee .ideenkarte p{font-size:13px;line-height:1.25}
+  .ideenschritte{gap:2px}.ideenschritte li{font-size:13px;line-height:1.2;grid-template-columns:18px minmax(0,1fr);gap:6px}.ideenschritte li::before{width:18px;height:18px;font-size:11px;margin-top:-1px;border-width:1.5px}.ideensatz{font-size:14px;line-height:1.3}.ideentun{gap:4px}.ideentun button{min-height:44px;font-size:13px;padding:2px 10px}
+}
+@media(prefers-reduced-motion:reduce){.ideenwahl,.ideenschritte li.fertig::before,.ideentun .warum.da{animation:none}}
